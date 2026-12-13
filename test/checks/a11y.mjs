@@ -1,4 +1,4 @@
-// Accessibility (axe-core, WCAG 2.2 A/AA) on the board, a question card, Steering and the task sheet.
+// Accessibility (axe-core, WCAG 2.2 A/AA) on the board, a question card, Decide together and the task sheet.
 import { AxeBuilder } from '@axe-core/playwright';
 import fs from 'node:fs';
 const found = [];
@@ -16,7 +16,7 @@ export default {
   fullPage: true,
   steps: [
     ['Board list', p => scan(p, 'list')],
-    ['Steering view', async p => { await p.click('#view [data-vw=steering]'); await p.waitForTimeout(300); await scan(p, 'steering'); await p.click('#view [data-vw=list]'); }],
+    ['Decide together on Board', async p => { await p.click('[data-flag="q-b"]'); await p.waitForTimeout(400); await scan(p, 'decide-together'); await p.click('[data-flag="q-b"]'); await p.waitForTimeout(400); }],
     ['Task sheet', async p => { await p.locator('.row[data-id="t-todo2"]').dispatchEvent('click'); await p.waitForTimeout(400); await scan(p, 'sheet'); }],
   ],
 };
