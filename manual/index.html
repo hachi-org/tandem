@@ -1,237 +1,326 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="ja"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tandem manual</title>
+<title>Tandem マニュアル</title>
 <style>
-/* Same look as the app: neutral iPhone glass, colour only where it means something. Pictures are taken from the app's
-   sample test board (test/manual-shots.mjs), never from a real board. */
-:root{color-scheme:light dark;--f:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Hiragino Sans",system-ui,sans-serif;
---bg:light-dark(#ececf1,#050506);--card:light-dark(rgba(255,255,255,.78),rgba(44,44,48,.7));--ink:light-dark(#000,#fff);
---ink2:light-dark(rgba(60,60,67,.85),rgba(235,235,245,.78));--line:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.12));
+/* Same look as the app: neutral iPhone glass, colour only where it means something. Pictures come from the Japanese
+   sample board (test/fixture/manual-ja.json via test/manual-shots.mjs), never from a real board. Blue numbered markers
+   on the pictures match the blue numbers in the text. Diagrams are HTML, so their words stay readable on a phone. */
+:root{color-scheme:light dark;--f:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+--bg:light-dark(#ececf1,#050506);--card:light-dark(rgba(255,255,255,.82),rgba(44,44,48,.72));--ink:light-dark(#000,#fff);
+--ink2:light-dark(rgba(60,60,67,.86),rgba(235,235,245,.78));--line:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.12));
 --edge:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.1));--chip:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));
---done:#34c759;--wait:#ff9f0a;--block:#ff3b30}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--mark:#0a84ff;--done:#34c759;--wait:#ff9f0a;--block:#ff3b30}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip}
-.wrap{max-width:720px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
-h1{font:700 32px/1.1 var(--f);letter-spacing:-.4px;margin:8px 0 6px}
-h2{font:700 24px/1.2 var(--f);letter-spacing:-.3px;margin:40px 0 10px}
-h3{font:600 18px/1.3 var(--f);margin:24px 0 6px}
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 var(--f);overflow-x:clip;line-break:strict;word-break:auto-phrase}
+.wrap{max-width:720px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 56px max(16px,env(safe-area-inset-left))}
+h1{font:700 30px/1.25 var(--f);margin:8px 0 6px;font-feature-settings:"palt"}
+h2{font:700 23px/1.35 var(--f);margin:44px 0 6px;font-feature-settings:"palt"}
+h3{font:700 18px/1.45 var(--f);margin:0 0 6px;font-feature-settings:"palt"}
 p{margin:8px 0}.lead{font-size:17px;color:var(--ink2);margin:0 0 14px}
+.who{display:inline-block;font-size:12.5px;font-weight:600;color:var(--ink2);background:var(--chip);border-radius:999px;padding:2px 10px;margin:0 0 4px}
 a{color:inherit}
-.nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 0;margin:0 0 6px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.nav a{flex:none;text-decoration:none;font-size:14px;font-weight:500;padding:7px 13px;border-radius:999px;background:var(--card);border:1px solid var(--edge)}
+.nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 0;margin:0 0 6px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);scrollbar-width:none}
+.nav a{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:6px 13px;border-radius:999px;background:var(--card);border:1px solid var(--edge)}
 .card{background:var(--card);border:1px solid var(--edge);border-radius:20px;padding:16px 18px;margin:12px 0;box-shadow:0 6px 20px light-dark(rgba(0,0,0,.05),rgba(0,0,0,.3))}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
-.three .card{margin:0}.three b{display:block;font-size:17px;margin-bottom:2px}.three p{margin:0;color:var(--ink2);font-size:15px}
-.fig{margin:12px 0}
-.fig svg{width:100%;height:auto;display:block}
-svg text{font:13px var(--f);fill:var(--ink)}
-svg .sub{fill:var(--ink2);font-size:12px}
-.shot{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:18px;align-items:start;margin:16px 0}
+.three .card{margin:0;display:flex;gap:12px;align-items:flex-start}
+.three .card svg{flex:none;width:34px;height:34px}
+.three b{display:block;font-size:17px}.three p{margin:2px 0 0;color:var(--ink2);font-size:15px;line-height:1.6}
+.ico{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* how-it-works diagram: three boxes and arrows, side by side when wide, stacked on a phone */
+.flow{display:grid;grid-template-columns:1fr 56px 1fr 56px 1fr;align-items:center;gap:0;margin:4px 0}
+.flow .box{background:var(--chip);border-radius:18px;padding:14px 10px;text-align:center}
+.flow .box svg{width:40px;height:40px;display:block;margin:0 auto 6px}
+.flow .box b{display:block;font-size:15px}.flow .box small{display:block;color:var(--ink2);font-size:12.5px;line-height:1.5}
+.flow .arr{text-align:center;color:var(--ink2);font-size:11.5px;line-height:1.4}
+.flow .arr i{display:block;font-style:normal;font-size:22px;color:var(--ink);line-height:1}
+@media(max-width:560px){.flow{grid-template-columns:1fr}.flow .arr{padding:6px 0}.flow .arr i{transform:rotate(90deg);display:inline-block;margin:0 6px}}
+/* one day with Tandem */
+.day{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.day li{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:12px 14px}
+.day .tm{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;margin-bottom:4px;color:#fff}
+.day b{display:block;font-size:15.5px}.day p{margin:2px 0 0;font-size:14px;color:var(--ink2);line-height:1.6}
+/* who reads what */
+.route{display:grid;gap:8px;margin:12px 0}
+.route a{display:flex;gap:12px;align-items:center;text-decoration:none;background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:12px 14px}
+.route a span{flex:1}.route a b{display:block}.route a small{color:var(--ink2);font-size:13.5px}
+.route a::after{content:"›";font-size:22px;color:var(--ink2)}
+/* screenshot + explanation; blue numbers match the markers on the picture */
+.shot{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:20px;align-items:start;margin:18px 0 26px}
 .shot img{width:100%;border-radius:18px;border:1px solid var(--line);display:block;background:var(--card)}
-.shot ol,.shot ul{margin:4px 0;padding-left:20px}.shot li{margin:4px 0}
+.shot ol.m{list-style:none;counter-reset:m;padding:0;margin:6px 0}
+.shot ol.m li{counter-increment:m;position:relative;padding-left:34px;margin:8px 0;line-height:1.65}
+.shot ol.m li::before{content:counter(m);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--mark);color:#fff;font:700 13px/24px var(--f);text-align:center}
+.shot ul{margin:6px 0;padding-left:20px}.shot li{margin:4px 0}
+@media(max-width:560px){.shot{grid-template-columns:minmax(0,1fr);gap:10px}.shot img{max-width:320px;margin:0 auto}h1{font-size:27px}}
+.ui{font:600 .9em -apple-system,system-ui,sans-serif;background:var(--chip);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin:0 3px 2px 0}
+/* numbered steps */
 .steps{counter-reset:s;list-style:none;padding:0;margin:12px 0}
-.steps>li{counter-increment:s;position:relative;padding:14px 16px 14px 56px;margin:10px 0;background:var(--card);border:1px solid var(--edge);border-radius:18px}
-.steps>li::before{content:counter(s);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;display:grid;place-items:center;font-size:15px}
-.steps b{display:block}
-.chip{display:inline-block;font-size:13px;padding:1px 9px;border-radius:999px;background:var(--chip);white-space:nowrap}
+.steps>li{counter-increment:s;position:relative;padding:14px 16px 14px 58px;margin:10px 0;background:var(--card);border:1px solid var(--edge);border-radius:18px}
+.steps>li::before{content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 15px/30px var(--f);text-align:center}
+.steps .t{display:block;font-weight:700;font-size:16.5px;margin-bottom:2px}
+.steps ul{margin:6px 0;padding-left:18px}.steps li li{margin:3px 0}
+/* the assistant's loop */
+.loop{list-style:none;counter-reset:l;padding:0;margin:4px 0}
+.loop li{counter-increment:l;position:relative;padding:0 0 14px 46px}
+.loop li::before{content:counter(l);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:10px;background:var(--chip);font:700 15px/32px var(--f);text-align:center}
+.loop li:not(:last-child)::after{content:"";position:absolute;left:15px;top:34px;bottom:2px;border-left:2px solid var(--line)}
+.loop b{display:block;font-size:15.5px;line-height:1.5}.loop span{display:block;font-size:14px;color:var(--ink2);line-height:1.6}
+.again{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink2);border-top:1px dashed var(--line);padding-top:10px;margin-top:2px}
+.again i{font-style:normal;font-size:20px;color:var(--ink)}
+.need{list-style:none;padding:0;margin:8px 0}.need li{padding-left:28px;position:relative;margin:4px 0}
+.need li::before{content:"";position:absolute;left:2px;top:.45em;width:14px;height:14px;border-radius:4px;border:2px solid var(--ink2)}
 code{font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--chip);padding:1px 5px;border-radius:6px;overflow-wrap:anywhere}
 .code{position:relative;margin:10px 0}
-.code pre{margin:0;overflow-x:auto;background:light-dark(#fff,#1c1c1f);border:1px solid var(--line);border-radius:14px;padding:14px 14px 14px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.copy{position:absolute;top:8px;right:8px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px var(--f);cursor:pointer}
+.code pre{margin:0;overflow:auto;background:light-dark(#fff,#1c1c1f);border:1px solid var(--line);border-radius:14px;padding:50px 14px 14px;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,"Hiragino Sans",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.code.tall pre{max-height:260px}
+.copy{position:absolute;top:8px;right:8px;z-index:1;height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:700 13px var(--f);cursor:pointer}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:light-dark(#fff,#1c1c1f)}
-table{border-collapse:collapse;width:100%;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600;white-space:nowrap}tbody tr:last-child td{border-bottom:0}
+th{font-weight:700;white-space:nowrap}tbody tr:last-child td{border-bottom:0}
 td:first-child{white-space:nowrap}
 details{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:12px 16px;margin:10px 0}
-summary{cursor:pointer;font-weight:600}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:6px}
 .note{font-size:14px;color:var(--ink2)}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:4px}
+.tip{border-left:4px solid var(--mark);padding:10px 14px;background:var(--card);border-radius:0 14px 14px 0;margin:12px 0;font-size:15px}
+.ui.path{white-space:normal}
+@media(max-width:560px){
+ .day{grid-template-columns:1fr}.day li{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start}.day .tm{grid-row:span 2;margin-top:2px}
+ .scroll{background:transparent;border:0}
+ .scroll table,.scroll tbody,.scroll tr,.scroll td{display:block;width:100%}.scroll thead{display:none}
+ .scroll tr{background:light-dark(#fff,#1c1c1f);border:1px solid var(--line);border-radius:12px;margin:0 0 8px;padding:8px 12px}
+ .scroll td{border:0;padding:2px 0;white-space:normal}.scroll td:first-child{font-weight:700}
+}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media(max-width:560px){.shot{grid-template-columns:minmax(0,1fr)}.shot img{max-width:300px;margin:0 auto}h1{font-size:28px}}
 </style></head>
 <body><div class="wrap">
-<h1>Tandem manual</h1>
-<p class="lead">A shared to-do board for you and your AI assistant. You add work and answer questions from your phone; the assistant picks up its tasks, does them, and reports back on the same board.</p>
-<nav class="nav" aria-label="Sections"><a href="#what">About</a><a href="#use">Use</a><a href="#ai">Your AI</a><a href="#setup">Setup</a><a href="#faq">FAQ</a></nav>
+<h1>Tandem マニュアル</h1>
+<p class="lead">あなたと AI アシスタントが一緒に使う「やることボード」です。あなたはスマホから仕事を頼み、質問に答えるだけ。AI は自分の担当を拾って進め、結果を同じボードに書き戻します。</p>
+<nav class="nav" aria-label="目次"><a href="#start">はじめに</a><a href="#use">使い方</a><a href="#ai">AI接続</a><a href="#setup">設置</a><a href="#faq">FAQ</a></nav>
 
-<h2 id="what">What Tandem is</h2>
+<h2 id="start">はじめに：3分でわかる Tandem</h2>
 <div class="three">
-  <div class="card"><b>Tasks</b><p>Things to do. Each one belongs to you or to the assistant.</p></div>
-  <div class="card"><b>Questions</b><p>When the assistant needs a decision it asks you, with options. You tap one.</p></div>
-  <div class="card"><b>Projects</b><p>Big work split into small steps, with progress and a result page.</p></div>
+  <div class="card"><svg viewBox="0 0 32 32" class="ico" aria-hidden="true"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 12l2.5 2.5L17 10M10 21h12"/></svg><div><b>タスク</b><p>やること。あなたの担当か、AI の担当かが決まっています。</p></div></div>
+  <div class="card"><svg viewBox="0 0 32 32" class="ico" aria-hidden="true"><path d="M5 7h22v15H14l-6 5v-5H5z"/><path d="M13 12.5a3 3 0 1 1 3.5 3V17M16 19.6v.2"/></svg><div><b>質問</b><p>AI が迷ったら、選択肢つきで聞いてきます。あなたはタップで答えるだけ。</p></div></div>
+  <div class="card"><svg viewBox="0 0 32 32" class="ico" aria-hidden="true"><rect x="4" y="6" width="24" height="20" rx="4"/><path d="M9 13h14M9 19h8"/><path d="M9 13h6" stroke="var(--done)" stroke-width="3"/></svg><div><b>プロジェクト</b><p>大きな仕事を小さな手順に分けたもの。進み具合と結果のまとめが見られます。</p></div></div>
 </div>
-<div class="card fig" aria-label="How it works: you, the board and your AI">
-<svg viewBox="0 0 680 210" role="img" aria-label="You use the app on your phone. The app and your AI both read and write one board file in your private GitHub repository. The AI checks it every few minutes.">
-  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
-  <g style="color:var(--ink2)">
-    <rect x="18" y="40" width="150" height="120" rx="22" fill="var(--chip)"/>
-    <rect x="68" y="58" width="50" height="84" rx="10" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
-    <rect x="76" y="72" width="34" height="6" rx="3" fill="var(--wait)"/><rect x="76" y="86" width="34" height="6" rx="3" fill="var(--ink2)"/><rect x="76" y="100" width="24" height="6" rx="3" fill="var(--done)"/>
-    <text x="93" y="186" text-anchor="middle">You, in the app</text>
-    <rect x="265" y="30" width="150" height="140" rx="22" fill="var(--chip)"/>
-    <path d="M305 60h50l20 20v60h-70z" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M355 60v20h20" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
-    <text x="340" y="120" text-anchor="middle" class="sub">board.json</text>
-    <text x="340" y="196" text-anchor="middle">The board: one file</text>
-    <text x="340" y="22" text-anchor="middle" class="sub">your private GitHub repo</text>
-    <rect x="512" y="40" width="150" height="120" rx="22" fill="var(--chip)"/>
-    <circle cx="587" cy="92" r="28" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="577" cy="88" r="3.5" fill="var(--ink)"/><circle cx="597" cy="88" r="3.5" fill="var(--ink)"/><path d="M576 102q11 8 22 0" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
-    <text x="587" y="186" text-anchor="middle">Your AI</text>
-    <path d="M176 88h80" stroke="currentColor" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)" fill="none"/>
-    <text x="216" y="78" text-anchor="middle" class="sub">add, answer</text>
-    <path d="M424 88h80" stroke="currentColor" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)" fill="none"/>
-    <text x="464" y="78" text-anchor="middle" class="sub">every 5 min</text>
-    <text x="464" y="112" text-anchor="middle" class="sub">pick, do, report</text>
-  </g>
-</svg>
+
+<div class="card" role="figure" aria-label="仕組み：あなたと AI が同じボードのファイルを読み書きする">
+<h3>仕組み</h3>
+<div class="flow">
+  <div class="box"><svg viewBox="0 0 40 40" class="ico" aria-hidden="true"><rect x="12" y="4" width="16" height="32" rx="4"/><path d="M16 12h8" stroke="var(--wait)" stroke-width="3"/><path d="M16 18h8"/><path d="M16 24h5" stroke="var(--done)" stroke-width="3"/></svg><b>あなた</b><small>スマホやPCのアプリで<br>頼む・答える</small></div>
+  <div class="arr"><i>⇄</i>読む・書く</div>
+  <div class="box"><svg viewBox="0 0 40 40" class="ico" aria-hidden="true"><path d="M10 4h14l8 8v24H10z"/><path d="M24 4v8h8M15 20h12M15 26h12"/></svg><b>ボード</b><small>あなた専用の非公開 GitHub<br>リポジトリにある1つのファイル</small></div>
+  <div class="arr"><i>⇄</i>数分ごとに確認</div>
+  <div class="box"><svg viewBox="0 0 40 40" class="ico" aria-hidden="true"><rect x="7" y="10" width="26" height="22" rx="7"/><path d="M20 4v6M15 20v2M25 20v2M16 27h8"/></svg><b>あなたの AI</b><small>担当を拾って作業し<br>結果を書き戻す</small></div>
 </div>
-<p>There is no Tandem server holding your tasks. The board is a single file in a <b>private GitHub repository you own</b>. The app and your assistant both read and write that file, so you can see every change in its history.</p>
-<p><b>Boards</b> are the tabs at the top, for example <span class="chip">Personal</span> and a team board. A board can also be limited to one computer, such as a work board that only appears while that computer's helper is running.</p>
+<p class="note" style="margin-bottom:0">Tandem 専用のサーバーはありません。タスクはすべて<b>あなたが持つ非公開リポジトリ</b>の中にあり、変更はすべて履歴に残ります。</p>
+</div>
 
-<h2 id="use">Use it every day</h2>
-<div class="shot"><img src="img/board.jpg" alt="The board: tabs at the top, Board and Projects buttons, question cards, and the New task bar at the bottom" loading="lazy">
-<div><h3 style="margin-top:0">The board</h3><ol>
-<li><b>Tabs</b> switch boards. A number on a tab means questions are waiting there.</li>
-<li><b>Board / Projects</b> switches between the task list and the project view.</li>
-<li><b>Questions for you</b> always come first, from every board.</li>
-<li>Type in <b>New task</b> at the bottom and tap <b>Add</b>. It goes on the board you are looking at.</li></ol></div></div>
-
-<div class="shot"><img src="img/question.jpg" alt="A question card with two options, the first marked Recommended, and an Other answer box" loading="lazy">
-<div><h3 style="margin-top:0">Answer a question</h3><ol>
-<li>Read the question and the small context line under it.</li>
-<li>Tap an option. The first one is the assistant's <span class="chip">Recommended</span> choice.</li>
-<li>None fits? Type in <b>Other answer…</b> and tap <b>Send</b>. ＋ adds a picture.</li></ol>
-<p class="note">Chips show who it's for (ux, data…), the size (S, M, L) and whether it is easy to change later (<b>two-way</b>) or hard to undo (<b>one-way</b>).</p></div></div>
-
-<div class="shot"><img src="img/together.jpg" alt="A flagged question with a red flag and a Return to owner button" loading="lazy">
-<div><h3 style="margin-top:0">Not sure? Decide together</h3>
-<p>Tap the <b>flag</b> on a question to park it under <b>Decide together</b>, for a conversation instead of a tap. You can still answer it there, or tap <b>Return to owner</b> to send it back.</p></div></div>
-
-<div class="shot"><img src="img/assistant.jpg" alt="The Assistant card with a message box and Send button" loading="lazy">
-<div><h3 style="margin-top:0">Tell the assistant something</h3>
-<p>Write in the <b>Assistant</b> card: a request, an idea, or "make this a task". It shows <i>waiting</i> until the assistant picks it up, then <i>answered</i>, and the reply appears in the same list.</p></div></div>
-
-<div class="shot"><img src="img/task.jpg" alt="An open task with Status, Who, Priority, Details and a note box" loading="lazy">
-<div><h3 style="margin-top:0">Open a task</h3><ul>
-<li><b>Status</b>: <span class="dot" style="background:var(--wait)"></span>Waiting on you, To do, In progress, <span class="dot" style="background:var(--block)"></span>Blocked, Someday, <span class="dot" style="background:var(--done)"></span>Done.</li>
-<li><b>Who</b>: set it to <b>Assistant</b> to hand the task over. It is picked up within a few minutes.</li>
-<li><b>Priority</b>, <b>Details</b>, and notes about this one task.</li></ul>
-<p class="note">Tap the round tick on a row to mark it done without opening it.</p></div></div>
-
-<div class="shot"><img src="img/projects.jpg" alt="A project card with a progress bar, steps waiting on you, and Next up" loading="lazy">
-<div><h3 style="margin-top:0">Projects</h3>
-<p>Big work becomes a project: a progress bar (<span class="dot" style="background:var(--done)"></span>done, <span class="dot" style="background:var(--ink)"></span>in progress, <span class="dot" style="background:var(--wait)"></span>waiting on you), its steps grouped by milestone, and <b>Next up</b>. Steps that wait for another show <i>After …</i>.</p>
-<p>New projects go in layers, hardest to change first: purpose, a rough sketch of the screens, a few principles, then looks, a thin first version, and details. You agree each layer with one question.</p></div></div>
-
-<div class="shot"><img src="img/result.jpg" alt="A project's Result page with decisions, changes, open items and a feedback box" loading="lazy">
-<div><h3 style="margin-top:0">Result</h3>
-<p><b>Result</b> on a project opens its summary: what was decided, what changed, what is still open. Write feedback at the bottom; it becomes new work in that project.</p></div></div>
-
-<h2 id="ai">Connect your AI</h2>
-<p>Any AI account that can run on its own, on a schedule, can work your board: a cloud agent, a scheduled job, or an assistant on an always-on computer. It needs two things:</p>
-<ol class="steps">
-<li><b>Access to the board file</b>A GitHub token that can read and write <b>only</b> your board repository: a fine-grained personal access token with <i>Contents: read and write</i> on that one repo. Store it as a secret in the AI's environment, never on the board.</li>
-<li><b>A loop every few minutes</b>Read the board, pick the next task meant for it, do it, report back. The instructions below describe exactly how.</li>
+<h3 style="margin-top:22px">ある1日の流れ</h3>
+<ol class="day">
+  <li><span class="tm" style="background:var(--wait)">朝</span><b>質問に答える</b><p>通勤中に AI からの質問を2つタップ。</p></li>
+  <li><span class="tm" style="background:var(--ink2)">日中</span><b>AI が進める</b><p>答えをもとに AI が作業。新しい用事は一言で追加。</p></li>
+  <li><span class="tm" style="background:var(--done)">夜</span><b>結果を見る</b><p>終わったタスクと結果のまとめを確認。</p></li>
 </ol>
-<div class="card fig" aria-label="The assistant's loop">
-<svg viewBox="0 0 680 150" role="img" aria-label="The loop: read the board, pick a task, hold it, do the work, then report with a note or a question, and save.">
-  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
-  <g style="color:var(--ink2)">
-  <rect x="8" y="40" width="112" height="54" rx="14" fill="var(--chip)"/><text x="64" y="64" text-anchor="middle">1 Read</text><text x="64" y="82" text-anchor="middle" class="sub">board.json</text>
-  <rect x="144" y="40" width="112" height="54" rx="14" fill="var(--chip)"/><text x="200" y="64" text-anchor="middle">2 Pick</text><text x="200" y="82" text-anchor="middle" class="sub">its next task</text>
-  <rect x="280" y="40" width="112" height="54" rx="14" fill="var(--chip)"/><text x="336" y="64" text-anchor="middle">3 Hold</text><text x="336" y="82" text-anchor="middle" class="sub">claim 60 min</text>
-  <rect x="416" y="40" width="112" height="54" rx="14" fill="var(--chip)"/><text x="472" y="64" text-anchor="middle">4 Do it</text><text x="472" y="82" text-anchor="middle" class="sub">the work</text>
-  <rect x="552" y="40" width="120" height="54" rx="14" fill="var(--chip)"/><text x="612" y="64" text-anchor="middle">5 Report</text><text x="612" y="82" text-anchor="middle" class="sub">note or question</text>
-  <path d="M121 67h20M257 67h20M393 67h20M529 67h20" stroke="currentColor" stroke-width="2" marker-end="url(#a2)" fill="none"/>
-  <path d="M612 96v28H64v-28" stroke="currentColor" stroke-width="2" marker-end="url(#a2)" fill="none" stroke-dasharray="4 4"/>
-  <text x="338" y="140" text-anchor="middle" class="sub">save after each step; if someone saved first, read again and redo</text>
-  </g>
-</svg>
+
+<h3 style="margin-top:22px">どこから読む？</h3>
+<div class="route">
+  <a href="#use"><span><b>使うだけ</b><small>ボードの見方、質問への答え方、頼み方</small></span></a>
+  <a href="#ai"><span><b>自分の AI をつなぐ</b><small>AI アカウントにボードを担当させる</small></span></a>
+  <a href="#setup"><span><b>自分用に設置する</b><small>アプリと非公開ボードを用意する（初回のみ・約30分）</small></span></a>
 </div>
-<h3>Instructions to give your AI</h3>
-<p>Copy this into your assistant's instructions and fill in the two names in &lt;angle brackets&gt;.</p>
-<div class="code"><button class="copy" data-copy="aiPrompt">Copy</button><pre id="aiPrompt">You work from my Tandem board.
-The board is the file data/board.json on branch main of the private GitHub repo &lt;owner/repo&gt;.
-Read and write it with the GitHub contents API and the token you were given. Your name on the board is &lt;assistant-name&gt;.
 
-Every few minutes:
-1. Read the file and keep its sha.
-2. Pick ONE task where owner is "ai" or "&lt;assistant-name&gt;", status is "todo", and claim is missing or claim.until is in the past.
-   Skip tasks whose "after" list holds tasks that are not done. Highest priority first (pri 1 = urgent), then oldest.
-3. Hold it: status "doing", claim {"by":"&lt;assistant-name&gt;","until": now + 60 minutes}. Save with the sha.
-   If GitHub answers 409 (someone saved first), read again and redo the change.
-4. Do the work.
-   - Need a decision? Set ask {"id":"q-&lt;time&gt;","q":"the question","ctx":"one line of context","options":[{"label":"recommended choice","desc":"why"},{"label":"other choice","desc":"why"}]},
-     owner "me", status "waiting", keep a claim, save, and stop.
-   - A note with decision:true on that task is my answer: continue the task with it.
-5. Report: add a note {"text":"short plain result","taskId":"&lt;id&gt;","board":"&lt;board&gt;","by":"&lt;assistant-name&gt;","createdAt":"&lt;ISO time&gt;"},
-   set status "done" (or "waiting" if I should check it), add changeNote (one line), remove claim, update updatedAt. Save.
-6. Messages to you: notes with by "me" and state "queued". Reply with a note, then set their state to "answered".
+<h2 id="use">使い方</h2>
+<span class="who">毎日使う人向け</span>
+<p>画面の青い番号は、横の説明の番号と対応しています。アプリの表示は英語なので、<span class="ui">Board</span> のように英語のまま書いています。</p>
 
-Rules: change only the task you hold and your own notes. Never delete anything. Keep notes short and plain.
-Never put passwords, tokens or secrets on the board.</pre></div>
+<div class="shot"><img src="img/board.jpg" alt="ボード画面。上にタブ、その下に Board と Projects の切り替え、質問カード、いちばん下に New task の入力欄" loading="lazy">
+<div><h3>ボード画面</h3><ol class="m">
+<li><b>タブ</b>でボードを切り替えます（例：<span class="ui">Personal</span>）。数字はそのボードで待っている質問の数です。</li>
+<li><span class="ui">Board</span>＝タスクの一覧、<span class="ui">Projects</span>＝プロジェクトの一覧。</li>
+<li><b>あなたへの質問</b>はいつもいちばん上に出ます。</li>
+<li><span class="ui">New task</span> に書いて <span class="ui">Add</span>。見ているボードに追加されます。</li></ol></div></div>
 
-<details><summary>What is in the board file (reference)</summary>
-<p class="note">One JSON file: <code>{"meta":{}, "tasks":{"&lt;id&gt;":{…}}, "notes":{"&lt;id&gt;":{…}}}</code>. Ids are any unique text, for example <code>t-1765400000000</code>.</p>
-<div class="scroll"><table><thead><tr><th>Task field</th><th>Meaning</th></tr></thead><tbody>
-<tr><td><code>title</code></td><td>Short name. A prefix like <code>[Project M1.2]</code> is fine.</td></tr>
-<tr><td><code>board</code></td><td>Which tab it shows on, for example <code>personal</code>.</td></tr>
-<tr><td><code>status</code></td><td><code>waiting</code> (on you), <code>todo</code>, <code>doing</code>, <code>blocked</code>, <code>someday</code>, <code>done</code></td></tr>
-<tr><td><code>owner</code></td><td><code>me</code>, <code>ai</code> (any assistant), or an assistant's name</td></tr>
-<tr><td><code>pri</code></td><td>1 urgent, 2 normal, 3 low</td></tr>
-<tr><td><code>notes</code></td><td>Details</td></tr>
-<tr><td><code>claim</code></td><td><code>{"by","until"}</code>: someone is working on it until that time</td></tr>
-<tr><td><code>ask</code></td><td>A question for you: <code>{"id","q","ctx","options":[{"label","desc"}],"size","door"}</code></td></tr>
-<tr><td><code>kind</code>, <code>project</code>, <code>milestone</code></td><td><code>kind:"project"</code> makes a project card; steps point to it with <code>project</code> and group by <code>milestone</code> (M1, M2…)</td></tr>
-<tr><td><code>after</code></td><td>Task ids that must be done first</td></tr>
-<tr><td><code>est</code>, <code>link</code>, <code>changeNote</code></td><td>Size estimate <code>{"size","min"}</code>, a link to the result, one line saying what changed</td></tr>
-<tr><td><code>createdAt</code>, <code>updatedAt</code></td><td>ISO times</td></tr>
+<div class="shot"><img src="img/question.jpg" alt="質問カード。質問、おすすめの選択肢、自由に答える欄、旗のボタン" loading="lazy">
+<div><h3>質問に答える</h3><ol class="m">
+<li>質問と、その下の一行の説明を読みます。</li>
+<li>選択肢をタップすれば回答完了。<span class="ui">Recommended</span> は AI のおすすめです。</li>
+<li>合うものがなければ <span class="ui">Other answer…</span> に書いて <span class="ui">Send</span>。<span class="ui">＋</span> で画像も送れます。</li>
+<li>すぐ決められないときは<b>旗</b>をタップ（次の項目）。</li></ol>
+<p class="note">小さなラベルの意味：担当分野（ux など）、大きさ（S・M・L）、<span class="ui">two-way</span>＝あとで変えやすい、<span class="ui">one-way</span>＝あとから戻しにくい。</p></div></div>
+
+<div class="shot"><img src="img/together.jpg" alt="旗を立てた質問。Decide together の下に移り、Return to owner ボタンがある" loading="lazy">
+<div><h3>迷ったら「一緒に決める」</h3><ol class="m">
+<li>旗をタップすると、質問が <span class="ui">Decide together</span>（一緒に決める）に移ります。タップで答えるのではなく、話し合って決めたいときに使います。</li>
+<li>そこでも答えられます。<span class="ui">Return to owner</span> で元に戻せます。</li></ol></div></div>
+
+<div class="shot"><img src="img/assistant.jpg" alt="Assistant カード。自分のメッセージ、AI の返事、入力欄" loading="lazy">
+<div><h3>AI に話しかける</h3><ol class="m">
+<li>あなたのメッセージ。AI が読むまで <span class="ui">waiting</span> と表示されます。</li>
+<li>AI の返事が同じ場所に届きます。</li>
+<li>ここに頼みごと・アイデア・「これをタスクにして」などを書いて <span class="ui">Send</span>。</li></ol></div></div>
+
+<div class="shot"><img src="img/list.jpg" alt="タスク一覧。状態ごとのグループ、丸いチェック、AI が作業中の印" loading="lazy">
+<div><h3>タスク一覧</h3><ol class="m">
+<li>タスクは状態ごとにまとまっています。見出しをタップで開閉。</li>
+<li>丸をタップすると、開かずに完了にできます。</li>
+<li><span class="ui">Working on it</span>＝AI が作業中。<span class="ui">Urgent</span>＝急ぎ。</li></ol>
+<p class="note">状態の色：<span class="dot" style="background:var(--wait)"></span>あなた待ち　<span class="dot" style="background:var(--block)"></span>止まっている　<span class="dot" style="background:var(--done)"></span>完了</p></div></div>
+
+<div class="shot"><img src="img/task.jpg" alt="開いたタスク。Status、Who、Priority、Details、メモ欄" loading="lazy">
+<div><h3>タスクを開く</h3><ol class="m">
+<li><span class="ui">Status</span>（状態）：あなた待ち・やること・作業中・止まっている・いつか・完了。</li>
+<li><span class="ui">Who</span>（担当）：<span class="ui">Assistant</span> にすると AI に渡せます。数分以内に拾われます。</li>
+<li><span class="ui">Priority</span>（優先度）：急ぎ・普通・いつか。</li>
+<li>このタスクについてのメモ。AI への補足もここに。</li></ol></div></div>
+
+<div class="shot"><img src="img/projects.jpg" alt="プロジェクトカード。進み具合のバー、Result ボタン、あなたの回答待ちの手順、ほかの手順を待っている手順" loading="lazy">
+<div><h3>プロジェクト</h3><ol class="m">
+<li>進み具合のバー：<span class="dot" style="background:var(--done)"></span>完了 <span class="dot" style="background:var(--ink)"></span>作業中 <span class="dot" style="background:var(--wait)"></span>あなた待ち。</li>
+<li><span class="ui">Result</span> で結果のまとめを開きます（下）。</li>
+<li><span class="ui">Your answer</span>＝あなたの回答待ちの手順。</li>
+<li><span class="ui">After …</span>＝先にほかの手順が終わるのを待っています。</li></ol>
+<p class="note">新しいプロジェクトは、変えにくいことから順に決めます：目的 → 画面のラフ → 大事にすること → 見た目 → 小さな最初の版 → 細部。各段階はあなたへの質問1つで確定します。</p></div></div>
+
+<div class="shot"><img src="img/result.jpg" alt="プロジェクトの結果ページ。決めたこと、変わったこと、まだのこと、フィードバック欄" loading="lazy">
+<div><h3>結果のまとめ</h3>
+<p>決めたこと・変わったこと・まだのことが一枚にまとまっています。いちばん下にフィードバックを書くと、そのプロジェクトの新しい仕事になります。</p></div></div>
+
+<details><summary>画面の英語表記と意味</summary>
+<div class="scroll"><table><thead><tr><th>画面の表示</th><th>意味</th></tr></thead><tbody>
+<tr><td><span class="ui">Waiting on you</span></td><td>あなた待ち（回答や確認が必要）</td></tr>
+<tr><td><span class="ui">To do</span> / <span class="ui">In progress</span></td><td>やること / 作業中</td></tr>
+<tr><td><span class="ui">Blocked</span> / <span class="ui">Someday</span> / <span class="ui">Done</span></td><td>止まっている / いつか / 完了</td></tr>
+<tr><td><span class="ui">Me</span> / <span class="ui">Assistant</span></td><td>担当：自分 / AI</td></tr>
+<tr><td><span class="ui">Needs your answer</span></td><td>あなたの回答が必要</td></tr>
+<tr><td><span class="ui">Working on it</span></td><td>AI が作業中</td></tr>
+<tr><td><span class="ui">Decide together</span></td><td>一緒に決める（旗を立てた質問）</td></tr>
+<tr><td><span class="ui">Synced with GitHub</span></td><td>最新の状態に保存済み</td></tr>
+</tbody></table></div></details>
+
+<h2 id="ai">AI をつなぐ</h2>
+<span class="who">自分の AI アカウントを担当させる人向け</span>
+<p>自分で定期的に動ける AI なら、どれでもボードを担当できます。たとえば、スケジュール実行できるクラウドの AI エージェントや、常に起動しているパソコンの AI です。必要なのは次の2つだけです。</p>
+<ol class="steps">
+<li><span class="t">ボードへの鍵（GitHub トークン）</span>ボードのリポジトリ<b>だけ</b>を読み書きできるトークンを作ります。
+<ul><li>GitHub の <span class="ui path">Settings → Developer settings → Personal access tokens → Fine-grained tokens</span> で <span class="ui path">Generate new token</span>。</li>
+<li><span class="ui path">Repository access</span> は <span class="ui path">Only select repositories</span> でボードのリポジトリだけを選ぶ。</li>
+<li><span class="ui path">Permissions</span> は <span class="ui path">Contents: Read and write</span> だけ。</li>
+<li>できたトークンは AI 側の「シークレット」に保存します。ボードやチャットには絶対に書きません。</li></ul></li>
+<li><span class="t">数分ごとの見回り</span>AI に下の「指示文」を渡し、数分おきに動くよう設定します。</li>
+</ol>
+
+<div class="card" role="figure" aria-label="AI の見回りの流れ">
+<h3>AI の見回り（数分ごと）</h3>
+<ol class="loop">
+<li><b>読む</b><span>ボードのファイルを取りに行く</span></li>
+<li><b>選ぶ</b><span>自分の担当で「やること」のタスクを1つ。急ぎ・古い順</span></li>
+<li><b>押さえる</b><span>「作業中」にして60分間キープ。ほかの AI と重ならない</span></li>
+<li><b>進める</b><span>作業する。迷ったらあなたに選択肢つきで質問</span></li>
+<li><b>報告する</b><span>短いメモを残して「完了」に。あなたのボードに届く</span></li>
+</ol>
+<div class="again"><span class="ui path">↺</span>保存のたびに最新を読み直すので、あなたと同時に書いても消えません。</div>
+</div>
+
+<h3 style="margin-top:22px">AI に渡す指示文</h3>
+<p>コピーして AI の指示（システムプロンプトやタスクの説明）に貼り、<code>&lt;山かっこ&gt;</code> の2か所を書き換えてください。</p>
+<div class="code tall"><button class="copy" data-copy="aiPrompt">コピー</button><pre id="aiPrompt">あなたは私の Tandem ボードを担当します。
+ボードは非公開 GitHub リポジトリ &lt;owner/repo&gt; の main ブランチにある data/board.json です。
+渡されたトークンと GitHub の contents API で読み書きしてください。ボード上でのあなたの名前は &lt;assistant-name&gt; です。
+
+数分ごとに次を行ってください。
+1. ファイルを読み、sha を覚える。
+2. owner が "ai" または "&lt;assistant-name&gt;"、status が "todo"、claim が無いか claim.until が過去のタスクを1つ選ぶ。
+   "after" に未完了のタスクがあるものは飛ばす。pri が小さい順（1＝急ぎ）、同じなら古い順。
+3. 押さえる：status を "doing"、claim を {"by":"&lt;assistant-name&gt;","until": 今から60分後} にして sha 付きで保存。
+   GitHub が 409（先にだれかが保存）を返したら、読み直してやり直す。
+4. 作業する。
+   - 判断が必要なら ask {"id":"q-&lt;時刻&gt;","q":"質問","ctx":"一行の説明","options":[{"label":"おすすめ","desc":"理由"},{"label":"別案","desc":"理由"}]} を付け、
+     owner を "me"、status を "waiting" にし、claim は残して保存し、そこで止める。
+   - そのタスクに decision:true のメモが付いたら、それが私の答え。続きを進める。
+5. 報告：メモ {"text":"短い結果","taskId":"&lt;id&gt;","board":"&lt;board&gt;","by":"&lt;assistant-name&gt;","createdAt":"&lt;ISO時刻&gt;"} を追加し、
+   status を "done"（私の確認が必要なら "waiting"）、changeNote に一行、claim を外し、updatedAt を更新して保存。
+6. 私からのメッセージ：by が "me"、state が "queued" のメモ。メモで返事をし、その state を "answered" にする。
+
+ルール：押さえたタスクと自分のメモ以外は変えない。何も削除しない。メモや質問は日本語で短く、わかりやすく。
+パスワード・トークン・秘密情報は絶対にボードに書かない。</pre></div>
+
+<details><summary>ボードのファイルの中身（参考）</summary>
+<p class="note">1つの JSON ファイルです：<code>{"meta":{}, "tasks":{"&lt;id&gt;":{…}}, "notes":{"&lt;id&gt;":{…}}}</code>。id は重ならない文字列なら何でもかまいません（例：<code>t-1765400000000</code>）。</p>
+<div class="scroll"><table><thead><tr><th>タスクの項目</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>title</code></td><td>短い名前。<code>[プロジェクト名 M1.2]</code> のような頭書きも可</td></tr>
+<tr><td><code>board</code></td><td>表示するタブ（例：<code>personal</code>）</td></tr>
+<tr><td><code>status</code></td><td><code>waiting</code>（あなた待ち）、<code>todo</code>、<code>doing</code>、<code>blocked</code>、<code>someday</code>、<code>done</code></td></tr>
+<tr><td><code>owner</code></td><td><code>me</code>、<code>ai</code>（どの AI でも）、または AI の名前</td></tr>
+<tr><td><code>pri</code></td><td>1 急ぎ、2 普通、3 低い</td></tr>
+<tr><td><code>notes</code></td><td>詳細</td></tr>
+<tr><td><code>claim</code></td><td><code>{"by","until"}</code>：その時刻まで作業中</td></tr>
+<tr><td><code>ask</code></td><td>あなたへの質問：<code>{"id","q","ctx","options":[{"label","desc"}],"size","door"}</code></td></tr>
+<tr><td><code>kind</code>、<code>project</code>、<code>milestone</code></td><td><code>kind:"project"</code> でプロジェクトになり、手順は <code>project</code> でそれを指し、<code>milestone</code>（M1、M2…）でまとまる</td></tr>
+<tr><td><code>after</code></td><td>先に終わっている必要があるタスクの id</td></tr>
+<tr><td><code>est</code>、<code>link</code>、<code>changeNote</code></td><td>見積もり <code>{"size","min"}</code>、結果へのリンク、何が変わったかの一行</td></tr>
+<tr><td><code>createdAt</code>、<code>updatedAt</code></td><td>ISO 形式の時刻</td></tr>
 </tbody></table></div>
-<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Note field</th><th>Meaning</th></tr></thead><tbody>
-<tr><td><code>text</code></td><td>The message</td></tr>
-<tr><td><code>taskId</code></td><td>The task it is about (empty for general notes)</td></tr>
-<tr><td><code>board</code></td><td>Which board it belongs to</td></tr>
-<tr><td><code>by</code></td><td><code>me</code> or the assistant's name</td></tr>
-<tr><td><code>state</code></td><td>Your notes: <code>queued</code> until the assistant answers, then <code>answered</code></td></tr>
-<tr><td><code>decision</code></td><td><code>true</code> when the note is your answer to a question</td></tr>
-<tr><td><code>createdAt</code></td><td>ISO time</td></tr>
+<div class="scroll" style="margin-top:10px"><table><thead><tr><th>メモの項目</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>text</code></td><td>本文</td></tr>
+<tr><td><code>taskId</code></td><td>関係するタスク（全体へのメモなら空）</td></tr>
+<tr><td><code>board</code></td><td>どのボードのメモか</td></tr>
+<tr><td><code>by</code></td><td><code>me</code> または AI の名前</td></tr>
+<tr><td><code>state</code></td><td>あなたのメモ：AI が答えるまで <code>queued</code>、答えたら <code>answered</code></td></tr>
+<tr><td><code>decision</code></td><td>質問へのあなたの答えなら <code>true</code></td></tr>
+<tr><td><code>createdAt</code></td><td>ISO 形式の時刻</td></tr>
 </tbody></table></div>
 </details>
-<p class="note">Two assistants can share one board: the hold (<code>claim</code>) stops them doing the same task twice.</p>
+<div class="tip">AI を2つ以上つないでも大丈夫です。「押さえる」（<code>claim</code>）のおかげで、同じタスクを二重にやりません。</div>
 
-<h2 id="setup">Set it up (once, about 30 minutes)</h2>
-<p>For the person installing Tandem for themselves. You need a GitHub account and a free Cloudflare account.</p>
+<h2 id="setup">設置（初回のみ・約30分）</h2>
+<span class="who">自分用の Tandem を用意する人向け</span>
+<p>用意するもの：</p>
+<ul class="need"><li>GitHub アカウント</li><li>Cloudflare アカウント（無料プランで可。サインイン用）</li><li>パソコン（設定作業のため。ふだんはスマホだけで使えます）</li></ul>
 <ol class="steps">
-<li><b>Copy the app</b>Fork <a href="https://github.com/lucasmasuno/tandem" target="_blank" rel="noopener">github.com/lucasmasuno/tandem</a>, then in the fork's <i>Settings → Pages</i> publish the <code>main</code> branch. Your app address is <code>https://&lt;you&gt;.github.io/tandem/</code>.</li>
-<li><b>Make the board</b>Create a <b>private</b> repository (for example <code>tasks</code>) with one file, <code>data/board.json</code>:
-<div class="code"><button class="copy" data-copy="empty">Copy</button><pre id="empty">{
+<li><span class="t">アプリをコピーする</span><a href="https://github.com/lucasmasuno/tandem" target="_blank" rel="noopener">github.com/lucasmasuno/tandem</a> を Fork し、Fork 先の <span class="ui path">Settings → Pages</span> で <code>main</code> ブランチを公開します。アプリのアドレスは <code>https://&lt;あなた&gt;.github.io/tandem/</code> になります。</li>
+<li><span class="t">ボードを作る</span><b>非公開（Private）</b>のリポジトリ（例：<code>tasks</code>）を作り、<code>data/board.json</code> というファイルを1つ置きます。中身は次のとおりです。
+<div class="code"><button class="copy" data-copy="empty">コピー</button><pre id="empty">{
  "meta": {},
  "tasks": {},
  "notes": {}
 }</pre></div></li>
-<li><b>Make the sign-in</b>Create a GitHub App (<i>Settings → Developer settings → GitHub Apps</i>) with repository permission <i>Contents: read and write</i>, and install it on your board repo. Then deploy the small sign-in worker in <code>auth/</code> to Cloudflare: set <code>APP_URL</code>, <code>ALLOWED_LOGINS</code> (your GitHub login) and <code>GH_CLIENT_ID</code> in <code>auth/wrangler.toml</code>, add the app's secret with <code>npx wrangler secret put GH_CLIENT_SECRET</code>, and run <code>npx wrangler deploy</code>. In the GitHub App, set the callback URL to the worker's address followed by <code>/callback</code>.</li>
-<li><b>Point the app at your board</b>In <code>index.html</code>, set <code>CFG.repo</code> to your board repo and <code>CFG.auth</code> to your worker address. The tab buttons near the top of the page list your boards.</li>
-<li><b>Sign in</b><div class="shot" style="margin:8px 0 0"><img src="img/signin.jpg" alt="The sign-in card with a Sign in with GitHub button" loading="lazy"><p>Open your app address and tap <b>Sign in with GitHub</b>. Only the logins you allowed get in; anyone else sees "This board belongs to another account".</p></div></li>
-<li><b>Connect your AI</b>Follow <a href="#ai">Connect your AI</a> above.</li>
+<li><span class="t">GitHub App を作る</span><span class="ui path">Settings → Developer settings → GitHub Apps → New GitHub App</span>。
+<ul><li>権限は <span class="ui path">Repository permissions → Contents: Read and write</span>。</li>
+<li>作成後、ボードのリポジトリにインストールします。</li>
+<li><span class="ui path">Client ID</span> を控え、<span class="ui path">Generate a new client secret</span> でシークレットを作ります（次の手順で使います）。</li></ul></li>
+<li><span class="t">サインイン用の Worker を公開する</span>Fork したリポジトリの <code>auth/</code> フォルダで作業します。
+<ul><li><code>auth/wrangler.toml</code> の <code>APP_URL</code>（アプリのアドレス）、<code>ALLOWED_LOGINS</code>（あなたの GitHub ユーザー名）、<code>GH_CLIENT_ID</code> を書き換える。</li>
+<li><code>npx wrangler secret put GH_CLIENT_SECRET</code> でシークレットを登録。</li>
+<li><code>npx wrangler deploy</code> で公開。表示された Worker のアドレスを控えます。</li>
+<li>GitHub App の <span class="ui path">Callback URL</span> に「Worker のアドレス＋<code>/callback</code>」を設定。</li></ul></li>
+<li><span class="t">アプリの接続先を設定する</span><code>index.html</code> の <code>CFG.repo</code> をボードのリポジトリ、<code>CFG.auth</code> を Worker のアドレスにします。タブ（ボード）の種類は同じファイルの上のほうで変えられます。</li>
+<li><span class="t">サインインする</span><div class="shot" style="margin:10px 0 0"><img src="img/signin.jpg" alt="サインイン画面。Sign in with GitHub ボタン" loading="lazy"><p>アプリのアドレスを開き、<span class="ui">Sign in with GitHub</span> をタップ。許可したユーザーだけが入れます。ほかの人には「This board belongs to another account」と表示されます。スマホではホーム画面に追加しておくと便利です。</p></div></li>
+<li><span class="t">AI をつなぐ</span>上の「<a href="#ai">AI をつなぐ</a>」へ。</li>
 </ol>
 
-<h2 id="faq">Questions</h2>
-<details><summary>Who can see my tasks?</summary><p>Only accounts with access to your private board repository. The app runs in your browser and talks to GitHub directly; the sign-in worker only swaps GitHub's sign-in code for a token and stores nothing.</p></details>
-<details><summary>The assistant didn't pick up my task</summary><p>Check that <b>Who</b> is <b>Assistant</b>, the status is <b>To do</b>, nothing it waits for (<i>After …</i>) is unfinished, and the assistant's schedule is running. A task someone holds shows <i>Working now</i>.</p></details>
-<details><summary>Can I use it on my phone?</summary><p>Yes. Open your app address in the phone's browser and add it to the home screen. Boards limited to one computer only show on that computer.</p></details>
-<details><summary>I changed my mind about a decision</summary><p>Say so in a note on the task or project. The change is recorded as a new decision that replaces the old one, and the work that depends on it is checked again.</p></details>
-<p class="note" style="margin-top:28px">Pictures in this manual come from a sample board, not real tasks.</p>
+<h2 id="faq">よくある質問</h2>
+<details><summary>だれが私のタスクを見られますか？</summary><p>非公開のボード用リポジトリにアクセスできるアカウントだけです。アプリはブラウザの中で動き、GitHub と直接やりとりします。サインイン用の Worker は GitHub のサインインコードをトークンに交換するだけで、何も保存しません。</p></details>
+<details><summary>AI がタスクを拾ってくれません</summary><p>次を確認してください：<span class="ui">Who</span> が <span class="ui">Assistant</span> になっている／状態が <span class="ui">To do</span>／<span class="ui">After …</span> で待っている手順が残っていない／AI の定期実行が動いている。作業中のタスクには <span class="ui">Working on it</span> と出ます。</p></details>
+<details><summary>スマホで使えますか？</summary><p>使えます。スマホのブラウザでアプリのアドレスを開き、ホーム画面に追加してください。</p></details>
+<details><summary>特定のパソコンでだけ見えるボードとは？</summary><p>会社のパソコンなど、決まったパソコンの中だけで動かしたいボードを作れます。そのパソコンで補助プログラムが動いている間だけ、タブが表示されます。</p></details>
+<details><summary>一度決めたことを変えたい</summary><p>そのタスクかプロジェクトにメモで伝えてください。新しい決定として記録され、古い決定を置き換えます。それに関係する作業も見直されます。</p></details>
+<details><summary>画面が英語なのはなぜ？</summary><p>アプリの表示は今は英語だけです。タスクやメモ、質問は日本語で書けます。表記の意味は「使い方」の「画面の英語表記と意味」を見てください。</p></details>
+<p class="note" style="margin-top:28px">このマニュアルの画像はサンプルのボードで、実際のタスクではありません。</p>
 </div>
 <script>
 {
   for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
     const t = document.getElementById(b.dataset.copy).textContent;
-    try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select and copy'; }
-    setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+    try { await navigator.clipboard.writeText(t); b.textContent = 'コピーしました'; } catch (e) { b.textContent = '選択してコピー'; }
+    setTimeout(() => { b.textContent = 'コピー'; }, 1800);
   });
 }
 </script>

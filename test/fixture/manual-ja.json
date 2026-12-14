@@ -1,0 +1,182 @@
+{
+ "meta": {},
+ "tasks": {
+  "p-rep": {
+   "title": "[週次レポート] 週次レポートを自動でまとめる",
+   "board": "personal",
+   "status": "doing",
+   "owner": "ai",
+   "pri": 2,
+   "kind": "project",
+   "notes": "毎週の作業記録から、月曜の朝に読めるレポートを作ります。",
+   "createdAt": "2026-12-08T09:00:00.000Z",
+   "updatedAt": "2026-12-12T09:00:00.000Z",
+   "slug": "weekly-report",
+   "phase": "look",
+   "resultAt": "2026-12-12T09:00:00.000Z"
+  },
+  "q-form": {
+   "title": "[週次レポート M1.1] まとめ方を決める",
+   "board": "personal",
+   "status": "waiting",
+   "owner": "me",
+   "pri": 2,
+   "project": "p-rep",
+   "milestone": "M1",
+   "ask": {
+    "id": "q-form",
+    "q": "レポートはどの形でまとめますか？",
+    "ctx": "毎週月曜の朝に届く想定です",
+    "role": [
+     "ux"
+    ],
+    "size": "S",
+    "door": "two-way",
+    "options": [
+     {
+      "label": "箇条書き3行",
+      "desc": "要点だけ。すぐ読める"
+     },
+     {
+      "label": "表にまとめる",
+      "desc": "数字を比べやすい"
+     }
+    ]
+   },
+   "createdAt": "2026-12-10T09:00:00.000Z",
+   "updatedAt": "2026-12-12T09:00:00.000Z"
+  },
+  "q-to": {
+   "title": "[週次レポート M1.2] 送り先を決める",
+   "board": "personal",
+   "status": "waiting",
+   "owner": "me",
+   "pri": 2,
+   "project": "p-rep",
+   "milestone": "M1",
+   "ask": {
+    "id": "q-to",
+    "q": "レポートの送り先はどこにしますか？",
+    "ctx": "あとから変えるのは手間がかかります",
+    "role": [
+     "ops"
+    ],
+    "size": "S",
+    "door": "one-way",
+    "options": [
+     {
+      "label": "自分だけ",
+      "desc": "まずは試してみる"
+     },
+     {
+      "label": "チーム全員",
+      "desc": "最初から共有する"
+     }
+    ]
+   },
+   "createdAt": "2026-12-10T09:05:00.000Z",
+   "updatedAt": "2026-12-12T09:05:00.000Z"
+  },
+  "t-draft": {
+   "title": "[週次レポート M1.3] 下書きを作る",
+   "board": "personal",
+   "status": "todo",
+   "owner": "ai",
+   "pri": 2,
+   "project": "p-rep",
+   "milestone": "M1",
+   "after": [
+    "q-form"
+   ],
+   "createdAt": "2026-12-10T09:10:00.000Z",
+   "updatedAt": "2026-12-12T09:10:00.000Z"
+  },
+  "t-src": {
+   "title": "[週次レポート M1.0] 材料を集める",
+   "board": "personal",
+   "status": "done",
+   "owner": "ai",
+   "pri": 2,
+   "project": "p-rep",
+   "milestone": "M1",
+   "changeNote": "先週分の作業記録を集めました",
+   "createdAt": "2026-12-09T09:00:00.000Z",
+   "updatedAt": "2026-12-11T09:00:00.000Z"
+  },
+  "t-trip": {
+   "title": "旅行の候補地を3つ調べる",
+   "board": "personal",
+   "status": "doing",
+   "owner": "ai",
+   "pri": 1,
+   "claim": {
+    "by": "claude",
+    "until": "2099-01-01T00:00:00.000Z"
+   },
+   "createdAt": "2026-12-12T08:00:00.000Z",
+   "updatedAt": "2026-12-13T08:00:00.000Z"
+  },
+  "t-dent": {
+   "title": "歯医者の予約をする",
+   "board": "personal",
+   "status": "todo",
+   "owner": "me",
+   "pri": 2,
+   "notes": "平日の夕方が希望",
+   "createdAt": "2026-12-11T08:00:00.000Z",
+   "updatedAt": "2026-12-11T08:00:00.000Z"
+  },
+  "t-bill": {
+   "title": "今月の領収書をまとめる",
+   "board": "personal",
+   "status": "todo",
+   "owner": "ai",
+   "pri": 2,
+   "createdAt": "2026-12-11T09:00:00.000Z",
+   "updatedAt": "2026-12-11T09:00:00.000Z"
+  },
+  "t-shelf": {
+   "title": "本棚を整理する",
+   "board": "personal",
+   "status": "todo",
+   "owner": "me",
+   "pri": 3,
+   "createdAt": "2026-12-01T09:00:00.000Z",
+   "updatedAt": "2026-12-01T09:00:00.000Z"
+  },
+  "t-plan": {
+   "title": "来月の予定を下書きする",
+   "board": "personal",
+   "status": "done",
+   "owner": "ai",
+   "pri": 2,
+   "changeNote": "来月の予定表を作りました",
+   "createdAt": "2026-12-05T09:00:00.000Z",
+   "updatedAt": "2026-12-07T09:00:00.000Z"
+  }
+ },
+ "notes": {
+  "n-1": {
+   "text": "旅行の候補は温泉地でお願いします",
+   "board": "personal",
+   "by": "me",
+   "state": "answered",
+   "createdAt": "2026-12-12T08:00:00.000Z"
+  },
+  "n-2": {
+   "text": "了解です。温泉地で3つ探して、タスクに結果を書きます。",
+   "board": "personal",
+   "by": "claude",
+   "to": "me",
+   "state": "read",
+   "createdAt": "2026-12-12T08:06:00.000Z"
+  },
+  "n-3": {
+   "text": "来週の会議資料のたたき台も作っておいて",
+   "board": "personal",
+   "by": "me",
+   "state": "queued",
+   "createdAt": "2026-12-13T10:00:00.000Z"
+  }
+ }
+}
