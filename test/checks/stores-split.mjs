@@ -7,6 +7,7 @@ const all = JSON.parse(fs.readFileSync(new URL('../fixture/board.json', import.m
 const part = b => Object.fromEntries(Object.entries(all.tasks).filter(([, t]) => (t.board || 'personal') === b));
 const main = { meta: { ...all.meta, stores: ['hachi'] }, tasks: part('personal'), notes: {} };
 const hachi = { meta: {}, tasks: part('hachi'), notes: all.notes };
+const markDone = async (p, id) => { await p.click(`.row[data-id="${id}"]`); await p.click('#sStatus [data-v=done]'); await p.click('#sClose'); };
 export default {
   title: 'Two repos (switched on): each board saves to its own repo',
   open: { board: 'hachi', main, repos: { [HACHI]: hachi } },
@@ -16,7 +17,7 @@ export default {
       expect(await p.isVisible('#seg button[data-b="personal"]'), 'Personal tab hidden');
     }],
     ['Ticking a Hachi card saves only to the Hachi repo', async (p, env) => {
-      await p.click('[data-tick="t-todo1"]'); await p.waitForFunction(() => !document.querySelector('#toast.show') || true);
+      await markDone(p, 't-todo1'); await p.waitForFunction(() => !document.querySelector('#toast.show') || true);
       await p.waitForTimeout(800);
       expect(env.puts.length === 1 && env.puts[0] === HACHI, 'PUTs: ' + env.puts.join(', '));
       expect(env.board(HACHI).tasks['t-todo1'].status === 'done', 'not saved in the Hachi repo');
@@ -24,7 +25,7 @@ export default {
     }],
     ['Ticking a personal card saves only to the main repo', async (p, env) => {
       await p.click('#seg button[data-b="personal"]'); await p.waitForSelector('.row[data-id="t-personal"]');
-      await p.click('[data-tick="t-personal"]'); await p.waitForTimeout(800);
+      await markDone(p, 't-personal'); await p.waitForTimeout(800);
       expect(env.puts.length === 2 && env.puts[1] === MAIN, 'PUTs: ' + env.puts.join(', '));
       expect(env.board(MAIN).tasks['t-personal'].status === 'done', 'not saved in main');
     }],
