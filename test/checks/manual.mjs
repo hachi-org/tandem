@@ -8,23 +8,23 @@ export default {
       const b = await p.locator('#helpBtn').boundingBox(), h = await p.locator('h1').boundingBox();
       expect(b && b.width >= 36 && b.height >= 36, 'button too small: ' + JSON.stringify(b));
       expect(b.x + b.width <= 390 && b.x > h.x + h.width, 'button overlaps the title or leaves the screen');
-      expect(await p.getAttribute('#helpBtn', 'aria-label') === 'Open the Tandem manual', 'button has no label');
+      expect(await p.getAttribute('#helpBtn', 'aria-label') === 'Tandem マニュアルを開く', 'button has no label');
     }],
     ['Opens the manual with every picture loaded', async p => {
       await p.click('#helpBtn');
       await p.waitForSelector('#man.show', { timeout: 3000 });
       const f = p.frameLocator('#manF');
       await f.locator('h1').waitFor({ timeout: 5000 });
-      expect(/Tandem manual/.test(await f.locator('h1').innerText()), 'manual title missing');
+      expect(/Tandem マニュアル/.test(await f.locator('h1').innerText()), 'manual title missing');
       const frame = p.frames().find(x => /manual\/index\.html/.test(x.url()));
       const bad = await frame.evaluate(async () => {
         const imgs = [...document.images]; for (const i of imgs) i.loading = 'eager';
         await Promise.all(imgs.map(i => i.decode().catch(() => null)));
         return { n: imgs.length, broken: imgs.filter(i => !i.naturalWidth).map(i => i.getAttribute('src')) };
       });
-      expect(bad.n >= 8, 'expected at least 8 pictures, saw ' + bad.n);
+      expect(bad.n >= 9, 'expected at least 9 pictures, saw ' + bad.n);
       expect(!bad.broken.length, 'pictures not loading: ' + bad.broken.join(', '));
-      for (const id of ['what', 'use', 'ai', 'setup', 'faq']) expect(await f.locator('#' + id).count() === 1, 'section missing: ' + id);
+      for (const id of ['start', 'use', 'ai', 'setup', 'faq']) expect(await f.locator('#' + id).count() === 1, 'section missing: ' + id);
     }],
     ['Esc closes it and focus returns to the button', async p => {
       await p.keyboard.press('Escape');

@@ -1,4 +1,5 @@
-// Screenshots for the manual (manual/img/*.jpg), taken from the sample board in test/fixture, never real data.
+// Screenshots for the manual (manual/img/*.jpg), taken from the Japanese sample board in test/fixture/manual-ja.json,
+// never real data. Numbered blue markers are drawn on the pictures; the manual's text uses the same numbers.
 // Re-take them after a visible change:  CHROME=... node test/manual-shots.mjs
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
@@ -6,53 +7,105 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openApp, CHROME } from './run.mjs';
 
-const out = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'manual', 'img');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const out = path.join(here, '..', 'manual', 'img');
+const SAMPLE = JSON.parse(fs.readFileSync(path.join(here, 'fixture', 'manual-ja.json'), 'utf8'));
 fs.mkdirSync(out, { recursive: true });
-const shot = (el, name) => el.screenshot({ path: path.join(out, name + '.jpg'), type: 'jpeg', quality: 72, animations: 'disabled' });
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
 const made = [];
+const settle = p => p.waitForTimeout(450);
+
 async function take(name, opts, fn) {
-  const env = await openApp(browser, { width: 390, height: 760, ...opts });
+  const env = await openApp(browser, { width: 390, height: 760, board: 'personal', main: SAMPLE, ...opts });
   await env.page.waitForTimeout(400);
   await fn(env.page, env);
   made.push(name);
   await env.ctx.close();
 }
-const settle = p => p.waitForTimeout(450);
+
+// Numbered markers. Each target is a CSS selector, or { text, within } for the smallest element showing exactly that text.
+async function mark(p, targets) {
+  await p.evaluate(targets => {
+    const find = t => {
+      if (typeof t === 'string') return document.querySelector(t);
+      const root = document.querySelector(t.within || 'body');
+      return [...root.querySelectorAll('*')].filter(e => e.textContent.trim() === t.text).pop();
+    };
+    // side 'left' (default): in the margin left of the target, level with its first line; 'before': left of a small control; 'after': right after its text
+    targets.forEach(([t, n, side = 'left']) => {
+      const e = find(t); if (!e) throw new Error('marker target not found: ' + JSON.stringify(t));
+      const r = e.getBoundingClientRect(), b = document.createElement('div');
+      const rg = document.createRange(); rg.selectNodeContents(e); const tr = rg.getBoundingClientRect();
+      const x = side === 'after' ? tr.right + 8 : r.left - 40, y = (side === 'after' ? tr.top + tr.height / 2 : r.top + Math.min(r.height, 30) / 2) - 15;
+      b.textContent = n;
+      b.style.cssText = `position:absolute;z-index:99999;left:${Math.max(2, x + scrollX)}px;top:${Math.max(2, y + scrollY)}px;` +
+        'width:26px;height:26px;border-radius:50%;background:#0a84ff;color:#fff;font:700 15px/26px -apple-system,system-ui,sans-serif;' +
+        'text-align:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);box-sizing:content-box';
+      document.body.appendChild(b);
+    });
+  }, targets);
+}
+// Screenshot an element with a margin around it, so markers on its edge stay in the picture.
+async function shot(p, sel, name, pad = 24) {
+  const save = { path: path.join(out, name + '.jpg'), type: 'jpeg', quality: 74, animations: 'disabled' };
+  if (!sel) return p.screenshot(save);
+  await p.locator(sel).first().evaluate(e => { if (getComputedStyle(e).position !== 'fixed') e.scrollIntoView({ block: 'center' }); });
+  await p.waitForTimeout(150);
+  const r = await p.locator(sel).first().boundingBox();
+  const vw = p.viewportSize().width;
+  const x = Math.max(0, r.x - pad), y = Math.max(0, r.y - pad);
+  return p.screenshot({ ...save, clip: { x, y, width: Math.min(vw - x, r.width + pad * 2), height: r.height + pad * 2 } });
+}
 
 // 1. sign-in card (signed out)
-await take('signin', { signedOut: true }, p => shot(p.locator('#signin'), 'signin'));
-// 2. the board, first screen
-await take('board', { board: 'hachi' }, p => shot(p, 'board'));
-// 3. one question card
-await take('question', { board: 'hachi' }, p => shot(p.locator('#asks .ask').first(), 'question'));
-// 4. the assistant card (notes to the assistant)
-await take('assistant', { board: 'personal' }, p => shot(p.locator('#queue'), 'assistant'));
-// 5. a task opened in the sheet
-await take('task', { board: 'personal' }, async p => {
-  await p.locator('#groups .row').first().click(); await settle(p);
-  await shot(p, 'task');
+await take('signin', { signedOut: true }, p => shot(p, '#signin', 'signin', 10));
+// 2. the board, first screen: 1 tabs, 2 Board/Projects, 3 questions, 4 new task
+await take('board', { height: 720 }, async p => {
+  await mark(p, [['#seg', 1], ['#view', 2], ['#asks .ask', 3], ['#add', 4]]);
+  await shot(p, null, 'board');
 });
-// 6. Decide together: a flagged question
-await take('together', { board: 'hachi' }, async p => {
-  await p.click('[data-flag="q-b"]'); await settle(p);
-  await shot(p.locator('#asks .steer').first(), 'together');
+// 3. one question card: 1 question, 2 recommended option, 3 other answer, 4 flag
+await take('question', {}, async p => {
+  await mark(p, [['#asks .ask .q', 1], ['#asks .ask .opt.rec', 2], ['#asks .ask .other input', 3], ['#asks .ask .flag', 4, 'before']]);
+  await shot(p, '#asks .ask', 'question');
 });
-// 7. Projects view
-await take('projects', { board: 'hachi' }, async p => {
+// 4. the assistant card: 1 your message (waiting), 2 the reply, 3 the message box
+await take('assistant', {}, async p => {
+  await mark(p, [['#qlist li:nth-child(1) .who', 1, 'after'], ['#qlist li:nth-child(2) .who', 2, 'after'], ['#qin', 3]]);
+  await shot(p, '#queue', 'assistant');
+});
+// 5. the task list: 1 a group, 2 the round tick, 3 a row the assistant is working on
+await take('list', { height: 1400 }, async p => {
+  await mark(p, [['#groups .gh[data-g="todo"]', 1], ['#groups .row[data-id="t-dent"] .tick', 2], ['#groups .row[data-id="t-trip"] .chips', 3]]);
+  await shot(p, '#groups', 'list');
+});
+// 6. a task opened in the sheet: 1 Status, 2 Who, 3 Priority, 4 note
+await take('task', { height: 900 }, async p => {
+  await p.locator('#groups .row[data-id="t-dent"]').click(); await settle(p);
+  await mark(p, [[{ text: 'Status', within: '#sheet' }, 1, 'after'], [{ text: 'Who', within: '#sheet' }, 2, 'after'], [{ text: 'Priority', within: '#sheet' }, 3, 'after'], [{ text: 'Note about this task', within: '#sheet' }, 4, 'after']]);
+  await shot(p, '#sheet', 'task', 0);  // the sheet is pinned to the bottom of the screen
+});
+// 7. Decide together: a flagged question: 1 the flag, 2 Return to owner
+await take('together', {}, async p => {
+  await p.click('[data-flag="q-to"]'); await settle(p);
+  await mark(p, [['#asks .steer .flag', 1, 'before'], [{ text: 'Return to owner', within: '#asks .steer' }, 2]]);
+  await shot(p, '#asks .steer', 'together');
+});
+// 8. Projects view: 1 progress bar, 2 Result, 3 a step waiting on you, 4 a step waiting on another
+await take('projects', {}, async p => {
   await p.click('#view [data-vw="projects"]'); await settle(p);
-  await shot(p.locator('#projects .proj').first(), 'projects');
+  await mark(p, [['#projects .proj .pbar', 1], ['#projects .proj [data-res]', 2, 'before'], ['#projects .prow[data-pid="q-form"]', 3], ['#projects .prow[data-pid="t-draft"] .chip.dep', 4]]);
+  await shot(p, '#projects .proj', 'projects');
 });
-// 8. a project's Result page
-// (a clean sample result page instead of the fixture's, which carries hostile content for the security suite)
-const RESULT = ['# Sample project', '', 'A small sample project: one card layout and plain words for settings.', '', '## Decisions', '',
-  '| # | Decision | Layer |', '|---|---|---|', '| D1 | Compact cards | look |', '| D2 | Plain words for settings | detail |', '',
-  '## Changes', '', '- Cards use one line per item', '- Settings use everyday words', '', '## Open', '', '- Name the quiet-hours setting'].join('\n');
-await take('result', { board: 'hachi' }, async (p, env) => {
+// 9. a project's Result page (a sample page in Japanese)
+const RESULT = ['# 週次レポートを自動でまとめる', '', '毎週の作業記録から、月曜の朝に読めるレポートを作ります。', '', '## 決めたこと', '',
+  '| # | 決めたこと | 層 |', '|---|---|---|', '| D1 | 箇条書き3行でまとめる | look |', '| D2 | 送り先はまず自分だけ | detail |', '',
+  '## 変わったこと', '', '- 先週分の作業記録を集めた', '- 下書きの形を決めた', '', '## まだのこと', '', '- チームに共有するタイミング'].join('\n');
+await take('result', { height: 640 }, async (p, env) => {
   await env.ctx.route(/RESULT\.md/, r => r.fulfill({ status: 200, body: RESULT }));
   await p.click('#view [data-vw="projects"]'); await settle(p);
   await p.locator('[data-res]').first().click(); await settle(p);
-  await shot(p, 'result');
+  await shot(p, null, 'result');
 });
 await browser.close();
 for (const n of made) console.log(n.padEnd(10), Math.round(fs.statSync(path.join(out, n + '.jpg')).size / 1024) + ' KB');
