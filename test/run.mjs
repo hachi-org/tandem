@@ -31,6 +31,8 @@ async function openApp(browser, { board = 'hachi', me = 'lucasmasuno', signedOut
     else localStorage.setItem('tandem.gh', JSON.stringify({ at: 'test-token', rt: 'test', exp: Date.now() + 864e5 }));
     localStorage.setItem('tandem.me', me); localStorage.setItem('tasks.board', b); localStorage.setItem('tasks.view', 'list');
   }, [board, me, signedOut]);
+  // the Work helper's port: refused unless a suite fakes it, so a helper running on this machine never answers tests
+  await ctx.route('http://127.0.0.1:48761/**', r => r.abort('connectionrefused'));
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, async route => {
     const r = route.request(), u = new URL(r.url());
     const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
@@ -62,6 +64,8 @@ async function openApp(browser, { board = 'hachi', me = 'lucasmasuno', signedOut
   return { ctx, page, errors, saves, files, puts, reqs, board: (r = MAIN) => store[r] && JSON.parse(store[r].data) };
 }
 
+// run the suites only when this file is run directly; test/manual-shots.mjs imports openApp
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
 const suites = fs.readdirSync(path.join(here, 'checks')).filter(f => f.endsWith('.mjs')).map(f => f.replace(/\.mjs$/, ''))
   .filter(s => process.argv.length <= 2 || process.argv.slice(2).includes(s));
 fs.rmSync(outDir, { recursive: true, force: true });
@@ -93,3 +97,5 @@ lines.push(fails ? `**${fails} failed**` : '**All passed**');
 fs.writeFileSync(path.join(outDir, 'report.md'), lines.join('\n') + '\n');
 console.log(fails ? `${fails} failed` : 'all passed', '→', path.join(outDir, 'report.md'));
 process.exit(fails ? 1 : 0);
+}
+export { openApp, CHROME };
