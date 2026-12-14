@@ -209,10 +209,22 @@ a.chip{text-decoration:none}
 .doc figcaption{font-size:12px;color:var(--ink2);margin-top:4px}
 .rs .fb{padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end;margin:0 10px 10px}
 .rs .fb textarea{flex:1;min-height:40px;max-height:140px;resize:none;border:0;background:transparent;color:var(--ink);font:15px/1.4 var(--f);padding:8px 6px;outline:none}
+/* the hidden attribute always wins (a .btn sets its own display, which kept the invite link showing) */
+[hidden]{display:none!important}
+/* manual: a small round button at the top right of the column, and a full-screen pane with the manual page */
+.help{position:fixed;z-index:9;top:calc(14px + env(safe-area-inset-top));right:max(16px,calc((100vw - 640px)/2 + 16px));width:38px;height:38px;padding:0;border-radius:50%!important;color:var(--ink);font:700 17px/1 var(--f);cursor:pointer;display:grid;place-items:center}
+.preview .help{top:calc(56px + env(safe-area-inset-top))}
+.man{position:fixed;inset:0;z-index:29;display:none;background:color-mix(in srgb,var(--wbg) 70%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.man.show{display:flex;justify-content:center}
+.man .pane{width:min(760px,100%);height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.man .top{display:flex;align-items:center;gap:8px;padding:12px 16px}.man .top b{flex:1;font-size:17px}
+.man .top a{text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box}
+.man iframe{flex:1;width:100%;border:0;border-radius:22px 22px 0 0;background:var(--wbg)}
 .seg .badge{display:inline-block;min-width:16px;padding:0 5px;margin-left:4px;border-radius:8px;font-size:11px;line-height:16px;background:var(--ink);color:var(--wbg);font-weight:600}
 </style></head>
 <body>
 <div class="wall"></div>
+<button class="help glass" id="helpBtn" aria-label="Open the Tandem manual" title="Manual">?</button>
 <div class="wrap">
   <div class="top"><h1>Tandem</h1></div>
   <div class="sync" id="sync">Connecting…</div>
@@ -253,6 +265,10 @@ a.chip{text-decoration:none}
   <div class="top"><b id="rsT">Result</b><button class="btn ghost lq" id="rsX">Close</button></div>
   <div class="doc" id="rsDoc"></div>
   <div class="fb glass"><button class="btn ghost lq att" data-attach="fb" aria-label="Add image">＋</button><textarea id="rsIn" rows="1" placeholder="Feedback on this project…"></textarea><button class="btn lq" id="rsSend">Send</button></div>
+</div></div>
+<div class="man" id="man" role="dialog" aria-modal="true" aria-label="Tandem manual"><div class="pane">
+  <div class="top"><b>Manual</b><a class="btn ghost lq" id="manNew" target="_blank" rel="noopener">Open in new tab</a><button class="btn ghost lq" id="manX">Close</button></div>
+  <iframe id="manF" title="Tandem manual"></iframe>
 </div></div>
 <div class="uatbar glass" id="uatbar">Preview · test board<button id="uatOpen">Feedback</button></div>
 <div class="uat" id="uat" role="dialog" aria-modal="true" aria-label="Feedback"><div class="box glass">
@@ -708,6 +724,12 @@ $('#lbStage').onclick=e=>{if(e.target===e.currentTarget)lbClose()};
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)lbShow(lbI+(dx<0?1:-1));else if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.5)lbClose()},{passive:true})}
 document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('show'))return;if(e.key==='Escape'){e.stopImmediatePropagation();lbClose()}else if(e.key==='ArrowRight')lbShow(lbI+1);else if(e.key==='ArrowLeft')lbShow(lbI-1)},true);
 document.addEventListener('focusout',e=>{if(openId&&(e.target.id==='sTitle'||e.target.id==='sNotes'))commitSheet()});
+// manual: loads the first time it is opened; Esc or Close returns to the board
+const MANUAL=(PREVIEW?'../':'')+'manual/index.html';
+function openManual(){const f=$('#manF');if(!f.getAttribute('src'))f.src=MANUAL;$('#manNew').href=MANUAL;$('#man').classList.add('show');document.body.classList.add('lock');$('#manX').focus()}
+function closeManual(){$('#man').classList.remove('show');if(!openId)document.body.classList.remove('lock');$('#helpBtn').focus()}
+$('#helpBtn').addEventListener('click',openManual);$('#manX').addEventListener('click',closeManual);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#man').classList.contains('show')){e.stopImmediatePropagation();closeManual()}},true);
 $('#add').addEventListener('submit',e=>{e.preventDefault();const v=$('#addin').value.trim();if(v){$('#addin').value='';addTask(v)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lb').classList.contains('show'))return;if(e.key==='Escape'&&resId)return closeResult();if(e.key==='Escape'&&openId)closeSheet()});
 
