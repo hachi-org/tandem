@@ -445,7 +445,7 @@ function capSum(c){let n=0;const resets=[],wk=[];
 const roomTxt=(n,soon)=>J(`Room now for about <b>${n} hour-long task${n===1?'':'s'}</b>`,`現在の空き: <b>1時間程度の作業 約${n}件分</b>`)+(soon?J(` · more from ${hm(soon)}`,` · ${hm(soon)}に回復`):'');
 const meter=w=>{if(w==null)return'';const wl=J(`This week: ${w}% left`,`今週の残り ${w}%`);return`<span class="meter" title="${wl}" aria-label="${wl}"><i style="width:${w}%"></i></span>`};
 function capacity(){
-  const by=capBy(),me=ME||OWNER,mine=by[me],others=board==='hachi'?Object.keys(by).filter(l=>l!==me&&engines(by[l]).length):[];
+  const by=capBy(),me=ME||OWNER,mine=by[me],others=[];   // each person sees only their own usage
   if(!mine&&!others.length)return'';let h='';
   if(mine){const c=capSum(mine);
     h+=`<button class="capr" data-cap aria-expanded="${capOpen}"><span>${roomTxt(c.n,c.soon)}</span>${meter(c.w)}</button>`;
