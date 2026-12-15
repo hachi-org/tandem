@@ -22,11 +22,12 @@ export default {
       expect(ids.indexOf('t-todo2') > -1 && ids.indexOf('t-todo2') < ids.indexOf('t-todo1'), 'order: ' + ids.join(','));
       expect(/Architecture/.test(await p.innerText('.row[data-id="t-todo2"]')), 'no Architecture chip');
     }],
-    ['Teammate answers in one tap', async (p, env) => {
+    ['Teammate answers in one tap; the follow-up is theirs', async (p, env) => {
       await p.click('#asks [data-task="q-b"][data-opt]');
       for (let i = 0; i < 40 && !env.board('hachi-org/tandem-hachi')?.tasks['q-b'].decision; i++) await p.waitForTimeout(100);
       const t = env.board('hachi-org/tandem-hachi').tasks['q-b'];
       expect(t.decision && t.decidedBy === 'blau-catsup', 'answer not saved as blau-catsup');
+      expect(t.requestedBy === 'blau-catsup', 'follow-up not handed to the teammate\'s own assistant: ' + t.requestedBy);
     }],
   ],
 };

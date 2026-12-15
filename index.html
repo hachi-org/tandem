@@ -710,7 +710,7 @@ function somedayAnswer(taskId,choice){change('someday '+taskId,d=>{const t=d.tas
   t.someday=sd;t.updatedAt=at;delete t.decision;delete t.claim},boardOf(taskId));
   toast(choice==='Later'?J('Asks again later, less often','しばらくしてから改めて確認します'):choice==='Drop'?J('Dropped','やめました'):J('Back on the to-do list','やることに戻しました'))}
 function decide(taskId,choice,images){const cur=tasks.find(x=>x.id===taskId);if(cur&&cur.status==='someday')return somedayAnswer(taskId,choice);const id=nid('n');delete picks[taskId];change('answer '+taskId,d=>{const t=d.tasks[taskId];if(!t)return;const by=t.askedBy==='gemini'?'gemini':t.askedBy==='claude'?'claude':'';
-  const sg=!!t.steering;delete t.steering;t.decision=choice;t.status='todo';t.owner=by||'ai';t.updatedAt=ts();if(ME)t.decidedBy=ME;
+  const sg=!!t.steering;delete t.steering;t.decision=choice;t.status='todo';t.owner=by||'ai';t.updatedAt=ts();if(ME)t.decidedBy=ME;if(ME&&(t.board||'personal')==='hachi')t.requestedBy=ME;   // whoever answers owns the follow-up: their own assistant takes it
   d.notes[id]={text:choice,taskId,board:t.board||'personal',by:'me',to:by,decision:true,...(sg?{steering:true}:{}),state:'queued',createdAt:ts(),...(ME?{who:ME}:{}),...(images&&images.length?{images}:{})}},boardOf(taskId));toast(J('Answered: '+choice,'「'+choice+'」で回答しました'))}
 // Answer taps update in place (no re-render), so the fill can run; render() later shows the same state.
 function splash(b,on){b.classList.toggle('on',on);b.classList.remove('splash');if(on){void b.offsetWidth;b.classList.add('splash')}}
