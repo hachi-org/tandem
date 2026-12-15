@@ -172,7 +172,11 @@ body.lock{overflow:hidden}
 @media(prefers-reduced-motion:no-preference){.sheet-back.show .sheet{animation:up .28s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
 /* Projects view: project -> milestones -> tasks, with what each waits on and the usage left */
 .seg.mini{width:max-content;margin:-4px auto 14px}.seg.mini button{flex:none;height:30px;padding:0 16px;font-size:13px}
-.cap{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 0 12px;font-size:13px;color:var(--ink2)}
+.row.other{opacity:.5}.lockbar{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:0 0 10px;font-size:13px;color:var(--ink2)}.lockbar span{flex:1}
+#sheet.locked :is(#sTitle,#sNotes,#sQ,.pills,.compose,#sDel){opacity:.5;pointer-events:none}
+.cap{display:flex;flex-direction:column;gap:6px;padding:10px 14px;margin:0 0 12px;font-size:13px;color:var(--ink2)}
+.capr{display:flex;align-items:center;gap:10px;width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left}.capr>span{flex:1}
+button.capr{cursor:pointer;min-height:24px}.capd{padding-left:12px}.capo{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent);padding-top:6px}
 .cap b{color:var(--ink);font-weight:600}.cap .meter{flex:none;width:64px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
 .cap .meter i{display:block;height:100%;background:var(--ink2);border-radius:3px}
 .proj{margin:0 0 12px;overflow:hidden}
@@ -247,6 +251,7 @@ a.chip{text-decoration:none}
 
 <div class="sheet-back" id="back"><div class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-label="Task">
   <div class="stop"><span class="grab"></span><button class="btn ghost lq" id="sTop">Close</button></div>
+  <div id="sLock"></div>
   <input class="title" id="sTitle" maxlength="200" aria-label="Title">
   <div id="sVis"></div>
   <div id="sAsk"></div>
@@ -348,12 +353,19 @@ let wantWork=board==='work',workOn=false,gen=0;if(wantWork)board='personal';   /
 
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2600)}
 // people: the owner (repo owner) decides everything; others decide the questions asked --for them (context/FRAMEWORK.md)
-const OWNER=CFG.repo.split('/')[0];let ME=LS.getItem('tandem.me')||'';
-const isOwner=()=>!ME||ME===OWNER;
+const HOME=CFG.repo.split('/')[0];let ME=LS.getItem('tandem.me')||'';
+// each signed-in person has their own Personal board (<login>/tasks, private to them); Hachi is shared
+const PERSONAL=DEMO||!ME?CFG.repo:ME+'/tasks',OWNER=DEMO||!ME?HOME:ME;
+const isOwner=()=>!ME||ME===HOME;
+// on Hachi a card belongs to whoever asked for it (cards from before requestedBy: the original owner); the others' are
+// greyed out and locked until you choose to act on one (this device, until reload)
+const unlocked={};
+const reqOf=t=>t.requestedBy||HOME;
+const mineCard=t=>(t.board||'personal')!=='hachi'||reqOf(t)===(ME||HOME)||!!unlocked[t.id];
 const pname=l=>{const p=((boardData&&boardData.meta&&boardData.meta.people)||{})[l];return p&&p.name?p.name+J('','さん'):'@'+l};
 const forOf=t=>(t.ask&&Array.isArray(t.ask.for))?t.ask.for.filter(x=>typeof x==='string'):[];
-const canAnswer=t=>isOwner()||forOf(t).includes(ME);
-const waitingOn=t=>{const f=forOf(t);return f.length?f.map(pname).join(', '):pname(OWNER)};
+const canAnswer=t=>mineCard(t)||forOf(t).includes(ME);
+const waitingOn=t=>{const f=forOf(t);return f.length?f.map(pname).join(', '):pname(reqOf(t))};
 const who=n=>n.by==='me'?(n.who&&ME&&n.who!==ME?[pname(n.who),'me']:[J('You','自分'),'me']):[L('Assistant'),''];
 const visOf=t=>(Array.isArray(t.visuals)?t.visuals:[]).filter(v=>v&&v.path).slice(-12);
 // pictures belong to the question they were attached for (v.q = ask.id); older rounds fold away so the card shows only what it is asking about
@@ -386,7 +398,7 @@ function render(){
     +Object.entries(wait).map(([k,l])=>`<button class="more glass" data-wait="${esc(k)}" aria-expanded="${!!openWait[k]}">${J('Waiting on '+esc(k),esc(k)+'の回答待ち')}<span>${J(l.length+' question'+(l.length>1?'s':''),l.length+'件')} ${openWait[k]?'⌄':'›'}</span></button>${openWait[k]?l.map(card).join(''):''}`).join('');
   document.querySelectorAll('#seg button').forEach(b=>{const n=tasks.filter(t=>open(t)&&!t.steering&&canAnswer(t)&&(t.board||'personal')===b.dataset.b).length;
     b.innerHTML=(BN[b.dataset.b]||b.dataset.b)+(n?` <span class="badge">${n}</span>`:'')});
-  const line=n=>{const t=n.taskId&&tasks.find(x=>x.id===n.taskId);return `<li><span class="who ${who(n)[1]}">${who(n)[0]}</span><span class="t">${esc(n.text)}${imgs(n)}<span class="m">${t?J('On “'+esc(t.title)+'” · ','「'+esc(t.title)+'」について · '):''}${ago(n.createdAt)}${state(n)}</span></span>${n.by==='me'&&n.state==='queued'&&(isOwner()||!n.who||n.who===ME)?`<button data-unq="${esc(n.id)}" aria-label="${J('Remove note','メモを取り消す')}">×</button>`:''}</li>`};
+  const line=n=>{const t=n.taskId&&tasks.find(x=>x.id===n.taskId);return `<li><span class="who ${who(n)[1]}">${who(n)[0]}</span><span class="t">${esc(n.text)}${imgs(n)}<span class="m">${t?J('On “'+esc(t.title)+'” · ','「'+esc(t.title)+'」について · '):''}${ago(n.createdAt)}${state(n)}</span></span>${n.by==='me'&&n.state==='queued'&&((n.who?n.who===ME:isOwner()))?`<button data-unq="${esc(n.id)}" aria-label="${J('Remove note','メモを取り消す')}">×</button>`:''}</li>`};
   $('#qlist').innerHTML=[...pending,...replies].map(line).join('');setTimeout(()=>loadImgs(),0);
   // two views: Board (questions + lanes) and Projects (only on boards that have project cards)
   const hasProj=tasks.some(t=>ofBoard(t)&&t.kind==='project');
@@ -413,15 +425,30 @@ const short=t=>String(t.title||'').replace(/^\[[^\]]*\]\s*/,'');
 const pTitle=p=>short(p).replace(/^(Project|プロジェクト)[:：]\s*/,'').replace(/^./,c=>c.toUpperCase());
 const hm=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})};
 const natural=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
+// each person's assistants report their own usage (meta.capacityBy[login]); the signed-in person sees theirs,
+// one merged figure; a tap splits it by engine. On Hachi the others' figures show below. Old boards: meta.capacity = the owner's.
+let capOpen=false;
+const ENG={claude:{M:10,R:20,name:'Claude'},gemini:{M:5,R:5,name:'Gemini'}};
+// any other assistant a person uses (ChatGPT/Codex, ...) reports under its own name
+const engOf=w=>ENG[w]||{M:10,R:20,name:w==='codex'?'ChatGPT':w.charAt(0).toUpperCase()+w.slice(1)};
+const engines=c=>Object.keys(c||{}).filter(w=>c[w]&&typeof c[w]==='object'&&'left'in c[w]||(c[w]&&typeof c[w]==='object'&&ENG[w]));
+function capBy(){const m=boardData.meta||{},by={...(m.capacityBy||{})};
+  if(!by[HOME]&&m.capacity&&(m.capacity.claude||m.capacity.gemini)&&PERSONAL===CFG.repo)by[HOME]=m.capacity;return by}
+const leftOf=u=>u.reset&&Date.parse(u.reset)<Date.now()?100:(u.left??100);
+function capSum(c){let n=0;const resets=[],wk=[];
+  for(const w of engines(c)){const u=c[w];n+=Math.max(0,Math.floor((leftOf(u)-engOf(w).R)/engOf(w).M));if(u.reset&&Date.parse(u.reset)>Date.now())resets.push(u.reset);if(u.weekLeft!=null)wk.push(u.weekLeft)}
+  return{n,soon:resets.sort()[0],w:wk.length?Math.round(wk.reduce((a,b)=>a+b,0)/wk.length):null}}
+const roomTxt=(n,soon)=>J(`Room now for about <b>${n} hour-long task${n===1?'':'s'}</b>`,`現在の空き: <b>1時間程度の作業 約${n}件分</b>`)+(soon?J(` · more from ${hm(soon)}`,` · ${hm(soon)}に回復`):'');
+const meter=w=>{if(w==null)return'';const wl=J(`This week: ${w}% left`,`今週の残り ${w}%`);return`<span class="meter" title="${wl}" aria-label="${wl}"><i style="width:${w}%"></i></span>`};
 function capacity(){
-  // one Assistant to the user: the two engines' free usage is shown as one figure
-  const c=(boardData.meta||{}).capacity;if(!c)return'';
-  const M={claude:10,gemini:5},R={claude:20,gemini:5};let n=0,resets=[],wk=[];
-  for(const w of['claude','gemini']){const u=c[w];if(!u)continue;const left=u.reset&&Date.parse(u.reset)<Date.now()?100:(u.left??100);
-    n+=Math.max(0,Math.floor((left-R[w])/M[w]));if(u.reset)resets.push(u.reset);if(u.weekLeft!=null)wk.push(u.weekLeft)}
-  const w=wk.length?Math.round(wk.reduce((a,b)=>a+b,0)/wk.length):null,soon=resets.sort()[0];
-  const wl=J(`This week: ${w}% left`,`今週の残り ${w}%`);
-  return`<section class="cap glass"><span>${J(`Room now for about <b>${n} hour-long task${n===1?'':'s'}</b>`,`現在の空き: <b>1時間程度の作業 約${n}件分</b>`)}${soon?J(` · more from ${hm(soon)}`,` · ${hm(soon)}に回復`):''}</span>${w!=null?`<span class="meter" title="${wl}" aria-label="${wl}"><i style="width:${w}%"></i></span>`:''}</section>`}
+  const by=capBy(),me=ME||OWNER,mine=by[me],others=board==='hachi'?Object.keys(by).filter(l=>l!==me&&engines(by[l]).length):[];
+  if(!mine&&!others.length)return'';let h='';
+  if(mine){const c=capSum(mine);
+    h+=`<button class="capr" data-cap aria-expanded="${capOpen}"><span>${roomTxt(c.n,c.soon)}</span>${meter(c.w)}</button>`;
+    if(capOpen)h+=engines(mine).map(w=>{const u=mine[w],l=leftOf(u),rs=u.reset&&Date.parse(u.reset)>Date.now()?u.reset:'';
+      return`<div class="capr capd"><span><b>${esc(engOf(w).name)}</b> · ${J(`${l}% left`,`残り${l}%`)}${rs?J(` · resets ${hm(rs)}`,` · ${hm(rs)}に回復`):''}</span>${meter(u.weekLeft)}</div>`}).join('')}
+  for(const l of others){const c=capSum(by[l]);h+=`<div class="capr capo"><span>${esc(pname(l))}: ${roomTxt(c.n,c.soon)}</span>${meter(c.w)}</div>`}
+  return`<section class="cap glass">${h}</section>`}
 function projects(){
   const byId=Object.fromEntries(tasks.map(t=>[t.id,t]));
   const done=i=>!byId[i]||byId[i].status==='done';
@@ -545,7 +572,7 @@ const people=()=>(boardData&&boardData.meta&&boardData.meta.people)||{};
 const list_=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):typeof v==='string'&&v?[v]:[];
 const areaOf=t=>{const r=list_(t.role);return r.length?r:list_(t.ask&&t.ask.role)};
 const myAreas=()=>list_((people()[ME||OWNER]||{}).areas);
-const forMe=t=>{const f=forOf(t);return f.length?f.includes(ME||OWNER):isOwner()};
+const forMe=t=>{const f=forOf(t);return f.length?f.includes(ME||OWNER):mineCard(t)};
 const AREA=JA?{ui:'UI',ux:'UX',business:'ビジネス',architecture:'設計',system:'システム'}:{ui:'UI',ux:'UX'},areaName=a=>AREA[a]||a.charAt(0).toUpperCase()+a.slice(1);
 const areaChips=t=>areaOf(t).map(a=>`<span class="chip area">${esc(areaName(a))}</span>`).join('');
 function decideTogether(list,BN){
@@ -557,19 +584,21 @@ function row(t){
   const qn=notes.filter(n=>n.taskId===t.id&&n.by==='me'&&n.state==='queued').length;
   const again=new Date(Math.max(sdNext(t),Date.now())).toLocaleDateString(LOC,{month:'short',day:'numeric'}),sn=(t.someday||{}).snoozes,pc=visSplit(t)[0].length;
   const chips=[t.status==='doing'?`<span class="chip">${J('Working on it','作業中')}</span>`:'',askOf(t)&&!t.decision&&t.status!=='done'?(canAnswer(t)?`<span class="chip q">${J('Needs your answer','回答が必要')}</span>`:`<span class="chip">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</span>`):'',t.owner==='me'&&t.status!=='waiting'?`<span class="chip">${J('You','自分')}</span>`:'',t.pri===1?`<span class="chip p1">${L('Urgent')}</span>`:t.status==='someday'?`<span class="chip">${L('Someday')}</span><span class="chip">${J('Asks again '+again,again+'に再確認')}${sn?J(` · put off ${sn}×`,` · ${sn}回見送り`):''}</span>`:t.pri>=3?`<span class="chip">${J('Low','低')}</span>`:'',qn?`<span class="chip q">${J(qn+' note'+(qn>1?'s':'')+' queued','対応待ちメモ '+qn+'件')}</span>`:'',pc?`<span class="chip">${J(pc+' picture'+(pc>1?'s':''),'画像'+pc+'枚')}</span>`:'',t.link&&/^https:\/\//.test(t.link)?'<span class="chip">GitHub</span>':''].join('');
-  return `<div class="row lq ${t.status==='done'?'isdone':''}" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="${J('Open '+esc(t.title),esc(t.title)+'を開く')}"><div class="tx"><div class="ti">${esc(t.title)}</div>${chips?`<div class="chips">${chips}</div>`:''}</div></div>`;
+  const oth=!mineCard(t);
+  return `<div class="row lq ${t.status==='done'?'isdone':''}${oth?' other':''}" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="${J('Open '+esc(t.title),esc(t.title)+'を開く')}"><div class="tx"><div class="ti">${esc(t.title)}</div>${chips?`<div class="chips">${chips}</div>`:''}</div></div>`;
 }
 
 // data: one JSON file per private repo, read and written through the GitHub API. A board can live in its own repo
 // (same split as the CLI's TANDEM_REPOS): reads merge every repo the person can read; writes follow a board to its
 // repo only once the move has switched it on (meta.stores), so nothing lands in a copy the runners don't use yet
-const STORES=[{key:'main',repo:CFG.repo},{key:'hachi',repo:'hachi-org/tandem-hachi',boards:['hachi']}];
+const STORES=[{key:'main',repo:PERSONAL},{key:'hachi',repo:'hachi-org/tandem-hachi',boards:['hachi']}];
 let st={},src={},boardData={tasks:{},notes:{}},server=boardData,pending=[],hold=0;
 // per repo: sha/etag of the copy we have, versions we've moved past (GitHub can briefly serve one again right after a save), ok=false if unreadable
 function resetStores(){st={};src={};for(const s of STORES)st[s.key]={sha:null,etag:null,oldSha:new Set(),server:null,ok:null}}
 resetStores();
 const stores=()=>board==='work'?[STORES[0]]:STORES;
-const switchedOn=k=>k!=='main'&&((boardData.meta||{}).stores||[]).includes(k);
+// a teammate's own Personal board never held Hachi cards: Hachi always saves to the Hachi repo for them
+const switchedOn=k=>k!=='main'&&(PERSONAL!==CFG.repo||((boardData.meta||{}).stores||[]).includes(k));
 // which repo a board's cards are saved to: its own once switched on (or if main can't be read), else main
 function storeOf(b){if(board==='work')return'main';
   if(st.main.ok===false){const r=stores().find(x=>st[x.key].ok);return r?r.key:'main'}
@@ -606,6 +635,9 @@ async function pullOne(k,force){
 // read under main, so during the move main's copy wins and edits there don't look undone
 function merge(){const ks=stores().map(s=>s.key).filter(k=>st[k].server),order=[...ks.filter(k=>k!=='main'&&!switchedOn(k)),...ks.filter(k=>k==='main'),...ks.filter(switchedOn)];
   const m=st.main.server||(st[ks[0]]&&st[ks[0]].server)||{},d={...m,tasks:{},notes:{}};src={};
+  const cb={};for(const k of ks)for(const[l,v]of Object.entries(((st[k].server.meta||{}).capacityBy)||{}))if(!cb[l]||(v.at||0)>(cb[l].at||0))cb[l]=v;
+  if(Object.keys(cb).length)d.meta={...(m.meta||{}),capacityBy:cb};
+  if(!(d.meta&&d.meta.people)){const pk=ks.find(k=>((st[k].server.meta||{}).people));if(pk)d.meta={...(d.meta||{}),people:st[pk].server.meta.people}}
   for(const k of order){const p=st[k].server;for(const[id,v]of Object.entries(p.tasks||{})){d.tasks[id]=v;src[id]=k}for(const[id,v]of Object.entries(p.notes||{})){d.notes[id]=v;src[id]=k}}
   return d}
 async function pull(force,only){
@@ -695,6 +727,8 @@ function showSignin(why,invite){$('#signin').classList.add('show');document.body
 function pills(el,opts,cur,key){el.innerHTML=opts.map(([v,l])=>`<button class="lq ${String(cur??'')===String(v)?'on':''}" data-k="${key}" data-v="${esc(v)}" aria-pressed="${String(cur??'')===String(v)}">${l}</button>`).join('')}
 function fillSheet(){
   const t=tasks.find(x=>x.id===openId);if(!t)return closeSheet();
+  const lk=!mineCard(t);$('#sheet').classList.toggle('locked',lk);$('#sTitle').readOnly=$('#sNotes').readOnly=$('#sQ').readOnly=lk;
+  $('#sLock').innerHTML=lk?`<div class="lockbar glass"><span>${J(esc(pname(reqOf(t)))+"'s card",esc(pname(reqOf(t)))+'のカード')}</span><button class="btn ghost lq" data-unlock="${esc(t.id)}">${J('Act on it','対応する')}</button></div>`:'';
   if(document.activeElement!==$('#sTitle'))$('#sTitle').value=t.title||'';
   if(document.activeElement!==$('#sNotes'))$('#sNotes').value=t.notes||'';
   $('#sVis').innerHTML=vis(t,'t:'+t.id);
@@ -718,6 +752,9 @@ document.addEventListener('click',e=>{
   if(e.target.closest('a.chip'))return;
   const b=e.target.closest('button,[data-g],[data-pg],.row,.prow,#back');if(!b)return;
   if(b.dataset.wait){openWait[b.dataset.wait]=!openWait[b.dataset.wait];return render()}
+  if(b.dataset.cap!==undefined){capOpen=!capOpen;return render()}
+  if(b.dataset.unlock){unlocked[b.dataset.unlock]=true;render();return fillSheet()}
+  if(b.closest('#sheet.locked')&&!b.closest('.stop,.acts #sClose,#sAsk,.lockbar'))return;   // someone else's card: unlock first
   if(b.dataset.vw){view=views[board]=b.dataset.vw;try{LS.setItem('tasks.view',view);LS.setItem('tasks.views',JSON.stringify(views))}catch(x){}window.scrollTo(0,0);return render()}
   if(b.dataset.res){e.stopPropagation();return openResult(b.dataset.res)}
   if(b.id==='rsX')return closeResult();
@@ -805,7 +842,7 @@ render();
   if(h.get('at')){setTok({at:h.get('at'),rt:h.get('rt'),exp:Date.now()+(+h.get('exp')||28800)*1000});history.replaceState(null,'',location.pathname)}
   if(h.get('error')){const why=h.get('error'),inv=h.get('invite');history.replaceState(null,'',location.pathname);if(!tok())return showSignin(why,inv);toast(why)}
   if(!tok())return showSignin();
-  token().then(at=>at&&fetch('https://api.github.com/user',{headers:{authorization:'Bearer '+at,accept:'application/vnd.github+json'}})).then(r=>r&&r.ok&&r.json()).then(j=>{if(j&&j.login&&j.login!==ME){ME=j.login;LS.setItem('tandem.me',ME);render();if(openId)fillSheet()}}).catch(()=>{});
+  token().then(at=>at&&fetch('https://api.github.com/user',{headers:{authorization:'Bearer '+at,accept:'application/vnd.github+json'}})).then(r=>r&&r.ok&&r.json()).then(j=>{if(j&&j.login&&j.login!==ME){ME=j.login;LS.setItem('tandem.me',ME);if(!DEMO&&PERSONAL!==ME+'/tasks')return location.reload();render();if(openId)fillSheet()}}).catch(()=>{});
   try{await pull(true)}catch(e){if(e.code!=='auth')$('#sync').textContent="Can't reach GitHub right now. Retrying…"}
   setInterval(()=>{if(!document.hidden&&tok()&&!pending.length)pull().catch(()=>{})},15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tok()){pull().catch(()=>{});probeWork()}});
