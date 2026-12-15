@@ -172,7 +172,8 @@ body.lock{overflow:hidden}
 @media(prefers-reduced-motion:no-preference){.sheet-back.show .sheet{animation:up .28s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
 /* Projects view: project -> milestones -> tasks, with what each waits on and the usage left */
 .seg.mini{width:max-content;margin:-4px auto 14px}.seg.mini button{flex:none;height:30px;padding:0 16px;font-size:13px}
-.row.other,.ask.other{opacity:.55}.unl{margin-top:8px}.lockbar{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:0 0 10px;font-size:13px;color:var(--ink2)}.lockbar span{flex:1}
+.row.other,.ask.other{opacity:.55;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:opacity .2s}.row.other.holding,.ask.other.holding{opacity:.8}
+.lockbar em{font-style:normal;color:var(--ink3,var(--ink2))}.lockbar{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:0 0 10px;font-size:13px;color:var(--ink2)}.lockbar span{flex:1}
 #sheet.locked :is(#sTitle,#sNotes,#sQ,.pills,.compose,#sDel){opacity:.5;pointer-events:none}
 .cap{display:flex;flex-direction:column;gap:6px;padding:10px 14px;margin:0 0 12px;font-size:13px;color:var(--ink2)}
 .capr{display:flex;align-items:center;gap:10px;width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left}.capr>span{flex:1}
@@ -392,7 +393,7 @@ function render(){
   const steer=tasks.filter(t=>t.steering&&open(t));
   const BN={personal:L('Personal'),hachi:'Hachi',work:L('Work')};
   // Board top: Decide together (flagged, every board), then your questions, then questions waiting on others, folded
-  const card=t=>`<section class="ask glass${canAnswer(t)?'':' other'}">${flagBtn(t)}${ofBoard(t)?'':`<div class="from">${BN[t.board||'personal']||esc(t.board)}</div>`}${askBlock(t,true)}</section>`;
+  const card=t=>`<section class="ask glass${canAnswer(t)?'':' other'}" data-tid="${esc(t.id)}">${flagBtn(t)}${ofBoard(t)?'':`<div class="from">${BN[t.board||'personal']||esc(t.board)}</div>`}${askBlock(t,true)}</section>`;
   const mineQ=tasks.filter(t=>open(t)&&!t.steering&&canAnswer(t)).sort((a,b)=>(ofBoard(b)-ofBoard(a))||((a.pri||2)-(b.pri||2)));
   const wait={};tasks.filter(t=>open(t)&&!t.steering&&!canAnswer(t)).forEach(t=>{const k=waitingOn(t);(wait[k]=wait[k]||[]).push(t)});
   const more=Object.keys(wait).length>0,hd=(s,n)=>`<h3>${s} · ${n}</h3>`;
@@ -559,7 +560,7 @@ function askBlock(t,withTitle){
   const a=askOf(t);if(!a)return'';
   if(t.decision&&t.status!=='someday'){const by=t.decidedBy&&t.decidedBy!==ME?esc(pname(t.decidedBy)):J('You','自分');return`<div class="answered">${J(by+' answered',by+'の回答')}: <b>${esc(t.decision)}</b></div>`}
   const f=forOf(t);
-  if(!canAnswer(t))return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}<div class="q">${esc(a.q)}</div>${withTitle?vis(t,'t:'+t.id):''}<div class="answered">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</div>${(t.board||'personal')==='hachi'?`<button class="btn ghost lq unl" data-unlock="${esc(t.id)}">${J('Act on it','対応する')}</button>`:''}`;
+  if(!canAnswer(t))return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}<div class="q">${esc(a.q)}</div>${withTitle?vis(t,'t:'+t.id):''}<div class="answered">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</div>`;
   const forLine=f.length&&!f.includes(ME||HOME)?`<div class="from">${J('For '+esc(f.map(pname).join(', ')),esc(f.map(pname).join('、'))+'への質問')}</div>`:'';
   const sel=picks[t.id]||[];
   const m=t.ask||{},meta=[...(Array.isArray(m.role)?m.role:[]).map(areaName),m.size,L(m.door)].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
@@ -579,7 +580,7 @@ const forMe=t=>{const f=forOf(t);return f.length?f.includes(ME||OWNER):mineCard(
 const AREA=JA?{ui:'UI',ux:'UX',business:'ビジネス',architecture:'設計',system:'システム'}:{ui:'UI',ux:'UX'},areaName=a=>AREA[a]||a.charAt(0).toUpperCase()+a.slice(1);
 const areaChips=t=>areaOf(t).map(a=>`<span class="chip area">${esc(areaName(a))}</span>`).join('');
 function decideTogether(list,BN){
-  return list.sort((a,b)=>(a.steering<b.steering?-1:1)).map(t=>`<section class="ask glass steer${canAnswer(t)?'':' other'}">${flagBtn(t)}<div class="from">${esc(BN[t.board||'personal']||t.board)}</div>${askBlock(t,true)}${canAnswer(t)?`<div class="acts"><button class="btn ghost lq" data-ret="${esc(t.id)}">${J('Return to owner','差し戻す')}</button></div>`:''}</section>`).join('')}
+  return list.sort((a,b)=>(a.steering<b.steering?-1:1)).map(t=>`<section class="ask glass steer${canAnswer(t)?'':' other'}" data-tid="${esc(t.id)}">${flagBtn(t)}<div class="from">${esc(BN[t.board||'personal']||t.board)}</div>${askBlock(t,true)}${canAnswer(t)?`<div class="acts"><button class="btn ghost lq" data-ret="${esc(t.id)}">${J('Return to owner','差し戻す')}</button></div>`:''}</section>`).join('')}
 function flag(id,on){change((on?'flag ':'unflag ')+id,d=>{const t=d.tasks[id];if(!t)return;if(on)t.steering=ts();else delete t.steering;t.updatedAt=ts()},boardOf(id));toast(on?J('Moved to Decide together','相談事項に移しました'):J('Back in your questions','あなた宛ての質問に戻しました'))}
 function giveBack(id){const n=nid('n');change('return '+id,d=>{const t=d.tasks[id];if(!t)return;delete t.steering;t.updatedAt=ts();const to=t.askedBy==='gemini'?'gemini':t.askedBy==='claude'?'claude':'';
   d.notes[n]={text:J('Returned from Decide together: decide this one yourself, or ask again.','相談事項から差し戻されました。ご自身で判断するか、改めて質問してください。'),taskId:id,board:t.board||'personal',by:'me',to,state:'queued',createdAt:ts(),...(ME?{who:ME}:{})}},boardOf(id));toast(J('Returned to owner','差し戻しました'))}
@@ -731,7 +732,7 @@ function pills(el,opts,cur,key){el.innerHTML=opts.map(([v,l])=>`<button class="l
 function fillSheet(){
   const t=tasks.find(x=>x.id===openId);if(!t)return closeSheet();
   const lk=!mineCard(t);$('#sheet').classList.toggle('locked',lk);$('#sTitle').readOnly=$('#sNotes').readOnly=$('#sQ').readOnly=lk;
-  $('#sLock').innerHTML=lk?`<div class="lockbar glass"><span>${(turnOf(t)?J('For '+esc(turnOf(t).map(pname).join(', ')),esc(turnOf(t).map(pname).join('、'))+'への質問'):J(esc(pname(reqOf(t)))+"'s card",esc(pname(reqOf(t)))+'のカード'))}</span><button class="btn ghost lq" data-unlock="${esc(t.id)}">${J('Act on it','対応する')}</button></div>`:'';
+  $('#sLock').innerHTML=lk?`<div class="lockbar glass"><span>${(turnOf(t)?J('For '+esc(turnOf(t).map(pname).join(', ')),esc(turnOf(t).map(pname).join('、'))+'への質問'):J(esc(pname(reqOf(t)))+"'s card",esc(pname(reqOf(t)))+'のカード'))}</span><em>${J('Hold to act on it','長押しで対応')}</em></div>`:'';
   if(document.activeElement!==$('#sTitle'))$('#sTitle').value=t.title||'';
   if(document.activeElement!==$('#sNotes'))$('#sNotes').value=t.notes||'';
   $('#sVis').innerHTML=vis(t,'t:'+t.id);
@@ -751,12 +752,20 @@ function closeSheet(){
   openId=null;$('#back').classList.remove('show');document.body.classList.remove('lock');
 }
 
+let holdT=0,holdEl=null,held=false;
+function holdEnd(){clearTimeout(holdT);if(held)setTimeout(()=>held=false,80);if(holdEl)holdEl.classList.remove('holding');holdEl=null}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('.row.other,.ask.other,#sheet.locked');if(!el)return;
+  const id=el.dataset.id||el.dataset.tid||(el.id==='sheet'?openId:'');if(!id)return;holdEl=el;el.classList.add('holding');
+  holdT=setTimeout(()=>{holdEl=null;el.classList.remove('holding');unlocked[id]=true;held=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}render();if(openId)fillSheet();toast(J('You can act on it now','対応できます'))},500)});
+['pointerup','pointercancel','pointerleave'].forEach(k=>document.addEventListener(k,holdEnd));
+document.addEventListener('pointermove',e=>{if(holdEl&&(Math.abs(e.movementX)+Math.abs(e.movementY))>6)holdEnd()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.row.other,.ask.other,#sheet.locked'))e.preventDefault()});
+document.addEventListener('click',e=>{if(held){held=false;e.stopPropagation();e.preventDefault()}},true);   // the hold's own release is not a tap
 document.addEventListener('click',e=>{
   if(e.target.closest('a.chip'))return;
   const b=e.target.closest('button,[data-g],[data-pg],.row,.prow,#back');if(!b)return;
   if(b.dataset.wait){openWait[b.dataset.wait]=!openWait[b.dataset.wait];return render()}
   if(b.dataset.cap!==undefined){capOpen=!capOpen;return render()}
-  if(b.dataset.unlock){unlocked[b.dataset.unlock]=true;render();if(openId)fillSheet();return}
   if(b.closest('#sheet.locked')&&!b.closest('.stop,.acts #sClose,#sAsk,.lockbar'))return;   // someone else's card: unlock first
   if(b.dataset.vw){view=views[board]=b.dataset.vw;try{LS.setItem('tasks.view',view);LS.setItem('tasks.views',JSON.stringify(views))}catch(x){}window.scrollTo(0,0);return render()}
   if(b.dataset.res){e.stopPropagation();return openResult(b.dataset.res)}

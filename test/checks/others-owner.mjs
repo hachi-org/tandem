@@ -1,6 +1,7 @@
 // Lucas's view of Hachi: Blau's cards greyed and locked; a question routed to Lucas on Blau's card stays answerable.
 import fs from 'node:fs';
 const expect = (c, msg) => { if (!c) throw new Error(msg); };
+const hold = async (p, loc) => { const b = await loc.boundingBox(); await p.mouse.move(b.x + 20, b.y + 20); await p.mouse.down(); await p.waitForTimeout(650); await p.mouse.up(); await p.waitForTimeout(200); };
 const HACHI = 'hachi-org/tandem-hachi';
 const all = JSON.parse(fs.readFileSync(new URL('../fixture/board.json', import.meta.url)));
 const part = b => Object.fromEntries(Object.entries(all.tasks).filter(([, t]) => (t.board || 'personal') === b));
@@ -24,13 +25,14 @@ export default {
       expect(/Which one\?/.test(await p.innerText('body')), 'question not shown');
       expect(await p.isVisible('text=Needs your answer') || await p.isVisible('.ask button:has-text("A")'), 'not answerable');
     }],
-    ["A question for Blau on Lucas's own card is greyed until Act on it", async p => {
+    ["A question for Blau on Lucas's own card is greyed until held, with no extra button", async p => {
       const sec = p.locator('#asks .ask', { hasText: 'Blau, which host?' });
       if (!(await sec.isVisible())) await p.click('text=Waiting on Blau');
       expect(await sec.evaluate(e => e.classList.contains('other')), 'not greyed');
       expect(!(await sec.locator('text=Cloud Run').isVisible()), 'options shown before unlocking');
-      await sec.locator('[data-unlock]').click();
-      expect(await p.locator('#asks .ask', { hasText: 'Blau, which host?' }).locator('text=Cloud Run').isVisible(), 'options not shown after Act on it');
+      expect(!(await sec.locator('button:has-text("Act on it")').count()), 'a button was added');
+      await hold(p, sec);
+      expect(await p.locator('#asks .ask', { hasText: 'Blau, which host?' }).locator('text=Cloud Run').isVisible(), 'options not shown after holding');
     }],
   ],
 };
