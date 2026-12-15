@@ -354,6 +354,91 @@
    "createdAt": "2026-12-14T01:41:22.000Z",
    "updatedAt": "2026-12-15T05:41:22.000Z",
    "pri": 2
+  },
+  "m-stay": {
+   "title": "Book the hotel for the Kyoto weekend",
+   "status": "waiting",
+   "owner": "claude",
+   "askedBy": "claude",
+   "ask": {
+    "q": "Which place should I book for Saturday in Kyoto?",
+    "ctx": "Both have rooms on Saturday; free cancellation until Thursday",
+    "options": [
+     {
+      "label": "Hotel by the station",
+      "desc": "¥14,000 · 3 min from Kyoto Station"
+     },
+     {
+      "label": "Machiya inn",
+      "desc": "¥18,000 · breakfast included · 15 min by bus"
+     }
+    ]
+   },
+   "board": "personal",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "m-dent": {
+   "title": "Book a dentist appointment",
+   "status": "todo",
+   "owner": "me",
+   "pri": 1,
+   "board": "personal",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z"
+  },
+  "m-tax": {
+   "title": "Gather receipts for the tax return",
+   "status": "doing",
+   "owner": "claude",
+   "notes": "The assistant is sorting receipts from mail and photos.",
+   "board": "personal",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "m-gym": {
+   "title": "Cancel the gym membership",
+   "status": "blocked",
+   "owner": "me",
+   "notes": "Needs the membership card, which I can't find yet.",
+   "board": "personal",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "m-gift": {
+   "title": "Pick a birthday present for Mum",
+   "status": "todo",
+   "owner": "ai",
+   "pri": 3,
+   "board": "personal",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z"
+  },
+  "m-album": {
+   "title": "Make a photo album of this year",
+   "status": "someday",
+   "owner": "ai",
+   "someday": {
+    "nextAsk": "2026-12-29T00:00:00Z"
+   },
+   "board": "personal",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "m-power": {
+   "title": "Switch to a cheaper electricity plan",
+   "status": "done",
+   "owner": "claude",
+   "doneAt": "2026-12-13T03:41:22.000Z",
+   "changeNote": "Switched: about ¥1,200 a month less",
+   "board": "personal",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
   }
  },
  "notes": {
@@ -379,6 +464,13 @@
    "who": "lucasmasuno",
    "state": "queued",
    "createdAt": "2026-12-15T06:41:22.000Z"
+  },
+  "m-n1": {
+   "text": "Tax return: found 23 receipts and split them into medical and donations.",
+   "taskId": "m-tax",
+   "board": "personal",
+   "by": "claude",
+   "createdAt": "2026-12-15T03:11:22.000Z"
   }
  },
  "builtAt": "2026-12-15T07:42:11Z"

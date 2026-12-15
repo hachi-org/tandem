@@ -4,14 +4,15 @@ const expect = (c, msg) => { if (!c) throw new Error(msg); };
 const store = p => p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
 let before = '';
 export default {
-  title: 'Demo: made-up Hachi board, nothing saved',
-  open: { board: 'hachi', file: 'demo/index.html' },
+  title: 'Demo (team version): made-up Hachi board, nothing saved',
+  open: { board: 'hachi', file: 'demo/team/index.html' },
   steps: [
     ['Opens on the Hachi Board with the demo bar', async (p, env) => {
       before = await store(p);
-      expect(await p.isVisible('#demobar') && /nothing is saved/.test(await p.innerText('#demobar')), 'demo bar missing');
-      expect(!(await p.isVisible('#seg')), 'board tabs show in the demo');
-      expect(/\/demo-ja\/$/.test(await p.$eval('#demoLang', a => a.href)) && (await p.innerText('#demoLang')) === '日本語', 'no link to the Japanese demo');
+      expect(await p.isVisible('#demobar') && /Demo/.test(await p.innerText('#demobar')), 'demo bar missing');
+      expect(await p.isVisible('#seg [data-b="personal"]'), 'no Personal tab');
+      expect(/\/demo-ja\/team\/$/.test(await p.$eval('#demoLang', a => a.href)) && (await p.innerText('#demoLang')) === '日本語', 'no link to the Japanese team demo');
+      expect(/\/demo\/$/.test(await p.$eval('#demoTeam', a => a.href)) && (await p.innerText('#demoTeam')) === 'Solo', 'no link to the solo demo');
       const t = await p.innerText('#asks');
       expect(/Decide together · 1/i.test(t) && /Merge PR #251/.test(t), 'demo questions missing: ' + t.slice(0, 120));
       expect(env.reqs.length === 0, 'demo asked GitHub for files: ' + JSON.stringify(env.reqs));
@@ -39,6 +40,7 @@ export default {
       const t = await p.innerText('#asks');
       expect(/Questions for you · 1/i.test(t) && /nightly Firestore backup/.test(t) && /Waiting on Lucas/.test(t), 'Aki view: ' + t.slice(0, 160));
       expect((await p.innerText('#demoAs')) === 'View as Lucas', 'switch back link missing');
+      expect(!(await p.isVisible('#seg [data-b="personal"]')), 'Aki sees the owner\'s Personal tab');
       expect(await p.locator('#asks [data-ret]').count() === 0, 'Aki can return a question she cannot answer');
     }],
   ],

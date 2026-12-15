@@ -152,8 +152,8 @@ body.lock{overflow:hidden}
 /* UAT preview: /tandem/preview/ runs this page on a test board (data/uat-board.json) with a Feedback button */
 .uatbar{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:19;display:none;gap:6px;align-items:center;padding:4px 4px 4px 12px;border-radius:999px;font-size:13px;color:var(--ink2)}
 .preview .uatbar:not(.demobar),.demo .demobar{display:flex}
-.demobar a,.demobar button{white-space:nowrap;flex:none;font:inherit;border:0;cursor:pointer;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--ink);color:light-dark(#fff,#000);text-decoration:none}
-.demo .demobar{left:12px;line-height:1.25}.demo body{padding-top:calc(48px + env(safe-area-inset-top))}.demo .help{top:calc(56px + env(safe-area-inset-top))}.demo #seg{display:none}.demo #manDemo{display:none}
+.demobar [hidden]{display:none!important}.demobar a,.demobar button{white-space:nowrap;flex:none;font:inherit;border:0;cursor:pointer;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--ink);color:light-dark(#fff,#000);text-decoration:none}
+.demo .demobar{left:12px;line-height:1.25}.demo body{padding-top:calc(48px + env(safe-area-inset-top))}.demo .help{top:calc(56px + env(safe-area-inset-top))}.demo #manDemo{display:none}
 .uatbar button{font:inherit;font-weight:600;padding:7px 12px;border-radius:999px;border:0;background:var(--ink);color:light-dark(#fff,#000);cursor:pointer}
 .uat{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.25)}
 .uat.show{display:flex}
@@ -272,7 +272,7 @@ a.chip{text-decoration:none}
   <div class="top"><b>マニュアル</b><a class="btn ghost lq" id="manDemo">デモを試す</a><a class="btn ghost lq" id="manNew" target="_blank" rel="noopener">新しいタブで開く</a><button class="btn ghost lq" id="manX">閉じる</button></div>
   <iframe id="manF" title="Tandem マニュアル"></iframe>
 </div></div>
-<div class="uatbar demobar glass" id="demobar">Demo · nothing is saved<button id="demoAs">View as Aki</button><a id="demoLang" href="../demo-ja/" lang="ja">日本語</a><a href="../">Leave</a></div>
+<div class="uatbar demobar glass" id="demobar">Demo<button id="demoAs" hidden>View as Aki</button><a id="demoTeam">Team</a><a id="demoLang" lang="ja">日本語</a><a id="demoLeave">Leave</a></div>
 <div class="uatbar glass" id="uatbar">Preview · test board<button id="uatOpen">Feedback</button></div>
 <div class="uat" id="uat" role="dialog" aria-modal="true" aria-label="Feedback"><div class="box glass">
   <b>Feedback on this preview</b><p>What did you try, and what was wrong or confusing? Add a screenshot if it helps.</p>
@@ -293,23 +293,27 @@ const DEMO=window.TANDEM_DEMO||null;
 // Japanese: only the Japanese demo (demo-ja/) turns it on. J(en,ja) picks the text; fixed labels in the page and in the
 // tables below go through L(), and the page's own static words are swapped once here.
 const JA=DEMO&&DEMO.lang==='ja'?{
-  'Connecting…':'接続中…','Personal':'個人','Work':'仕事','Board':'ボード','Projects':'プロジェクト','Assistant':'アシスタント',
-  'Add image':'画像を追加','Ask, request or add a task…':'質問・依頼・タスクの追加…','Send':'送信','New task':'新しいタスク','Add':'追加',
-  'Task':'タスク','Close':'閉じる','Title':'タイトル','Status':'状態','Details':'詳細','Anything worth knowing':'知っておくとよいこと',
-  'Note about this task':'このタスクへのメモ','More':'その他','Who':'担当','Priority':'優先度','Delete':'削除','Image':'画像',
+  'Connecting…':'接続中…','Personal':'プライベート','Work':'仕事','Board':'ボード','Projects':'プロジェクト','Assistant':'アシスタント',
+  'Add image':'画像を追加','Ask, request or add a task…':'依頼やメモを入力…','Send':'送信','New task':'新しいタスク','Add':'追加',
+  'Task':'タスク','Close':'閉じる','Title':'タイトル','Status':'状態','Details':'詳細','Anything worth knowing':'補足があれば入力',
+  'Note about this task':'このタスクへのメモ','More':'その他の設定','Who':'担当','Priority':'優先度','Delete':'削除','Image':'画像',
   'Previous':'前へ','Next':'次へ','Project result':'プロジェクトの結果','Result':'結果','Feedback on this project…':'このプロジェクトへのフィードバック…',
-  'Demo · nothing is saved':'デモ・保存されません','View as Aki':'アキとして見る','View as Lucas':'ルーカスとして見る','Leave':'終了',
+  'Demo':'デモ','Solo':'1人版','Team':'チーム版','View as Aki':'アキさん視点','View as Lucas':'自分の視点','Leave':'終了',
   'Feedback':'フィードバック','Cancel':'キャンセル',
-  'Waiting on you':'あなたの回答待ち','To do':'やること','In progress':'進行中','Blocked':'止まっている','Someday':'いつか','Done':'完了',
-  'Me':'自分','Urgent':'急ぎ','Normal':'普通','Other':'その他','two-way':'やり直せる','one-way':'やり直せない',
+  'Waiting on you':'回答待ち','To do':'やること','In progress':'進行中','Blocked':'停止中','Someday':'いつか','Done':'完了',
+  'Me':'自分','Urgent':'急ぎ','Normal':'普通','Other':'その他','two-way':'あとから変更可','one-way':'あとから変更不可',
   'Do it now':'今やる','Later':'あとで','Drop':'やめる',
-  'outline':'概要づくり','build':'開発中','review':'確認中','ship':'リリース'}:null;
+  'outline':'構想','build':'開発中','review':'確認中','ship':'リリース'}:null;
 const L=s=>JA&&JA[s]!=null?JA[s]:s,J=(en,ja)=>JA?ja:en,LOC=JA?'ja-JP':undefined;
 if(JA){document.documentElement.lang='ja';
   const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   for(let n;n=tw.nextNode();){const k=n.nodeValue.trim();if(k&&JA[k]!=null)n.nodeValue=n.nodeValue.replace(k,JA[k])}
   for(const el of document.querySelectorAll('[placeholder],[aria-label],[title]'))for(const a of['placeholder','aria-label','title']){const v=el.getAttribute(a);if(v&&JA[v]!=null)el.setAttribute(a,JA[v])}}
-if(DEMO){const l=document.getElementById('demoLang');if(JA){l.href='../demo/';l.textContent='English';l.lang='en'}}
+// demo pages: demo/ and demo-ja/ are just you (Personal and Hachi); team/ under each adds Aki, a teammate
+if(DEMO){const R=DEMO.root||'../',g=id=>document.getElementById(id),sub=DEMO.team?'team/':'',dir=JA?'demo-ja/':'demo/';
+  g('demoLang').href=R+(JA?'demo/':'demo-ja/')+sub;if(JA){g('demoLang').textContent='English';g('demoLang').lang='en'}
+  g('demoTeam').href=R+dir+(DEMO.team?'':'team/');g('demoTeam').textContent=L(DEMO.team?'Solo':'Team');
+  g('demoLeave').href=R;g('demoAs').hidden=!DEMO.team}
 const LS=DEMO?(()=>{const m=new Map([['tasks.board','hachi'],['tasks.view','list'],['tandem.gh','{"at":"demo","rt":"demo","exp":9e15}'],['tandem.me','lucasmasuno']]);
   return{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}})():localStorage;
 if(DEMO){document.documentElement.classList.add('demo');
@@ -325,7 +329,8 @@ if(DEMO){document.documentElement.classList.add('demo');
       return res({sha:'demo-'+n,content:b64e(data)},200,{etag:et})}
     return res({message:'Not Found'},404)}}
 // View as Aki / Lucas: switch who is looking, in place
-if(DEMO)document.getElementById('demoAs').onclick=e=>{const aki=ME!=='aki';ME=aki?'aki':'lucasmasuno';LS.setItem('tandem.me',ME);e.target.textContent=L(aki?'View as Lucas':'View as Aki');window.scrollTo(0,0);render()};
+// (Aki sees only Hachi: Personal is the owner's own board)
+if(DEMO)document.getElementById('demoAs').onclick=e=>{const aki=ME!=='aki';ME=aki?'aki':'lucasmasuno';LS.setItem('tandem.me',ME);e.target.textContent=L(aki?'View as Lucas':'View as Aki');window.scrollTo(0,0);if(aki)board='hachi';render()};
 const STATUS=[['waiting','Waiting on you','var(--wait)'],['todo','To do','color-mix(in srgb,var(--ink) 35%,transparent)'],['doing','In progress','var(--tint)'],['blocked','Blocked','var(--block)'],['someday','Someday','color-mix(in srgb,var(--ink) 18%,transparent)'],['done','Done','var(--done)']];
 const OWNERS=[['me','Me'],['ai','Assistant']];
 const isAi=o=>o==='claude'||o==='gemini'||o==='ai';
@@ -345,28 +350,28 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show')
 // people: the owner (repo owner) decides everything; others decide the questions asked --for them (context/FRAMEWORK.md)
 const OWNER=CFG.repo.split('/')[0];let ME=LS.getItem('tandem.me')||'';
 const isOwner=()=>!ME||ME===OWNER;
-const pname=l=>{const p=((boardData&&boardData.meta&&boardData.meta.people)||{})[l];return p&&p.name?p.name:'@'+l};
+const pname=l=>{const p=((boardData&&boardData.meta&&boardData.meta.people)||{})[l];return p&&p.name?p.name+J('','さん'):'@'+l};
 const forOf=t=>(t.ask&&Array.isArray(t.ask.for))?t.ask.for.filter(x=>typeof x==='string'):[];
 const canAnswer=t=>isOwner()||forOf(t).includes(ME);
 const waitingOn=t=>{const f=forOf(t);return f.length?f.map(pname).join(', '):pname(OWNER)};
-const who=n=>n.by==='me'?(n.who&&ME&&n.who!==ME?[pname(n.who),'me']:[J('You','あなた'),'me']):[L('Assistant'),''];
+const who=n=>n.by==='me'?(n.who&&ME&&n.who!==ME?[pname(n.who),'me']:[J('You','自分'),'me']):[L('Assistant'),''];
 const visOf=t=>(Array.isArray(t.visuals)?t.visuals:[]).filter(v=>v&&v.path).slice(-12);
 // pictures belong to the question they were attached for (v.q = ask.id); older rounds fold away so the card shows only what it is asking about
 const visSplit=t=>{const all=visOf(t),id=t.ask&&t.ask.id;if(!id)return[all,[]];const now=all.filter(v=>v.q===id);return now.length?[now,all.filter(v=>v.q!==id).reverse()]:[all,[]]};
 const vis=(t,grp)=>{const[now,old]=visSplit(t);return visList(now,grp)+(old.length?`<details class="earlier"><summary>${J('Earlier pictures','以前の画像')} (${old.length})</summary>${visList(old,grp+':old')}</details>`:'')};
 const visList=(v,grp)=>{return v.length?`<div class="vis">${v.map((x,i)=>`<button data-view="${esc(grp)}" data-i="${i}" data-cap="${esc(x.caption||'')}" data-p="${esc(x.path)}" aria-label="${J(`Open image ${i+1} of ${v.length}`,`画像 ${i+1} / ${v.length} を開く`)}${x.caption?': '+esc(x.caption):''}"><img data-src="${esc(x.path)}" alt="">${x.caption?`<em>${esc(x.caption)}</em>`:''}${i===0&&v.length>1?`<span class="n">${v.length}</span>`:''}</button>`).join('')}</div>`:''};
 const imgs=n=>Array.isArray(n.images)&&n.images.length?`<span class="imgs">${n.images.map(p=>`<img data-src="${esc(p)}" alt="Image">`).join('')}</span>`:'';
-const state=n=>n.by==='me'?(n.state==='queued'?J(' · waiting',' · 待機中'):J(' · answered',' · 回答済み')):'';
+const state=n=>n.by==='me'?(n.state==='queued'?J(' · waiting',' · 対応待ち'):J(' · answered',' · 回答済み')):'';
 const ofBoard=t=>(t.board||'personal')===board;
 
 function render(){
-  $('#seg [data-b="personal"]').hidden=st.main.ok===false;   // a teammate who can only read the Hachi repo
+  $('#seg [data-b="personal"]').hidden=st.main.ok===false||!!(DEMO&&!isOwner());   // a teammate who can only read the Hachi repo
   document.querySelectorAll('#seg button').forEach(b=>{b.classList.toggle('on',b.dataset.b===board);b.setAttribute('aria-pressed',b.dataset.b===board)});
   // notes queue: what is still waiting for Claude, plus Claude's latest replies
   const q=notes.filter(n=>(n.board||'personal')===board).sort((a,b)=>(a.createdAt<b.createdAt?1:-1));
   const pending=q.filter(n=>n.by==='me'&&n.state==='queued');
   const replies=q.filter(n=>n.by!=='me').slice(0,3);
-  $('#qcount').textContent=pending.length?J(pending.length+' waiting',pending.length+'件待ち'):J('All answered','すべて回答済み');
+  $('#qcount').textContent=pending.length?J(pending.length+' waiting','対応待ち '+pending.length+'件'):J('All answered','すべて対応済み');
   // Questions from EVERY board sit at the top (a decision on the other tab must not hide); tabs show counts.
   const open=t=>askOf(t)&&(!t.decision||t.status==='someday')&&t.status!=='done';
   const steer=tasks.filter(t=>t.steering&&open(t));
@@ -376,8 +381,8 @@ function render(){
   const mineQ=tasks.filter(t=>open(t)&&!t.steering&&canAnswer(t)).sort((a,b)=>(ofBoard(b)-ofBoard(a))||((a.pri||2)-(b.pri||2)));
   const wait={};tasks.filter(t=>open(t)&&!t.steering&&!canAnswer(t)).forEach(t=>{const k=waitingOn(t);(wait[k]=wait[k]||[]).push(t)});
   const more=Object.keys(wait).length>0,hd=(s,n)=>`<h3>${s} · ${n}</h3>`;
-  $('#asks').innerHTML=(steer.length?hd(J('Decide together','一緒に決める'),steer.length)+decideTogether(steer,BN):'')
-    +(steer.length||more?hd(J('Questions for you','あなたへの質問'),mineQ.length)+(mineQ.length?'':`<section class="group glass"><div class="empty">${J('Nothing waiting on you.','あなたの回答を待っているものはありません。')}</div></section>`):'')+mineQ.map(card).join('')
+  $('#asks').innerHTML=(steer.length?hd(J('Decide together','相談事項'),steer.length)+decideTogether(steer,BN):'')
+    +(steer.length||more?hd(J('Questions for you','あなた宛ての質問'),mineQ.length)+(mineQ.length?'':`<section class="group glass"><div class="empty">${J('Nothing waiting on you.','回答待ちの質問はありません。')}</div></section>`):'')+mineQ.map(card).join('')
     +Object.entries(wait).map(([k,l])=>`<button class="more glass" data-wait="${esc(k)}" aria-expanded="${!!openWait[k]}">${J('Waiting on '+esc(k),esc(k)+'の回答待ち')}<span>${J(l.length+' question'+(l.length>1?'s':''),l.length+'件')} ${openWait[k]?'⌄':'›'}</span></button>${openWait[k]?l.map(card).join(''):''}`).join('');
   document.querySelectorAll('#seg button').forEach(b=>{const n=tasks.filter(t=>open(t)&&!t.steering&&canAnswer(t)&&(t.board||'personal')===b.dataset.b).length;
     b.innerHTML=(BN[b.dataset.b]||b.dataset.b)+(n?` <span class="badge">${n}</span>`:'')});
@@ -400,7 +405,7 @@ function render(){
     if(k==='done')items=items.slice(0,20);
     if(!items.length&&k!=='todo')return'';
     const shut=collapsed[k];
-    return `<section class="group glass"><div class="gh" data-g="${k}" role="button" tabindex="0" aria-expanded="${!shut}"><i style="background:${c}"></i>${L(name)}<span class="n">${items.length} ${shut?'›':'⌄'}</span></div>${shut?'':items.length?items.map(t=>ar(t)?row(t):row(t).replace('<div class="tx">',`<div class="tx"><div class="chips">${areaChips(t)}</div>`)).join(''):`<div class="empty">${J('Nothing to do. Add a task below.','やることはありません。下の欄から追加できます。')}</div>`}</section>`}).join('');
+    return `<section class="group glass"><div class="gh" data-g="${k}" role="button" tabindex="0" aria-expanded="${!shut}"><i style="background:${c}"></i>${L(name)}<span class="n">${items.length} ${shut?'›':'⌄'}</span></div>${shut?'':items.length?items.map(t=>ar(t)?row(t):row(t).replace('<div class="tx">',`<div class="tx"><div class="chips">${areaChips(t)}</div>`)).join(''):`<div class="empty">${J('Nothing to do. Add a task below.','やることはありません。下の入力欄から追加できます。')}</div>`}</section>`}).join('');
 }
 // ---- projects: project card -> milestones -> tasks; what waits on what; usage left -------------------
 const SC={done:'var(--done)',doing:'var(--ink)',waiting:'var(--wait)',blocked:'var(--block)',todo:'color-mix(in srgb,var(--ink) 22%,transparent)'};
@@ -416,7 +421,7 @@ function capacity(){
     n+=Math.max(0,Math.floor((left-R[w])/M[w]));if(u.reset)resets.push(u.reset);if(u.weekLeft!=null)wk.push(u.weekLeft)}
   const w=wk.length?Math.round(wk.reduce((a,b)=>a+b,0)/wk.length):null,soon=resets.sort()[0];
   const wl=J(`This week: ${w}% left`,`今週の残り ${w}%`);
-  return`<section class="cap glass"><span>${J(`Room now for about <b>${n} hour-long task${n===1?'':'s'}</b>`,`いま、1時間ほどの作業を<b>あと約${n}件</b>できます`)}${soon?J(` · more from ${hm(soon)}`,` · ${hm(soon)}から回復`):''}</span>${w!=null?`<span class="meter" title="${wl}" aria-label="${wl}"><i style="width:${w}%"></i></span>`:''}</section>`}
+  return`<section class="cap glass"><span>${J(`Room now for about <b>${n} hour-long task${n===1?'':'s'}</b>`,`現在の空き: <b>1時間程度の作業 約${n}件分</b>`)}${soon?J(` · more from ${hm(soon)}`,` · ${hm(soon)}に回復`):''}</span>${w!=null?`<span class="meter" title="${wl}" aria-label="${wl}"><i style="width:${w}%"></i></span>`:''}</section>`}
 function projects(){
   const byId=Object.fromEntries(tasks.map(t=>[t.id,t]));
   const done=i=>!byId[i]||byId[i].status==='done';
@@ -430,8 +435,8 @@ function projects(){
     const cnt=k=>kids.filter(t=>(t.status||'todo')===k).length;
     const parked=[...(p.needs||[]),...(p.after||[])].filter(i=>!done(i));
     const after=parked.map(i=>esc(short(byId[i]||{title:i}))).join(J(', ','、'));
-    const sub=parked.length?J(`Starts after ${after}`,`「${after}」の後に始まります`):
-      J(`${cnt('done')} of ${kids.length} done`,`${kids.length}件中${cnt('done')}件完了`)+(cnt('doing')?J(` · ${cnt('doing')} in progress`,` · 進行中${cnt('doing')}件`):'')+(cnt('waiting')?J(` · ${cnt('waiting')} waiting on you`,` · あなたの回答待ち${cnt('waiting')}件`):'');
+    const sub=parked.length?J(`Starts after ${after}`,`「${after}」の完了後に開始`):
+      J(`${cnt('done')} of ${kids.length} done`,`${kids.length}件中${cnt('done')}件完了`)+(cnt('doing')?J(` · ${cnt('doing')} in progress`,` · 進行中${cnt('doing')}件`):'')+(cnt('waiting')?J(` · ${cnt('waiting')} waiting on you`,` · 回答待ち${cnt('waiting')}件`):'');
     const bar=kids.length?`<div class="pbar">${['done','doing','waiting','blocked'].map(k=>cnt(k)?`<i style="width:${cnt(k)/kids.length*100}%;background:${SC[k]}"></i>`:'').join('')}</div>`:'';
     const shut=collapsed['p:'+p.id]??(p.status==='done'||parked.length>0||(kids.length>0&&cnt('done')===kids.length));
     let body='';
@@ -443,15 +448,15 @@ function projects(){
         if(fin)return`<div class="ms"><div class="mh">${esc(L(m))} · ${J('done','完了')}<span>${rows.length}/${rows.length}</span></div></div>`;
         return`<div class="ms"><div class="mh">${esc(L(m))}<span>${rows.filter(t=>t.status==='done').length}/${rows.length}</span></div>${rows.map(t=>{
           const w=waits(t),n=reach(t.id).size,pr=(t.link||'').match(/\/pull\/(\d+)$/);
-          const chips=[live(t)?`<span class="chip now">${J('Working now','作業中')}</span>`:'',
-            t.status==='waiting'?`<span class="chip q">${J('Your answer','あなたの回答')}</span>`:'',
-            ...w.slice(0,2).map(i=>{const a=esc(short(byId[i]||{title:i}).slice(0,28));return`<span class="chip dep">${J('After '+a,a+'の後')}</span>`}),
-            t.status!=='done'&&n?`<span class="chip">${J('Unblocks '+n,n+'件が進む')}</span>`:'',
+          const chips=[live(t)?`<span class="chip now">${J('Working now','いま作業中')}</span>`:'',
+            t.status==='waiting'?`<span class="chip q">${J('Your answer','回答待ち')}</span>`:'',
+            ...w.slice(0,2).map(i=>{const a=esc(short(byId[i]||{title:i}).slice(0,28));return`<span class="chip dep">${J('After '+a,a+'の完了待ち')}</span>`}),
+            t.status!=='done'&&n?`<span class="chip">${J('Unblocks '+n,'後続'+n+'件')}</span>`:'',
             pr?`<a class="chip" href="${esc(t.link)}" target="_blank" rel="noopener">PR #${pr[1]}</a>`:'',
             t.status!=='done'&&t.est?`<span class="chip">${esc(t.est.size||'')}${t.est.min?` · ${t.est.min>=60?Math.round(t.est.min/6)/10+J(' h','時間'):t.est.min+J(' min','分')}`:''}</span>`:''].filter(Boolean).join('');
           return`<div class="prow lq ${t.status==='done'?'isdone':''}" data-pid="${esc(t.id)}" role="button" tabindex="0"><i class="d" style="background:${SC[t.status||'todo']}"></i><div class="tx"><div class="ti">${esc(short(t))}</div>${chips?`<div class="chips">${chips}</div>`:''}</div></div>`}).join('')}</div>`}).join('');
       const nx=kids.filter(t=>(t.status==='todo'||t.status==='doing')&&!waits(t).length&&!live(t)).sort((a,b)=>reach(b.id).size-reach(a.id).size||(a.pri||2)-(b.pri||2))[0];
-      if(nx)body+=`<div class="next">${J('Next up','次はこれ')}: <b>${esc(short(nx))}</b>${reach(nx.id).size?J(` · unblocks ${reach(nx.id).size}`,` · ${reach(nx.id).size}件が進む`):''}</div>`;
+      if(nx)body+=`<div class="next">${J('Next up','次の作業')}: <b>${esc(short(nx))}</b>${reach(nx.id).size?J(` · unblocks ${reach(nx.id).size}`,` · 後続${reach(nx.id).size}件`):''}</div>`;
     }
     return`<section class="proj glass"><div class="ph" data-pg="${esc(p.id)}" role="button" tabindex="0" aria-expanded="${!shut}">${p.slug?`<button class="btn ghost lq res" data-res="${esc(p.id)}">${L('Result')}</button>`:''}<div class="pt">${esc(pTitle(p))}${p.phase?` <span class="chip">${esc(L(p.phase))}</span>`:''}<span>${shut?'›':'⌄'}</span></div><div class="sub">${sub}</div>${bar}</div>${body}</section>`}).join('');
 }
@@ -499,7 +504,7 @@ function somedayDue(){
   const today=new Date().toDateString();
   if(tasks.some(t=>t.someday&&t.someday.answeredAt&&new Date(t.someday.answeredAt).toDateString()===today))return null;
   return tasks.filter(t=>t.status==='someday'&&sdNext(t)<=Date.now()).sort((a,b)=>sdNext(a)-sdNext(b)||(a.pri||3)-(b.pri||3))[0]||null}
-const SD_OPTS=[{label:'Do it now',desc:J('Back on the to-do list, ahead of other low items','やることに戻します。優先度の低いものより先に')},{label:'Later',desc:J('Asks again later, each time less often','あとでまた聞きます。回を追うごとに間隔をあけて')},{label:'Drop',desc:J('Closes it','このタスクを閉じます')}];
+const SD_OPTS=[{label:'Do it now',desc:J('Back on the to-do list, ahead of other low items','「やること」に戻し、優先度の低いタスクより先に並べます')},{label:'Later',desc:J('Asks again later, each time less often','しばらくしてから改めて確認します（間隔は少しずつ長くなります）')},{label:'Drop',desc:J('Closes it','このタスクを終了します')}];
 function askOf(t){
   if(t.status==='someday'){const d=somedayDue();return d&&d.id===t.id?{q:J('Still want this?','まだやりますか？'),multi:false,plain:true,options:SD_OPTS}:null}
   if(t.ask&&Array.isArray(t.ask.options)&&t.ask.options.length)return{q:t.ask.q||t.title,multi:!!t.ask.multi,options:t.ask.options.map(o=>typeof o==='string'?{label:o}:o)};
@@ -513,7 +518,7 @@ function relBlock(t,a){
   if(!a.options.some(o=>/^merge\b/i.test(o.label)))return'';
   const prs=prsOf(t);if(!prs.length&&!t.changeNote)return'';
   const notes=t.changeNote?'':prs.map(u=>{const i=prInfo[u];if(i===undefined){prInfo[u]=null;loadPr(u)}return i?`<div class="prn"><b>#${esc(u.match(/\/pull\/(\d+)/)[1])} ${esc(i.title)}</b>${i.body?'\n'+esc(i.body):''}</div>`:''}).join('');
-  return`<div class="rel" data-rel="${esc(t.id)}">${t.changeNote?`<p>${esc(t.changeNote)}</p>`:''}<div class="chips">${prs.map(u=>{const[,repo,n]=u.match(/github\.com\/[^/]+\/([^/]+)\/pull\/(\d+)/);return`<a class="chip" href="${esc(u.replace(/\/(files|commits)?\/?$/,''))}/files" target="_blank" rel="noopener">${J('Code changes','コードの変更')} · ${esc(repo)} #${n}</a>`}).join('')}</div>${notes}</div>`}
+  return`<div class="rel" data-rel="${esc(t.id)}">${t.changeNote?`<p>${esc(t.changeNote)}</p>`:''}<div class="chips">${prs.map(u=>{const[,repo,n]=u.match(/github\.com\/[^/]+\/([^/]+)\/pull\/(\d+)/);return`<a class="chip" href="${esc(u.replace(/\/(files|commits)?\/?$/,''))}/files" target="_blank" rel="noopener">${J('Code changes','変更内容')} · ${esc(repo)} #${n}</a>`}).join('')}</div>${notes}</div>`}
 async function loadPr(u){
   try{const[,o,r,n]=u.match(/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)/),at=await token();
     const x=await fetch(`https://api.github.com/repos/${o}/${r}/pulls/${n}`,{headers:{authorization:'Bearer '+at,accept:'application/vnd.github+json'}});if(!x.ok)return;const j=await x.json();
@@ -522,17 +527,17 @@ async function loadPr(u){
     document.querySelectorAll('.rel[data-rel]').forEach(el=>{const t=tasks.find(x=>x.id===el.dataset.rel),q=t&&askOf(t);if(q&&prsOf(t).includes(u))el.outerHTML=relBlock(t,q)})}catch(e){}}
 function askBlock(t,withTitle){
   const a=askOf(t);if(!a)return'';
-  if(t.decision&&t.status!=='someday'){const by=t.decidedBy&&t.decidedBy!==ME?esc(pname(t.decidedBy)):J('You','あなた');return`<div class="answered">${J(by+' answered',by+'の回答')}: <b>${esc(t.decision)}</b></div>`}
+  if(t.decision&&t.status!=='someday'){const by=t.decidedBy&&t.decidedBy!==ME?esc(pname(t.decidedBy)):J('You','自分');return`<div class="answered">${J(by+' answered',by+'の回答')}: <b>${esc(t.decision)}</b></div>`}
   const f=forOf(t);
   if(!canAnswer(t))return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}<div class="q">${esc(a.q)}</div>${withTitle?vis(t,'t:'+t.id):''}<div class="answered">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</div>`;
-  const forLine=f.length&&!f.includes(ME)?`<div class="from">${J('For '+esc(f.map(pname).join(', '))+' · you can answer too',esc(f.map(pname).join('、'))+'さんへの質問 · あなたも回答できます')}</div>`:'';
+  const forLine=f.length&&!f.includes(ME)?`<div class="from">${J('For '+esc(f.map(pname).join(', '))+' · you can answer too',esc(f.map(pname).join('、'))+'への質問 · 自分も回答できます')}</div>`:'';
   const sel=picks[t.id]||[];
   const m=t.ask||{},meta=[...(Array.isArray(m.role)?m.role:[]).map(areaName),m.size,L(m.door)].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
   return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}${forLine}<div class="q">${esc(a.q)}</div>${meta?`<div class="chips meta">${meta}</div>`:''}${m.ctx?`<div class="ctx">${esc(m.ctx)}</div>`:''}${relBlock(t,a)}${withTitle?vis(t,'t:'+t.id):''}<div class="opts">${a.options.map((o,i)=>{const on=sel.includes(o.label),im=o.image&&String(o.image);
     const body=`<b>${esc(a.plain?L(o.label):o.label)}${i===0&&a.options.length>1&&!a.plain?`<i>${J('Recommended','おすすめ')}</i>`:''}${a.multi?'<span class="ck"></span>':''}</b>${o.desc?`<span>${esc(o.desc)}</span>`:''}`;
     return`<button class="opt lq ${i===0&&a.options.length>1&&!a.plain?'rec':''} ${on?'on':''} ${im?'hasimg':''}" data-opt="${esc(o.label)}" data-task="${esc(t.id)}" ${a.multi?`aria-pressed="${on}"`:''}>${im?`<div>${body}</div><span class="othumb" role="button" aria-label="${J('Open picture for '+esc(o.label),esc(o.label)+'の画像を開く')}" data-view="o:${esc(t.id)}" data-i="${i}" data-cap="${esc(o.label)}" data-p="${esc(im)}"><img data-src="${esc(im)}" alt=""></span>`:body}</button>`}).join('')}</div>
-  ${a.plain?'':`<div class="other"><button class="btn ghost lq att" data-attach="other:${esc(t.id)}" aria-label="${J('Answer with an image','画像で回答')}">＋</button><input data-other="${esc(t.id)}" placeholder="${J('Other answer…','ほかの回答…')}" enterkeyhint="send"><button class="btn ghost lq" data-othersend="${esc(t.id)}">${L('Send')}</button></div>`}${a.multi?`<button class="btn lq sub" data-submit="${esc(t.id)}" ${sel.length?'':'disabled'}>${J('Submit','決定')}${sel.length?' ('+sel.length+')':''}</button>`:''}`}
-function flagBtn(t){if(t.status==='someday'||!canAnswer(t))return'';const on=!!t.steering,lb=on?J('Unflag','フラグを外す'):J('Flag to decide together','一緒に決めるに移す');
+  ${a.plain?'':`<div class="other"><button class="btn ghost lq att" data-attach="other:${esc(t.id)}" aria-label="${J('Answer with an image','画像で回答')}">＋</button><input data-other="${esc(t.id)}" placeholder="${J('Other answer…','その他の回答を入力…')}" enterkeyhint="send"><button class="btn ghost lq" data-othersend="${esc(t.id)}">${L('Send')}</button></div>`}${a.multi?`<button class="btn lq sub" data-submit="${esc(t.id)}" ${sel.length?'':'disabled'}>${J('Submit','決定')}${sel.length?' ('+sel.length+')':''}</button>`:''}`}
+function flagBtn(t){if(t.status==='someday'||!canAnswer(t))return'';const on=!!t.steering,lb=on?J('Unflag','相談事項から外す'):J('Flag to decide together','相談事項にする');
   return`<button class="flag ${on?'on':''}" data-flag="${esc(t.id)}" aria-pressed="${on}" aria-label="${lb}" title="${lb}">⚑</button>`}
 // ---- For you (Flow v2 M6.5, D6): questions asked for you, then open tasks in your areas, then the rest -----
 // area of a card = task.role, else ask.role; the owner's questions are those with no `for` (projects/dev-flow-trial/M6.5-PREP.md)
@@ -544,14 +549,14 @@ const forMe=t=>{const f=forOf(t);return f.length?f.includes(ME||OWNER):isOwner()
 const AREA=JA?{ui:'UI',ux:'UX',business:'ビジネス',architecture:'設計',system:'システム'}:{ui:'UI',ux:'UX'},areaName=a=>AREA[a]||a.charAt(0).toUpperCase()+a.slice(1);
 const areaChips=t=>areaOf(t).map(a=>`<span class="chip area">${esc(areaName(a))}</span>`).join('');
 function decideTogether(list,BN){
-  return list.sort((a,b)=>(a.steering<b.steering?-1:1)).map(t=>`<section class="ask glass steer">${flagBtn(t)}<div class="from">${esc(BN[t.board||'personal']||t.board)}</div>${askBlock(t,true)}${canAnswer(t)?`<div class="acts"><button class="btn ghost lq" data-ret="${esc(t.id)}">${J('Return to owner','オーナーに戻す')}</button></div>`:''}</section>`).join('')}
-function flag(id,on){change((on?'flag ':'unflag ')+id,d=>{const t=d.tasks[id];if(!t)return;if(on)t.steering=ts();else delete t.steering;t.updatedAt=ts()},boardOf(id));toast(on?J('Moved to Decide together','「一緒に決める」に移しました'):J('Back in your questions','あなたへの質問に戻しました'))}
+  return list.sort((a,b)=>(a.steering<b.steering?-1:1)).map(t=>`<section class="ask glass steer">${flagBtn(t)}<div class="from">${esc(BN[t.board||'personal']||t.board)}</div>${askBlock(t,true)}${canAnswer(t)?`<div class="acts"><button class="btn ghost lq" data-ret="${esc(t.id)}">${J('Return to owner','差し戻す')}</button></div>`:''}</section>`).join('')}
+function flag(id,on){change((on?'flag ':'unflag ')+id,d=>{const t=d.tasks[id];if(!t)return;if(on)t.steering=ts();else delete t.steering;t.updatedAt=ts()},boardOf(id));toast(on?J('Moved to Decide together','相談事項に移しました'):J('Back in your questions','あなた宛ての質問に戻しました'))}
 function giveBack(id){const n=nid('n');change('return '+id,d=>{const t=d.tasks[id];if(!t)return;delete t.steering;t.updatedAt=ts();const to=t.askedBy==='gemini'?'gemini':t.askedBy==='claude'?'claude':'';
-  d.notes[n]={text:J('Returned from Decide together: decide this one yourself, or ask again.','「一緒に決める」から戻されました。自分で決めるか、もう一度質問してください。'),taskId:id,board:t.board||'personal',by:'me',to,state:'queued',createdAt:ts(),...(ME?{who:ME}:{})}},boardOf(id));toast(J('Returned to owner','オーナーに戻しました'))}
+  d.notes[n]={text:J('Returned from Decide together: decide this one yourself, or ask again.','相談事項から差し戻されました。ご自身で判断するか、改めて質問してください。'),taskId:id,board:t.board||'personal',by:'me',to,state:'queued',createdAt:ts(),...(ME?{who:ME}:{})}},boardOf(id));toast(J('Returned to owner','差し戻しました'))}
 function row(t){
   const qn=notes.filter(n=>n.taskId===t.id&&n.by==='me'&&n.state==='queued').length;
   const again=new Date(Math.max(sdNext(t),Date.now())).toLocaleDateString(LOC,{month:'short',day:'numeric'}),sn=(t.someday||{}).snoozes,pc=visSplit(t)[0].length;
-  const chips=[t.status==='doing'?`<span class="chip">${J('Working on it','作業中')}</span>`:'',askOf(t)&&!t.decision&&t.status!=='done'?(canAnswer(t)?`<span class="chip q">${J('Needs your answer','回答が必要')}</span>`:`<span class="chip">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</span>`):'',t.owner==='me'&&t.status!=='waiting'?`<span class="chip">${J('You','あなた')}</span>`:'',t.pri===1?`<span class="chip p1">${L('Urgent')}</span>`:t.status==='someday'?`<span class="chip">${L('Someday')}</span><span class="chip">${J('Asks again '+again,again+'に再確認')}${sn?J(` · put off ${sn}×`,` · ${sn}回見送り`):''}</span>`:t.pri>=3?`<span class="chip">${J('Low','低')}</span>`:'',qn?`<span class="chip q">${J(qn+' note'+(qn>1?'s':'')+' queued','メモ'+qn+'件待ち')}</span>`:'',pc?`<span class="chip">${J(pc+' picture'+(pc>1?'s':''),'画像'+pc+'枚')}</span>`:'',t.link&&/^https:\/\//.test(t.link)?'<span class="chip">GitHub</span>':''].join('');
+  const chips=[t.status==='doing'?`<span class="chip">${J('Working on it','作業中')}</span>`:'',askOf(t)&&!t.decision&&t.status!=='done'?(canAnswer(t)?`<span class="chip q">${J('Needs your answer','回答が必要')}</span>`:`<span class="chip">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</span>`):'',t.owner==='me'&&t.status!=='waiting'?`<span class="chip">${J('You','自分')}</span>`:'',t.pri===1?`<span class="chip p1">${L('Urgent')}</span>`:t.status==='someday'?`<span class="chip">${L('Someday')}</span><span class="chip">${J('Asks again '+again,again+'に再確認')}${sn?J(` · put off ${sn}×`,` · ${sn}回見送り`):''}</span>`:t.pri>=3?`<span class="chip">${J('Low','低')}</span>`:'',qn?`<span class="chip q">${J(qn+' note'+(qn>1?'s':'')+' queued','対応待ちメモ '+qn+'件')}</span>`:'',pc?`<span class="chip">${J(pc+' picture'+(pc>1?'s':''),'画像'+pc+'枚')}</span>`:'',t.link&&/^https:\/\//.test(t.link)?'<span class="chip">GitHub</span>':''].join('');
   return `<div class="row lq ${t.status==='done'?'isdone':''}" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="${J('Open '+esc(t.title),esc(t.title)+'を開く')}"><div class="tx"><div class="ti">${esc(t.title)}</div>${chips?`<div class="chips">${chips}</div>`:''}</div></div>`;
 }
 
@@ -607,7 +612,7 @@ async function pull(force,only){
   const g=gen,ch=await Promise.all((only?[only]:stores().map(s=>s.key)).map(k=>pullOne(k,force)));if(g!==gen)return;
   if(!stores().some(s=>st[s.key].ok))throw new Error('read 404');
   if(ch.some(Boolean)){if(st.main.ok===false&&board==='personal')board='hachi';apply(merge())}stamp()}
-function stamp(){$('#sync').textContent=(DEMO?J('Synced with the demo board, nothing leaves this page · ','デモボードと同期済み・このページの外には何も送られません · '):board==='work'?'Synced with work GitHub (this Mac) · ':'Synced with GitHub · ')+new Date().toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})}
+function stamp(){$('#sync').textContent=(DEMO?J('Synced with the demo board, nothing leaves this page · ','デモ用ボード（データは外部に送信されません） · '):board==='work'?'Synced with work GitHub (this Mac) · ':'Synced with GitHub · ')+new Date().toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})}
 // every change: fetch latest, apply, commit; on a conflict (someone else saved first) redo on the new copy
 let chain=Promise.resolve();
 function change(msg,fn,b=board){
@@ -666,10 +671,10 @@ function somedayAnswer(taskId,choice){change('someday '+taskId,d=>{const t=d.tas
   else{const n=(sd.snoozes||0)+1;sd.snoozes=n;sd.lastAnswer='later';t.pri=Math.min(9,(t.pri||3)+1);
     sd.nextAsk=new Date(Date.now()+Math.min(180,7*2**n)*DAY).toISOString()}
   t.someday=sd;t.updatedAt=at;delete t.decision;delete t.claim},boardOf(taskId));
-  toast(choice==='Later'?J('Asks again later, less often','あとでまた聞きます（間隔をあけて）'):choice==='Drop'?J('Dropped','やめました'):J('Back on the to-do list','やることに戻しました'))}
+  toast(choice==='Later'?J('Asks again later, less often','しばらくしてから改めて確認します'):choice==='Drop'?J('Dropped','やめました'):J('Back on the to-do list','やることに戻しました'))}
 function decide(taskId,choice,images){const cur=tasks.find(x=>x.id===taskId);if(cur&&cur.status==='someday')return somedayAnswer(taskId,choice);const id=nid('n');delete picks[taskId];change('answer '+taskId,d=>{const t=d.tasks[taskId];if(!t)return;const by=t.askedBy==='gemini'?'gemini':t.askedBy==='claude'?'claude':'';
   const sg=!!t.steering;delete t.steering;t.decision=choice;t.status='todo';t.owner=by||'ai';t.updatedAt=ts();if(ME)t.decidedBy=ME;
-  d.notes[id]={text:choice,taskId,board:t.board||'personal',by:'me',to:by,decision:true,...(sg?{steering:true}:{}),state:'queued',createdAt:ts(),...(ME?{who:ME}:{}),...(images&&images.length?{images}:{})}},boardOf(taskId));toast(J('Answered: ','回答しました: ')+choice)}
+  d.notes[id]={text:choice,taskId,board:t.board||'personal',by:'me',to:by,decision:true,...(sg?{steering:true}:{}),state:'queued',createdAt:ts(),...(ME?{who:ME}:{}),...(images&&images.length?{images}:{})}},boardOf(taskId));toast(J('Answered: '+choice,'「'+choice+'」で回答しました'))}
 // Answer taps update in place (no re-render), so the fill can run; render() later shows the same state.
 function splash(b,on){b.classList.toggle('on',on);b.classList.remove('splash');if(on){void b.offsetWidth;b.classList.add('splash')}}
 function syncPicks(id){const s=picks[id]||[];
@@ -740,7 +745,7 @@ document.addEventListener('click',e=>{
   if(b.id==='qsend'){const v=$('#qin').value.trim();if(v){$('#qin').value='';$('#qin').style.height='';addNote(v)}return}
   if(b.id==='sQsend'){const v=$('#sQ').value.trim();if(v&&openId){$('#sQ').value='';$('#sQ').style.height='';addNote(v,openId)}return}
   if(b.id==='sClose'||b.id==='sTop')return closeSheet();
-  if(b.id==='sDel'){const id=openId;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=J('Tap again to delete','もう一度タップで削除');setTimeout(()=>{b.dataset.armed='';b.textContent=L('Delete')},3000);return}
+  if(b.id==='sDel'){const id=openId;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=J('Tap again to delete','もう一度タップすると削除します');setTimeout(()=>{b.dataset.armed='';b.textContent=L('Delete')},3000);return}
     b.dataset.armed='';b.textContent=L('Delete');openId=null;$('#back').classList.remove('show');document.body.classList.remove('lock');return delTask(id)}
   if(b.id==='back'&&e.target===b)return closeSheet();
   if(b.classList.contains('row'))return openSheet(b.dataset.id);
@@ -773,7 +778,7 @@ $('#lbStage').onclick=e=>{if(e.target===e.currentTarget)lbClose()};
 document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('show'))return;if(e.key==='Escape'){e.stopImmediatePropagation();lbClose()}else if(e.key==='ArrowRight')lbShow(lbI+1);else if(e.key==='ArrowLeft')lbShow(lbI-1)},true);
 document.addEventListener('focusout',e=>{if(openId&&(e.target.id==='sTitle'||e.target.id==='sNotes'))commitSheet()});
 // manual: loads the first time it is opened; Esc or Close returns to the board
-const MANUAL=(PREVIEW||DEMO?'../':'')+'manual/index.html',DEMO_AT=(PREVIEW||DEMO?'../':'')+'demo-ja/';
+const ROOT=PREVIEW?'../':DEMO?(DEMO.root||'../'):'',MANUAL=ROOT+'manual/index.html',DEMO_AT=ROOT+'demo-ja/';
 function openManual(){const f=$('#manF');if(!f.getAttribute('src'))f.src=MANUAL;$('#manNew').href=MANUAL;$('#manDemo').href=DEMO?'./':DEMO_AT;$('#man').classList.add('show');document.body.classList.add('lock');$('#manX').focus()}
 function closeManual(){$('#man').classList.remove('show');if(!openId)document.body.classList.remove('lock');$('#helpBtn').focus()}
 $('#helpBtn').addEventListener('click',openManual);$('#manX').addEventListener('click',closeManual);
