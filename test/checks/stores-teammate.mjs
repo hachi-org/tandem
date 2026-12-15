@@ -1,6 +1,7 @@
 // A teammate who can read only the Hachi repo (main answers 404): only the Hachi tab, names from Hachi meta, no error.
 import fs from 'node:fs';
 const expect = (c, msg) => { if (!c) throw new Error(msg); };
+const hold = async (p, sel) => { const b = await p.locator(sel).boundingBox(); await p.mouse.move(b.x + 20, b.y + 20); await p.mouse.down(); await p.waitForTimeout(650); await p.mouse.up(); await p.waitForTimeout(200); };
 const HACHI = 'hachi-org/tandem-hachi';
 const all = JSON.parse(fs.readFileSync(new URL('../fixture/board.json', import.meta.url)));
 const hachi = { meta: { people: { lucasmasuno: { name: 'Lucas' }, 'blau-catsup': { name: 'Blau', areas: ['design'] } } },
@@ -28,8 +29,11 @@ export default {
       expect(!(await p.$eval('#sStatus [data-v=done]', e => e.classList.contains('on'))), 'locked card changed');
       await p.click('#sClose');
     }],
-    ['After "Act on it", a teammate edit saves to the Hachi repo', async (p, env) => {
-      await p.click('.row[data-id="t-todo1"]'); await p.click('[data-unlock]');
+    ['Holding the card makes it actionable; the edit saves to the Hachi repo', async (p, env) => {
+      await hold(p, '.row[data-id="t-todo1"]');
+      expect(!(await p.$eval('.row[data-id="t-todo1"]', r => r.classList.contains('other'))), 'still greyed after holding');
+      expect(!(await p.isVisible('#back.show')), 'the hold also opened the card');
+      await p.click('.row[data-id="t-todo1"]');
       await p.click('#sStatus [data-v=done]'); await p.click('#sClose'); await p.waitForTimeout(800);
       expect(env.puts.length === 1 && env.puts[0] === HACHI, 'PUTs: ' + env.puts.join(', '));
     }],
