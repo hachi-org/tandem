@@ -14,14 +14,14 @@ async function english(p) {
 const noEnglish = async (p, where) => { const w = await english(p); expect(!w.length, `English on ${where}: ${w.join(', ')}`); };
 let before = '';
 export default {
-  title: 'Demo in Japanese: every word on screen',
+  title: 'Demo in Japanese (just you): every word on screen',
   open: { board: 'hachi', file: 'demo-ja/index.html' },
   steps: [
     ['Board: questions, lanes and the Assistant in Japanese', async (p, env) => {
       before = await p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
       expect((await p.getAttribute('html', 'lang')) === 'ja', 'page language is not ja');
       const t = await p.innerText('#asks');
-      expect(/一緒に決める · 1/.test(t) && /PR #251をマージ/.test(t), 'questions: ' + t.slice(0, 140));
+      expect(/相談事項 · 1/.test(t) && /PR #251をマージ/.test(t), 'questions: ' + t.slice(0, 140));
       expect(/やること/.test(await p.innerText('#groups')), 'lanes not in Japanese');
       await noEnglish(p, 'the board');
       expect(env.reqs.length === 0, 'demo asked GitHub for files');
@@ -35,7 +35,7 @@ export default {
       await p.click('.row[data-id="q-look"]'); await p.waitForTimeout(400);
       await p.click('#sheet details.more-opts summary'); await p.waitForTimeout(200);
       const s = await p.innerText('#sheet');
-      expect(/状態/.test(s) && /あなたの回答待ち/.test(s) && /担当/.test(s) && /優先度/.test(s), 'sheet: ' + s.slice(0, 200));
+      expect(/状態/.test(s) && /回答待ち/.test(s) && /担当/.test(s) && /優先度/.test(s), 'sheet: ' + s.slice(0, 200));
       expect(/モックアップ/.test(s), 'note history missing');
       await noEnglish(p, 'the task sheet');
       await p.click('#sClose'); await p.waitForTimeout(300);
@@ -56,17 +56,27 @@ export default {
     ['Projects in Japanese', async p => {
       await p.click('#view [data-vw=projects]'); await p.waitForTimeout(400);
       const t = await p.innerText('#projects');
-      expect(/各エージェントの本当のコスト/.test(t) && /件完了/.test(t), 'projects: ' + t.slice(0, 200));
+      expect(/エージェントごとの実コスト/.test(t) && /件完了/.test(t), 'projects: ' + t.slice(0, 200));
       await noEnglish(p, 'Projects');
       await p.click('#view [data-vw=list]'); await p.waitForTimeout(300);
     }],
-    ['アキとして見る: the teammate view in Japanese', async p => {
-      await p.click('#demoAs'); await p.waitForTimeout(400);
-      const t = await p.innerText('#asks');
-      expect(/あなたへの質問 · 1/.test(t) && /夜間バックアップ/.test(t) && /ルーカスの回答待ち/.test(t), 'Aki view: ' + t.slice(0, 200));
-      expect((await p.innerText('#demoAs')) === 'ルーカスとして見る', 'switch back label');
-      await p.click('[data-wait]'); await p.waitForTimeout(300);
-      await noEnglish(p, 'the teammate view');
+    ['Personal tab: everyday tasks and a question from the Assistant', async p => {
+      await p.click('#seg [data-b="personal"]'); await p.waitForTimeout(400);
+      expect(await p.isVisible('#seg [data-b="personal"].on'), 'Personal tab not on');
+      expect(!(await p.isVisible('#view')), 'Projects switch shows on Personal');
+      const g = await p.innerText('#groups'), a = await p.innerText('#asks');
+      expect(/歯医者の予約を取る/.test(g) && /確定申告の領収書を集める/.test(g) && /停止中|ジムを退会する/.test(g), 'personal lanes: ' + g.slice(0, 200));
+      expect(/京都の宿/.test(a), 'personal question missing: ' + a.slice(0, 160));
+      expect(/領収書を23枚/.test(await p.innerText('#queue')), 'assistant note missing');
+      await noEnglish(p, 'the Personal tab');
+      await p.click('[data-task="m-stay"][data-opt="町家の宿"]'); await p.waitForTimeout(900);
+      expect(!/京都の宿/.test(await p.innerText('#asks')), 'personal question still open');
+      await p.click('#seg [data-b="hachi"]'); await p.waitForTimeout(300);
+    }],
+    ['Just you: no teammate anywhere', async p => {
+      expect(!(await p.isVisible('#demoAs')), 'teammate switch shows');
+      expect(!/アキ/.test(await p.innerText('body')), 'Aki appears in the solo demo');
+      expect(/\/demo-ja\/team\/$/.test(await p.$eval('#demoTeam', a => a.href)) && (await p.innerText('#demoTeam')) === 'チーム版', 'team link');
     }],
     ['Links to the English demo; the real app settings are untouched', async p => {
       expect(/\/demo\/$/.test(await p.$eval('#demoLang', a => a.href)), 'English link');
