@@ -6,6 +6,7 @@ const HACHI = 'hachi-org/tandem-hachi';
 const all = JSON.parse(fs.readFileSync(new URL('../fixture/board.json', import.meta.url)));
 const copy = structuredClone({ meta: {}, tasks: Object.fromEntries(Object.entries(all.tasks).filter(([, t]) => t.board === 'hachi')), notes: {} });
 copy.tasks['t-todo1'].title = 'Stale copy title';
+const markDone = async (p, id) => { await p.click(`.row[data-id="${id}"]`); await p.click('#sStatus [data-v=done]'); await p.click('#sClose'); };
 export default {
   title: 'Two repos before switch-on: main wins, saves go to main',
   open: { board: 'hachi', repos: { [HACHI]: copy } },
@@ -15,7 +16,7 @@ export default {
       expect(/Sample urgent task/.test(t) && !/Stale/.test(t), 'shown: ' + t);
     }],
     ['A Hachi edit saves to main only', async (p, env) => {
-      await p.click('[data-tick="t-todo1"]'); await p.waitForTimeout(800);
+      await markDone(p, 't-todo1'); await p.waitForTimeout(800);
       expect(env.puts.length === 1 && env.puts[0] === 'lucasmasuno/tasks', 'PUTs: ' + env.puts.join(', '));
       expect(env.board().tasks['t-todo1'].status === 'done', 'not saved in main');
       await p.reload(); await p.waitForFunction(() => /Synced/.test(document.querySelector('#sync')?.textContent || ''));

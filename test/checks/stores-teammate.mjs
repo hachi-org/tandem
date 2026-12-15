@@ -5,6 +5,7 @@ const HACHI = 'hachi-org/tandem-hachi';
 const all = JSON.parse(fs.readFileSync(new URL('../fixture/board.json', import.meta.url)));
 const hachi = { meta: { people: { lucasmasuno: { name: 'Lucas' }, 'blau-catsup': { name: 'Blau', areas: ['design'] } } },
   tasks: Object.fromEntries(Object.entries(all.tasks).filter(([, t]) => t.board === 'hachi')), notes: {} };
+const markDone = async (p, id) => { await p.click(`.row[data-id="${id}"]`); await p.click('#sStatus [data-v=done]'); await p.click('#sClose'); };
 export default {
   title: 'Teammate: Hachi repo only',
   open: { board: 'personal', me: 'blau-catsup', main: false, repos: { [HACHI]: hachi } },
@@ -19,7 +20,7 @@ export default {
       expect(/Lucas/.test(await p.innerText('body')), 'owner name not shown from Hachi meta');
     }],
     ['A teammate edit saves to the Hachi repo', async (p, env) => {
-      await p.click('[data-tick="t-todo1"]'); await p.waitForTimeout(800);
+      await markDone(p, 't-todo1'); await p.waitForTimeout(800);
       expect(env.puts.length === 1 && env.puts[0] === HACHI, 'PUTs: ' + env.puts.join(', '));
     }],
   ],
