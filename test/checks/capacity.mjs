@@ -16,12 +16,12 @@ export default {
   title: 'Usage per person',
   open: { board: 'hachi', main, repos: { [HACHI]: hachi } },
   steps: [
-    ['Your own figure, merged, plus the teammate\'s on Hachi', async p => {
+    ['Your own figure, merged; never the teammate\'s', async p => {
       await p.click('#view [data-vw=projects]');
       const t = await cap(p);
       // owner: claude (60-20)/10=4 + gemini (90-5)/5=17 = 21; teammate: (50-20)/10=3
       expect(/Room now for about 21 hour-long tasks/.test(t), 'own figure: ' + t);
-      expect(/Blau: Room now for about 3 hour-long tasks/.test(t), 'teammate figure: ' + t);
+      expect(!/Blau/.test(t), 'teammate figure shown: ' + t);
       expect(!/Claude|Gemini|your assistant/i.test(t), 'split or "your assistant" shown before a tap: ' + t);
     }],
     ['A tap splits yours into Claude and Gemini; another tap merges it', async p => {

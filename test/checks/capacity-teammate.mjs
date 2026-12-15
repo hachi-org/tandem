@@ -12,11 +12,11 @@ export default {
   title: 'Usage per person (teammate)',
   open: { board: 'hachi', me: 'blau-catsup', main: false, repos: { [HACHI]: hachi } },
   steps: [
-    ['Own figure first, owner\'s below', async p => {
+    ['Only their own figure, never the owner\'s', async p => {
       await p.click('#view [data-vw=projects]');
       const t = await p.innerText('#projects .cap');
       expect(/^Room now for about 3 hour-long tasks/.test(t.trim()), 'own first: ' + t);
-      expect(/Lucas: Room now for about 21/.test(t), 'owner line: ' + t);
+      expect(!/Lucas|21 hour/.test(t), 'owner figure shown: ' + t);
       await p.click('#projects .cap button[data-cap]');
       const s = await p.innerText('#projects .cap');
       expect(/ChatGPT · 50% left/.test(s) && !/Gemini · |Claude · /.test(s), 'teammate split: ' + s);
