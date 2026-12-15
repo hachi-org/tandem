@@ -1,0 +1,385 @@
+{
+ "meta": {
+  "people": {
+   "lucasmasuno": {
+    "name": "Lucas",
+    "areas": [
+     "business",
+     "ui",
+     "ux"
+    ]
+   },
+   "aki": {
+    "name": "Aki",
+    "areas": [
+     "architecture",
+     "system"
+    ]
+   }
+  },
+  "capacity": {
+   "at": 1797320482,
+   "claude": {
+    "left": 72,
+    "reset": "2026-12-15T10:41:22Z",
+    "weekLeft": 58,
+    "weekReset": "2026-12-18T05:41:22Z"
+   },
+   "gemini": {
+    "left": 90,
+    "reset": "2026-12-15T09:41:22Z",
+    "weekLeft": 81,
+    "weekReset": "2026-12-19T11:41:22Z"
+   }
+  }
+ },
+ "tasks": {
+  "p-spend": {
+   "kind": "project",
+   "title": "[Spend] Project: Dash shows what every agent really costs",
+   "status": "doing",
+   "owner": "ai",
+   "phase": "build",
+   "pri": 1,
+   "notes": "Goal: one honest monthly cost per agent in Dash, and the ¥5,000 cap counts every model, not only Gemini.",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z"
+  },
+  "p-notes": {
+   "kind": "project",
+   "title": "[Notes] Project: bulk-edit held notes from one screen",
+   "status": "todo",
+   "owner": "ai",
+   "phase": "outline",
+   "after": [
+    "p-spend"
+   ],
+   "notes": "Starts after the Spend project. Outline first: who holds notes, what they change in bulk.",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "s1": {
+   "project": "p-spend",
+   "milestone": "M1",
+   "title": "[Spend M1.1] List every place a model call is made",
+   "status": "done",
+   "owner": "claude",
+   "doneAt": "2026-12-13T05:41:22.000Z",
+   "changeNote": "Found 7 call sites; 2 skip the cost ledger",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "s2": {
+   "project": "p-spend",
+   "milestone": "M1",
+   "title": "[Spend M1.2] Approve the outline",
+   "status": "done",
+   "owner": "claude",
+   "doneAt": "2026-12-13T11:41:22.000Z",
+   "decision": "Approve",
+   "decidedBy": "lucasmasuno",
+   "ask": {
+    "q": "Approve the outline?",
+    "options": [
+     {
+      "label": "Approve"
+     },
+     {
+      "label": "Change it"
+     }
+    ]
+   },
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "s3": {
+   "project": "p-spend",
+   "milestone": "M2",
+   "title": "[Spend M2.1] Record Claude calls in the same ledger as Gemini",
+   "status": "done",
+   "owner": "claude",
+   "doneAt": "2026-12-15T01:41:22.000Z",
+   "changeNote": "Claude calls now reserve and record their cost",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "q-merge": {
+   "project": "p-spend",
+   "milestone": "M2",
+   "title": "[Spend M2.2] Merge: Claude calls count toward the monthly cap",
+   "status": "waiting",
+   "owner": "claude",
+   "askedBy": "claude",
+   "pri": 1,
+   "ask": {
+    "q": "Merge PR #251 so Claude calls count toward the ¥5,000 cap?",
+    "role": [
+     "business"
+    ],
+    "size": "S",
+    "door": "two-way",
+    "ctx": "All checks passed · 4 files · tried on staging: a Claude reply now shows ¥3.20 in Dash instead of ¥0",
+    "options": [
+     {
+      "label": "Merge",
+      "desc": "Goes live with the next deploy tonight"
+     },
+     {
+      "label": "Not yet",
+      "desc": "Stays open; tell me what to check first"
+     },
+     {
+      "label": "Close",
+      "desc": "Drop this change"
+     }
+    ]
+   },
+   "notes": "Today the cap only watches Gemini. An agent switched to Claude could run past ¥5,000 without anyone seeing it.",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z"
+  },
+  "s5": {
+   "project": "p-spend",
+   "milestone": "M2",
+   "title": "[Spend M2.3] Per-agent cost page uses real prices",
+   "status": "doing",
+   "owner": "claude",
+   "claim": {
+    "by": "claude",
+    "until": "2028-01-19T07:42:28.000Z"
+   },
+   "needs": [
+    "q-merge"
+   ],
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "s6": {
+   "project": "p-spend",
+   "milestone": "M3",
+   "title": "[Spend M3.1] Weekly cost line in the Monday summary",
+   "status": "todo",
+   "owner": "gemini",
+   "needs": [
+    "s5"
+   ],
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "q-look": {
+   "title": "[Notes M1.1] Pick how held notes are listed",
+   "status": "waiting",
+   "owner": "gemini",
+   "askedBy": "gemini",
+   "project": "p-notes",
+   "milestone": "M1",
+   "ask": {
+    "q": "How should the held-notes list look?",
+    "role": [
+     "ui",
+     "ux"
+    ],
+    "size": "S",
+    "door": "two-way",
+    "ctx": "Mockups attached on the task; both fit 40 notes on a phone",
+    "options": [
+     {
+      "label": "One line each",
+      "desc": "Most notes on screen; tap to see the whole note"
+     },
+     {
+      "label": "Card each",
+      "desc": "Shows who held it and why; more scrolling"
+     }
+    ]
+   },
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "q-backup": {
+   "title": "[Ops] Where should nightly backups live?",
+   "status": "waiting",
+   "owner": "claude",
+   "askedBy": "claude",
+   "ask": {
+    "q": "Where should the nightly Firestore backup go?",
+    "for": [
+     "aki"
+    ],
+    "role": [
+     "architecture"
+    ],
+    "size": "M",
+    "door": "one-way",
+    "options": [
+     {
+      "label": "Same project, other region",
+      "desc": "Cheapest; one account to manage"
+     },
+     {
+      "label": "Separate backup project",
+      "desc": "Safe if the main project is lost; a little more setup"
+     }
+    ]
+   },
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "q-free": {
+   "title": "[Plans] Raise the free plan limit?",
+   "status": "waiting",
+   "owner": "claude",
+   "askedBy": "claude",
+   "steering": "2026-12-14T11:41:22.000Z",
+   "ask": {
+    "q": "Raise the free plan from 30 to 50 notes a month?",
+    "role": [
+     "business"
+    ],
+    "size": "S",
+    "door": "two-way",
+    "ctx": "12 of 40 free users hit 30 last month; 3 of them upgraded",
+    "options": [
+     {
+      "label": "Keep 30",
+      "desc": "Upgrades stay as they are"
+     },
+     {
+      "label": "Raise to 50",
+      "desc": "Fewer people hit the wall; fewer may upgrade"
+     }
+    ]
+   },
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "t1": {
+   "title": "Check the new sign-up email on a phone",
+   "status": "todo",
+   "owner": "me",
+   "pri": 1,
+   "role": [
+    "ux"
+   ],
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z"
+  },
+  "t2": {
+   "title": "[Ops] Turn on alerts for failed nightly jobs",
+   "status": "todo",
+   "owner": "claude",
+   "role": [
+    "system"
+   ],
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "t3": {
+   "title": "[Dash] Show the date on every chart",
+   "status": "todo",
+   "owner": "gemini",
+   "role": [
+    "ui"
+   ],
+   "pri": 3,
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z"
+  },
+  "t4": {
+   "title": "[Ops] Node 22 for the nightly session",
+   "status": "blocked",
+   "owner": "claude",
+   "role": [
+    "architecture"
+   ],
+   "notes": "Waits on the backup answer.",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "t5": {
+   "title": "Idea: weekly digest for teammates",
+   "status": "someday",
+   "owner": "ai",
+   "someday": {
+    "next": "2026-12-25T07:41:22Z"
+   },
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "d1": {
+   "title": "[Dash] Faster first load on the agents page",
+   "status": "done",
+   "owner": "claude",
+   "doneAt": "2026-12-14T05:41:22.000Z",
+   "changeNote": "First load 2.4 s → 0.9 s",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "d2": {
+   "title": "Renew the domain",
+   "status": "done",
+   "owner": "me",
+   "doneAt": "2026-12-12T09:41:22.000Z",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  }
+ },
+ "notes": {
+  "n1": {
+   "text": "Spend: Claude calls are now recorded. Merge PR #251 is waiting for you on the Board.",
+   "taskId": "s3",
+   "board": "hachi",
+   "by": "claude",
+   "createdAt": "2026-12-15T02:41:22.000Z"
+  },
+  "n2": {
+   "text": "Mockups for the held-notes list are on the task.",
+   "taskId": "q-look",
+   "board": "hachi",
+   "by": "gemini",
+   "createdAt": "2026-12-15T04:41:22.000Z"
+  },
+  "n3": {
+   "text": "Can the cost page also show last month?",
+   "taskId": "s5",
+   "board": "hachi",
+   "by": "me",
+   "who": "lucasmasuno",
+   "state": "queued",
+   "createdAt": "2026-12-15T06:41:22.000Z"
+  }
+ },
+ "builtAt": "2026-12-15T07:42:11Z"
+}
