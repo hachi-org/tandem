@@ -12,10 +12,10 @@ export default {
       expect(await p.locator('#view [data-vw=list].on').isVisible(), 'Board is not the open tab');
       expect(await p.locator('#groups').isVisible(), 'lanes not showing');
     }],
-    ['Owner sees every question, no extra headings', async p => {
+    ["Owner sees their own question; the teammate's is folded under Waiting on, like on the teammate's side", async p => {
       const t = await p.innerText('#asks');
-      expect(/Which layout/.test(t) && (await p.locator('#asks .ask').count()) === 2, 'owner does not see both questions');
-      expect(!/Questions for you|Waiting on/.test(t), 'headings show when there is only one group');
+      expect(/Which layout/.test(t), 'own question missing: ' + t.slice(0, 200));
+      expect(/Questions for you · 1/i.test(t) && /Waiting on Blau/i.test(t), 'not mirrored: ' + t.slice(0, 200));
     }],
   ],
 };

@@ -8,6 +8,7 @@ const T = (o) => ({ board: 'hachi', status: 'todo', owner: 'ai', pri: 2, created
 const people = { lucasmasuno: { name: 'Lucas' }, 'blau-catsup': { name: 'Blau' } };
 const hachi = { meta: { people }, notes: {}, tasks: { ...part('hachi'),
   'x-blau': T({ title: 'Blau request' }),
+  'x-forblau': T({ title: 'Lucas card asks Blau', requestedBy: 'lucasmasuno', status: 'waiting', owner: 'me', ask: { q: 'Blau, which host?', options: [{ label: 'Pages' }, { label: 'Cloud Run' }], for: ['blau-catsup'] } }),
   'x-ask': T({ title: 'Blau asks Lucas', status: 'waiting', owner: 'me', ask: { q: 'Which one?', options: [{ label: 'A' }, { label: 'B' }], for: ['lucasmasuno'] } }) } };
 export default {
   title: "Owner: teammate's Hachi cards",
@@ -22,6 +23,14 @@ export default {
     ['A question routed to Lucas on Blau\'s card is answerable', async p => {
       expect(/Which one\?/.test(await p.innerText('body')), 'question not shown');
       expect(await p.isVisible('text=Needs your answer') || await p.isVisible('.ask button:has-text("A")'), 'not answerable');
+    }],
+    ["A question for Blau on Lucas's own card is greyed until Act on it", async p => {
+      const sec = p.locator('#asks .ask', { hasText: 'Blau, which host?' });
+      if (!(await sec.isVisible())) await p.click('text=Waiting on Blau');
+      expect(await sec.evaluate(e => e.classList.contains('other')), 'not greyed');
+      expect(!(await sec.locator('text=Cloud Run').isVisible()), 'options shown before unlocking');
+      await sec.locator('[data-unlock]').click();
+      expect(await p.locator('#asks .ask', { hasText: 'Blau, which host?' }).locator('text=Cloud Run').isVisible(), 'options not shown after Act on it');
     }],
   ],
 };
