@@ -152,7 +152,7 @@ body.lock{overflow:hidden}
 /* UAT preview: /tandem/preview/ runs this page on a test board (data/uat-board.json) with a Feedback button */
 .uatbar{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:19;display:none;gap:6px;align-items:center;padding:4px 4px 4px 12px;border-radius:999px;font-size:13px;color:var(--ink2)}
 .preview .uatbar:not(.demobar),.demo .demobar{display:flex}
-.demobar a{font-weight:600;padding:7px 12px;border-radius:999px;background:var(--ink);color:light-dark(#fff,#000);text-decoration:none}
+.demobar a,.demobar button{font:inherit;border:0;cursor:pointer;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--ink);color:light-dark(#fff,#000);text-decoration:none}
 .demo body{padding-top:calc(48px + env(safe-area-inset-top))}.demo .help{top:calc(56px + env(safe-area-inset-top))}.demo #seg{display:none}.demo #manDemo{display:none}
 .uatbar button{font:inherit;font-weight:600;padding:7px 12px;border-radius:999px;border:0;background:var(--ink);color:light-dark(#fff,#000);cursor:pointer}
 .uat{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.25)}
@@ -272,7 +272,7 @@ a.chip{text-decoration:none}
   <div class="top"><b>マニュアル</b><a class="btn ghost lq" id="manDemo">デモを試す</a><a class="btn ghost lq" id="manNew" target="_blank" rel="noopener">新しいタブで開く</a><button class="btn ghost lq" id="manX">閉じる</button></div>
   <iframe id="manF" title="Tandem マニュアル"></iframe>
 </div></div>
-<div class="uatbar demobar glass" id="demobar">Demo · nothing is saved<a href="?as=aki" id="demoAs">View as Aki</a><a href="../">Leave</a></div>
+<div class="uatbar demobar glass" id="demobar">Demo · nothing is saved<button id="demoAs">View as Aki</button><a href="../">Leave</a></div>
 <div class="uatbar glass" id="uatbar">Preview · test board<button id="uatOpen">Feedback</button></div>
 <div class="uat" id="uat" role="dialog" aria-modal="true" aria-label="Feedback"><div class="box glass">
   <b>Feedback on this preview</b><p>What did you try, and what was wrong or confusing? Add a screenshot if it helps.</p>
@@ -290,7 +290,7 @@ const PREVIEW=/\/preview\/?$/.test(location.pathname.replace(/index\.html$/,''))
 // Demo (demo/index.html, built by test/make-preview.sh): a made-up Hachi board in memory. Nothing is read from or saved to
 // GitHub, and the real app's sign-in and settings are never touched. ?as=aki shows it as the teammate.
 const DEMO=window.TANDEM_DEMO||null;
-const LS=DEMO?(()=>{const m=new Map([['tasks.board','hachi'],['tasks.view','list'],['tandem.gh','{"at":"demo","rt":"demo","exp":9e15}'],['tandem.me',new URLSearchParams(location.search).get('as')==='aki'?'aki':'lucasmasuno']]);
+const LS=DEMO?(()=>{const m=new Map([['tasks.board','hachi'],['tasks.view','list'],['tandem.gh','{"at":"demo","rt":"demo","exp":9e15}'],['tandem.me','lucasmasuno']]);
   return{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}})():localStorage;
 if(DEMO){document.documentElement.classList.add('demo');
   // dates in the sample are moved so they read as recent ("3 h ago") whenever the demo is opened
@@ -304,7 +304,8 @@ if(DEMO){document.documentElement.classList.add('demo');
       const et='"demo-'+n+'"',h=o.headers||{};if(h['if-none-match']===et)return res(null,304);
       return res({sha:'demo-'+n,content:b64e(data)},200,{etag:et})}
     return res({message:'Not Found'},404)}}
-if(DEMO&&LS.getItem('tandem.me')==='aki'){const a=document.getElementById('demoAs');a.textContent='View as Lucas';a.href='./'}
+// View as Aki / Lucas: switch who is looking, in place
+if(DEMO)document.getElementById('demoAs').onclick=e=>{const aki=ME!=='aki';ME=aki?'aki':'lucasmasuno';LS.setItem('tandem.me',ME);e.target.textContent=aki?'View as Lucas':'View as Aki';window.scrollTo(0,0);render()};
 const STATUS=[['waiting','Waiting on you','var(--wait)'],['todo','To do','color-mix(in srgb,var(--ink) 35%,transparent)'],['doing','In progress','var(--tint)'],['blocked','Blocked','var(--block)'],['someday','Someday','color-mix(in srgb,var(--ink) 18%,transparent)'],['done','Done','var(--done)']];
 const OWNERS=[['me','Me'],['ai','Assistant']];
 const isAi=o=>o==='claude'||o==='gemini'||o==='ai';

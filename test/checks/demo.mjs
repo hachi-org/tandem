@@ -34,7 +34,7 @@ export default {
       expect((await store(p)) === before, 'localStorage changed');
     }],
     ['View as Aki shows the teammate board', async p => {
-      await p.click('#demoAs'); await p.waitForFunction(() => /Synced/.test(document.querySelector('#sync')?.textContent || ''));
+      await p.click('#demoAs'); await p.waitForTimeout(400);
       const t = await p.innerText('#asks');
       expect(/Questions for you · 1/i.test(t) && /nightly Firestore backup/.test(t) && /Waiting on Lucas/.test(t), 'Aki view: ' + t.slice(0, 160));
       expect((await p.innerText('#demoAs')) === 'View as Lucas', 'switch back link missing');
