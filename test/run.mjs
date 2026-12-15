@@ -59,7 +59,7 @@ async function openApp(browser, { board = 'hachi', me = 'lucasmasuno', signedOut
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.goto(appAt(file) + hash);
-  if (!signedOut) await page.waitForFunction(() => /Synced/.test(document.querySelector('#sync')?.textContent || ''));
+  if (!signedOut) await page.waitForFunction(() => /Synced|同期済み/.test(document.querySelector('#sync')?.textContent || ''));
   else await page.waitForSelector('#signin', { state: 'visible' });
   return { ctx, page, errors, saves, files, puts, reqs, board: (r = MAIN) => store[r] && JSON.parse(store[r].data) };
 }

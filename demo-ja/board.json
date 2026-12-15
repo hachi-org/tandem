@@ -1,0 +1,385 @@
+{
+ "meta": {
+  "people": {
+   "lucasmasuno": {
+    "name": "ルーカス",
+    "areas": [
+     "business",
+     "ui",
+     "ux"
+    ]
+   },
+   "aki": {
+    "name": "アキ",
+    "areas": [
+     "architecture",
+     "system"
+    ]
+   }
+  },
+  "capacity": {
+   "at": 1797320482,
+   "claude": {
+    "left": 72,
+    "reset": "2026-12-15T10:41:22Z",
+    "weekLeft": 58,
+    "weekReset": "2026-12-18T05:41:22Z"
+   },
+   "gemini": {
+    "left": 90,
+    "reset": "2026-12-15T09:41:22Z",
+    "weekLeft": 81,
+    "weekReset": "2026-12-19T11:41:22Z"
+   }
+  }
+ },
+ "tasks": {
+  "p-spend": {
+   "kind": "project",
+   "title": "[コスト] プロジェクト: 各エージェントの本当のコストをDashで見えるようにする",
+   "status": "doing",
+   "owner": "ai",
+   "phase": "build",
+   "pri": 1,
+   "notes": "ゴール: エージェントごとの月額コストをDashで正確に出し、¥5,000の上限をGeminiだけでなくすべてのモデルで数える。",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z"
+  },
+  "p-notes": {
+   "kind": "project",
+   "title": "[メモ] プロジェクト: 保留中のメモを1画面でまとめて編集する",
+   "status": "todo",
+   "owner": "ai",
+   "phase": "outline",
+   "after": [
+    "p-spend"
+   ],
+   "notes": "コストのプロジェクトが終わってから始めます。まず概要から: 誰がメモを保留していて、まとめて何を変えたいか。",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "s1": {
+   "project": "p-spend",
+   "milestone": "M1",
+   "title": "[コスト M1.1] モデルを呼び出している箇所をすべて洗い出す",
+   "status": "done",
+   "owner": "claude",
+   "doneAt": "2026-12-13T05:41:22.000Z",
+   "changeNote": "呼び出し箇所は7つ。うち2つがコスト台帳を通っていない",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "s2": {
+   "project": "p-spend",
+   "milestone": "M1",
+   "title": "[コスト M1.2] 概要を承認する",
+   "status": "done",
+   "owner": "claude",
+   "doneAt": "2026-12-13T11:41:22.000Z",
+   "decision": "承認する",
+   "decidedBy": "lucasmasuno",
+   "ask": {
+    "q": "この概要で進めてよいですか？",
+    "options": [
+     {
+      "label": "承認する"
+     },
+     {
+      "label": "変更する"
+     }
+    ]
+   },
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "s3": {
+   "project": "p-spend",
+   "milestone": "M2",
+   "title": "[コスト M2.1] Claudeの呼び出しもGeminiと同じ台帳に記録する",
+   "status": "done",
+   "owner": "claude",
+   "doneAt": "2026-12-15T01:41:22.000Z",
+   "changeNote": "Claudeの呼び出しもコストを予約・記録するようになった",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "q-merge": {
+   "project": "p-spend",
+   "milestone": "M2",
+   "title": "[コスト M2.2] マージ: Claudeの呼び出しも月の上限に数える",
+   "status": "waiting",
+   "owner": "claude",
+   "askedBy": "claude",
+   "pri": 1,
+   "ask": {
+    "q": "PR #251をマージして、Claudeの呼び出しも¥5,000の上限に数えますか？",
+    "role": [
+     "business"
+    ],
+    "size": "S",
+    "door": "two-way",
+    "ctx": "チェックはすべて成功 · 変更4ファイル · ステージングで確認済み: Claudeの返信がDashで¥0ではなく¥3.20と表示される",
+    "options": [
+     {
+      "label": "マージする",
+      "desc": "今夜の次のデプロイで反映されます"
+     },
+     {
+      "label": "まだ",
+      "desc": "開いたままにします。先に確認すべきことを教えてください"
+     },
+     {
+      "label": "閉じる",
+      "desc": "この変更を取りやめます"
+     }
+    ]
+   },
+   "notes": "今の上限はGeminiしか見ていません。Claudeに切り替えたエージェントは、誰にも気づかれずに¥5,000を超えるおそれがあります。",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z"
+  },
+  "s5": {
+   "project": "p-spend",
+   "milestone": "M2",
+   "title": "[コスト M2.3] エージェント別コストのページを実際の料金で出す",
+   "status": "doing",
+   "owner": "claude",
+   "claim": {
+    "by": "claude",
+    "until": "2028-01-19T07:42:28.000Z"
+   },
+   "needs": [
+    "q-merge"
+   ],
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "s6": {
+   "project": "p-spend",
+   "milestone": "M3",
+   "title": "[コスト M3.1] 月曜のまとめに週のコストを1行入れる",
+   "status": "todo",
+   "owner": "gemini",
+   "needs": [
+    "s5"
+   ],
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "q-look": {
+   "title": "[メモ M1.1] 保留中メモの一覧の見せ方を決める",
+   "status": "waiting",
+   "owner": "gemini",
+   "askedBy": "gemini",
+   "project": "p-notes",
+   "milestone": "M1",
+   "ask": {
+    "q": "保留中メモの一覧はどちらの見せ方にしますか？",
+    "role": [
+     "ui",
+     "ux"
+    ],
+    "size": "S",
+    "door": "two-way",
+    "ctx": "モックアップはタスクに添付済み。どちらもスマホで40件が収まります",
+    "options": [
+     {
+      "label": "1件1行",
+      "desc": "いちばん多く表示できます。タップでメモ全体を表示"
+     },
+     {
+      "label": "1件1カード",
+      "desc": "誰がなぜ保留したかが見えます。スクロールは増えます"
+     }
+    ]
+   },
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "q-backup": {
+   "title": "[運用] 夜間バックアップの保存先は？",
+   "status": "waiting",
+   "owner": "claude",
+   "askedBy": "claude",
+   "ask": {
+    "q": "Firestoreの夜間バックアップをどこに保存しますか？",
+    "for": [
+     "aki"
+    ],
+    "role": [
+     "architecture"
+    ],
+    "size": "M",
+    "door": "one-way",
+    "options": [
+     {
+      "label": "同じプロジェクトの別リージョン",
+      "desc": "いちばん安く、管理するアカウントも1つ"
+     },
+     {
+      "label": "バックアップ専用のプロジェクト",
+      "desc": "本番プロジェクトを失っても安全。設定は少し増えます"
+     }
+    ]
+   },
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "q-free": {
+   "title": "[プラン] 無料プランの上限を上げる？",
+   "status": "waiting",
+   "owner": "claude",
+   "askedBy": "claude",
+   "steering": "2026-12-14T11:41:22.000Z",
+   "ask": {
+    "q": "無料プランのメモ上限を月30件から50件に上げますか？",
+    "role": [
+     "business"
+    ],
+    "size": "S",
+    "door": "two-way",
+    "ctx": "先月、無料ユーザー40人中12人が30件に達し、そのうち3人が有料に切り替えました",
+    "options": [
+     {
+      "label": "30件のまま",
+      "desc": "有料への切り替えは今のまま"
+     },
+     {
+      "label": "50件に上げる",
+      "desc": "上限に当たる人は減るが、有料に切り替える人も減るかもしれない"
+     }
+    ]
+   },
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "t1": {
+   "title": "新しい登録メールをスマホで確認する",
+   "status": "todo",
+   "owner": "me",
+   "pri": 1,
+   "role": [
+    "ux"
+   ],
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z"
+  },
+  "t2": {
+   "title": "[運用] 夜間ジョブが失敗したら通知が来るようにする",
+   "status": "todo",
+   "owner": "claude",
+   "role": [
+    "system"
+   ],
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "t3": {
+   "title": "[Dash] すべてのグラフに日付を表示する",
+   "status": "todo",
+   "owner": "gemini",
+   "role": [
+    "ui"
+   ],
+   "pri": 3,
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z"
+  },
+  "t4": {
+   "title": "[運用] 夜間セッションをNode 22にする",
+   "status": "blocked",
+   "owner": "claude",
+   "role": [
+    "architecture"
+   ],
+   "notes": "バックアップの回答待ち。",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "t5": {
+   "title": "アイデア: チームメイト向けの週次ダイジェスト",
+   "status": "someday",
+   "owner": "ai",
+   "someday": {
+    "next": "2026-12-25T07:41:22Z"
+   },
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "d1": {
+   "title": "[Dash] エージェントページの初回表示を速くする",
+   "status": "done",
+   "owner": "claude",
+   "doneAt": "2026-12-14T05:41:22.000Z",
+   "changeNote": "初回表示 2.4秒 → 0.9秒",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  },
+  "d2": {
+   "title": "ドメインを更新する",
+   "status": "done",
+   "owner": "me",
+   "doneAt": "2026-12-12T09:41:22.000Z",
+   "board": "hachi",
+   "createdAt": "2026-12-14T01:41:22.000Z",
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "pri": 2
+  }
+ },
+ "notes": {
+  "n1": {
+   "text": "コスト: Claudeの呼び出しが記録されるようになりました。PR #251のマージがボードであなたを待っています。",
+   "taskId": "s3",
+   "board": "hachi",
+   "by": "claude",
+   "createdAt": "2026-12-15T02:41:22.000Z"
+  },
+  "n2": {
+   "text": "保留中メモ一覧のモックアップをタスクに添付しました。",
+   "taskId": "q-look",
+   "board": "hachi",
+   "by": "gemini",
+   "createdAt": "2026-12-15T04:41:22.000Z"
+  },
+  "n3": {
+   "text": "コストのページで先月分も見られますか？",
+   "taskId": "s5",
+   "board": "hachi",
+   "by": "me",
+   "who": "lucasmasuno",
+   "state": "queued",
+   "createdAt": "2026-12-15T06:41:22.000Z"
+  }
+ },
+ "builtAt": "2026-12-15T07:42:11Z"
+}

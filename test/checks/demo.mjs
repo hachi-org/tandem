@@ -11,6 +11,7 @@ export default {
       before = await store(p);
       expect(await p.isVisible('#demobar') && /nothing is saved/.test(await p.innerText('#demobar')), 'demo bar missing');
       expect(!(await p.isVisible('#seg')), 'board tabs show in the demo');
+      expect(/\/demo-ja\/$/.test(await p.$eval('#demoLang', a => a.href)) && (await p.innerText('#demoLang')) === '日本語', 'no link to the Japanese demo');
       const t = await p.innerText('#asks');
       expect(/Decide together · 1/i.test(t) && /Merge PR #251/.test(t), 'demo questions missing: ' + t.slice(0, 120));
       expect(env.reqs.length === 0, 'demo asked GitHub for files: ' + JSON.stringify(env.reqs));
