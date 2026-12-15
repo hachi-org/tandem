@@ -19,8 +19,18 @@ export default {
     ['Owner name comes from Hachi meta', async p => {
       expect(/Lucas/.test(await p.innerText('body')), 'owner name not shown from Hachi meta');
     }],
-    ['A teammate edit saves to the Hachi repo', async (p, env) => {
-      await markDone(p, 't-todo1'); await p.waitForTimeout(800);
+    ["Lucas's cards are greyed out and locked for the teammate", async p => {
+      expect(await p.$eval('.row[data-id="t-todo1"]', r => r.classList.contains('other')), 'not greyed');
+      await p.click('.row[data-id="t-todo1"]');
+      expect(/Lucas's card/.test(await p.innerText('#sLock')), 'no lock bar');
+      expect(await p.$eval('#sTitle', e => e.readOnly), 'title editable');
+      await p.click('#sStatus [data-v=done]', { force: true }); await p.waitForTimeout(300);
+      expect(!(await p.$eval('#sStatus [data-v=done]', e => e.classList.contains('on'))), 'locked card changed');
+      await p.click('#sClose');
+    }],
+    ['After "Act on it", a teammate edit saves to the Hachi repo', async (p, env) => {
+      await p.click('.row[data-id="t-todo1"]'); await p.click('[data-unlock]');
+      await p.click('#sStatus [data-v=done]'); await p.click('#sClose'); await p.waitForTimeout(800);
       expect(env.puts.length === 1 && env.puts[0] === HACHI, 'PUTs: ' + env.puts.join(', '));
     }],
   ],

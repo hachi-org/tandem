@@ -4,7 +4,7 @@ import forYouBoard from '../for-you-board.mjs';
 const expect = (c, msg) => { if (!c) throw new Error(msg); };
 export default {
   title: 'Board: teammate view',
-  open: { board: 'hachi', me: 'blau-catsup', main: forYouBoard() },
+  open: { board: 'hachi', me: 'blau-catsup', main: false, repos: { 'hachi-org/tandem-hachi': forYouBoard() } },   // a teammate reads the Hachi repo
   steps: [
     ['Teammate sees their question, the owner\'s folded', async p => {
       const t = await p.innerText('#asks');
@@ -24,8 +24,8 @@ export default {
     }],
     ['Teammate answers in one tap', async (p, env) => {
       await p.click('#asks [data-task="q-b"][data-opt]');
-      for (let i = 0; i < 40 && !env.board()?.tasks['q-b'].decision; i++) await p.waitForTimeout(100);
-      const t = env.board().tasks['q-b'];
+      for (let i = 0; i < 40 && !env.board('hachi-org/tandem-hachi')?.tasks['q-b'].decision; i++) await p.waitForTimeout(100);
+      const t = env.board('hachi-org/tandem-hachi').tasks['q-b'];
       expect(t.decision && t.decidedBy === 'blau-catsup', 'answer not saved as blau-catsup');
     }],
   ],

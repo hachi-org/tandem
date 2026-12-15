@@ -5,7 +5,7 @@ const HACHI = 'hachi-org/tandem-hachi';
 const all = JSON.parse(fs.readFileSync(new URL('../fixture/board.json', import.meta.url)));
 const later = new Date(Date.now() + 3 * 3600e3).toISOString();
 const hachi = { meta: { people: { lucasmasuno: { name: 'Lucas' }, 'blau-catsup': { name: 'Blau' } }, capacityBy: {
-  'blau-catsup': { at: 2, claude: { left: 50, reset: later, weekLeft: 70 } },
+  'blau-catsup': { at: 2, codex: { left: 50, reset: later, weekLeft: 70 } },
   lucasmasuno: { at: 1, claude: { left: 60, reset: later }, gemini: { left: 90, reset: later } } } },
   tasks: Object.fromEntries(Object.entries(all.tasks).filter(([, t]) => t.board === 'hachi')), notes: {} };
 export default {
@@ -19,7 +19,7 @@ export default {
       expect(/Lucas: Room now for about 21/.test(t), 'owner line: ' + t);
       await p.click('#projects .cap button[data-cap]');
       const s = await p.innerText('#projects .cap');
-      expect(/Claude · 50% left/.test(s) && !/Gemini · /.test(s), 'teammate split: ' + s);
+      expect(/ChatGPT · 50% left/.test(s) && !/Gemini · |Claude · /.test(s), 'teammate split: ' + s);
     }],
   ],
 };
