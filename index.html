@@ -172,7 +172,9 @@ body.lock{overflow:hidden}
 @media(prefers-reduced-motion:no-preference){.sheet-back.show .sheet{animation:up .28s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
 /* Projects view: project -> milestones -> tasks, with what each waits on and the usage left */
 .seg.mini{width:max-content;margin:-4px auto 14px}.seg.mini button{flex:none;height:30px;padding:0 16px;font-size:13px}
-.cap{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 0 12px;font-size:13px;color:var(--ink2)}
+.cap{display:flex;flex-direction:column;gap:6px;padding:10px 14px;margin:0 0 12px;font-size:13px;color:var(--ink2)}
+.capr{display:flex;align-items:center;gap:10px;width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left}.capr>span{flex:1}
+button.capr{cursor:pointer;min-height:24px}.capd{padding-left:12px}.capo{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent);padding-top:6px}
 .cap b{color:var(--ink);font-weight:600}.cap .meter{flex:none;width:64px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
 .cap .meter i{display:block;height:100%;background:var(--ink2);border-radius:3px}
 .proj{margin:0 0 12px;overflow:hidden}
@@ -413,15 +415,27 @@ const short=t=>String(t.title||'').replace(/^\[[^\]]*\]\s*/,'');
 const pTitle=p=>short(p).replace(/^(Project|プロジェクト)[:：]\s*/,'').replace(/^./,c=>c.toUpperCase());
 const hm=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})};
 const natural=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
+// each person's assistants report their own usage (meta.capacityBy[login]); the signed-in person sees theirs,
+// one merged figure; a tap splits it by engine. On Hachi the others' figures show below. Old boards: meta.capacity = the owner's.
+let capOpen=false;
+const ENG={claude:{M:10,R:20,name:'Claude'},gemini:{M:5,R:5,name:'Gemini'}};
+function capBy(){const m=boardData.meta||{},by={...(m.capacityBy||{})};
+  if(!by[OWNER]&&m.capacity&&(m.capacity.claude||m.capacity.gemini))by[OWNER]=m.capacity;return by}
+const leftOf=u=>u.reset&&Date.parse(u.reset)<Date.now()?100:(u.left??100);
+function capSum(c){let n=0;const resets=[],wk=[];
+  for(const w of Object.keys(ENG)){const u=c[w];if(!u)continue;n+=Math.max(0,Math.floor((leftOf(u)-ENG[w].R)/ENG[w].M));if(u.reset&&Date.parse(u.reset)>Date.now())resets.push(u.reset);if(u.weekLeft!=null)wk.push(u.weekLeft)}
+  return{n,soon:resets.sort()[0],w:wk.length?Math.round(wk.reduce((a,b)=>a+b,0)/wk.length):null}}
+const roomTxt=(n,soon)=>J(`Room now for about <b>${n} hour-long task${n===1?'':'s'}</b>`,`現在の空き: <b>1時間程度の作業 約${n}件分</b>`)+(soon?J(` · more from ${hm(soon)}`,` · ${hm(soon)}に回復`):'');
+const meter=w=>{if(w==null)return'';const wl=J(`This week: ${w}% left`,`今週の残り ${w}%`);return`<span class="meter" title="${wl}" aria-label="${wl}"><i style="width:${w}%"></i></span>`};
 function capacity(){
-  // one Assistant to the user: the two engines' free usage is shown as one figure
-  const c=(boardData.meta||{}).capacity;if(!c)return'';
-  const M={claude:10,gemini:5},R={claude:20,gemini:5};let n=0,resets=[],wk=[];
-  for(const w of['claude','gemini']){const u=c[w];if(!u)continue;const left=u.reset&&Date.parse(u.reset)<Date.now()?100:(u.left??100);
-    n+=Math.max(0,Math.floor((left-R[w])/M[w]));if(u.reset)resets.push(u.reset);if(u.weekLeft!=null)wk.push(u.weekLeft)}
-  const w=wk.length?Math.round(wk.reduce((a,b)=>a+b,0)/wk.length):null,soon=resets.sort()[0];
-  const wl=J(`This week: ${w}% left`,`今週の残り ${w}%`);
-  return`<section class="cap glass"><span>${J(`Room now for about <b>${n} hour-long task${n===1?'':'s'}</b>`,`現在の空き: <b>1時間程度の作業 約${n}件分</b>`)}${soon?J(` · more from ${hm(soon)}`,` · ${hm(soon)}に回復`):''}</span>${w!=null?`<span class="meter" title="${wl}" aria-label="${wl}"><i style="width:${w}%"></i></span>`:''}</section>`}
+  const by=capBy(),me=ME||OWNER,mine=by[me],others=board==='hachi'?Object.keys(by).filter(l=>l!==me&&(by[l].claude||by[l].gemini)):[];
+  if(!mine&&!others.length)return'';let h='';
+  if(mine){const c=capSum(mine);
+    h+=`<button class="capr" data-cap aria-expanded="${capOpen}"><span>${roomTxt(c.n,c.soon)}</span>${meter(c.w)}</button>`;
+    if(capOpen)h+=Object.keys(ENG).filter(w=>mine[w]).map(w=>{const u=mine[w],l=leftOf(u),rs=u.reset&&Date.parse(u.reset)>Date.now()?u.reset:'';
+      return`<div class="capr capd"><span><b>${ENG[w].name}</b> · ${J(`${l}% left`,`残り${l}%`)}${rs?J(` · resets ${hm(rs)}`,` · ${hm(rs)}に回復`):''}</span>${meter(u.weekLeft)}</div>`}).join('')}
+  for(const l of others){const c=capSum(by[l]);h+=`<div class="capr capo"><span>${esc(pname(l))}: ${roomTxt(c.n,c.soon)}</span>${meter(c.w)}</div>`}
+  return`<section class="cap glass">${h}</section>`}
 function projects(){
   const byId=Object.fromEntries(tasks.map(t=>[t.id,t]));
   const done=i=>!byId[i]||byId[i].status==='done';
@@ -606,6 +620,8 @@ async function pullOne(k,force){
 // read under main, so during the move main's copy wins and edits there don't look undone
 function merge(){const ks=stores().map(s=>s.key).filter(k=>st[k].server),order=[...ks.filter(k=>k!=='main'&&!switchedOn(k)),...ks.filter(k=>k==='main'),...ks.filter(switchedOn)];
   const m=st.main.server||(st[ks[0]]&&st[ks[0]].server)||{},d={...m,tasks:{},notes:{}};src={};
+  const cb={};for(const k of ks)for(const[l,v]of Object.entries(((st[k].server.meta||{}).capacityBy)||{}))if(!cb[l]||(v.at||0)>(cb[l].at||0))cb[l]=v;
+  if(Object.keys(cb).length)d.meta={...(m.meta||{}),capacityBy:cb};
   for(const k of order){const p=st[k].server;for(const[id,v]of Object.entries(p.tasks||{})){d.tasks[id]=v;src[id]=k}for(const[id,v]of Object.entries(p.notes||{})){d.notes[id]=v;src[id]=k}}
   return d}
 async function pull(force,only){
@@ -718,6 +734,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('a.chip'))return;
   const b=e.target.closest('button,[data-g],[data-pg],.row,.prow,#back');if(!b)return;
   if(b.dataset.wait){openWait[b.dataset.wait]=!openWait[b.dataset.wait];return render()}
+  if(b.dataset.cap!==undefined){capOpen=!capOpen;return render()}
   if(b.dataset.vw){view=views[board]=b.dataset.vw;try{LS.setItem('tasks.view',view);LS.setItem('tasks.views',JSON.stringify(views))}catch(x){}window.scrollTo(0,0);return render()}
   if(b.dataset.res){e.stopPropagation();return openResult(b.dataset.res)}
   if(b.id==='rsX')return closeResult();
