@@ -947,7 +947,7 @@ async function pinSend(){if(!pins.length)return;const at=await token();if(!at)re
     for(const q of list){const cx=q.x/100*c.width,cy=q.y/100*c.height;g.beginPath();g.arc(cx,cy,R,0,7);g.fillStyle='#000';g.fill();g.lineWidth=Math.max(2,R*.18);g.strokeStyle='#fff';g.stroke();
       g.fillStyle='#fff';g.font=`700 ${Math.round(R*1.05)}px -apple-system,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(q.n),cx,cy+1)}
     const b64=c.toDataURL('image/jpeg',.82).split(',')[1],p=`uploads/${new Date().toISOString().slice(0,7)}/${nid('img')}.jpg`;
-    const r=await fetch(RAW(p,storeOf(board)),{method:'PUT',headers:{authorization:'Bearer '+at,accept:'application/vnd.github+json'},body:JSON.stringify({message:'tandem: pin feedback (app)',content:b64,branch:'main'})});
+    const r=await fetch(RAW(p,storeOf(x.task&&tasks.some(t=>t.id===x.task)?boardOf(x.task):board)),{method:'PUT',headers:{authorization:'Bearer '+at,accept:'application/vnd.github+json'},body:JSON.stringify({message:'tandem: pin feedback (app)',content:b64,branch:'main'})});
     if(!r.ok)throw new Error(r.status);
     const text=list.map(q=>`${q.n}. ${q.text||'(no note)'}`).join('\n');
     addNote(text,x.task,[p],{...fbExtra(),pinFeedback:true,pins:list});pins=[];pinSave();pinStop();toast(list.length===1?'Sent 1 pin':`Sent ${list.length} pins`)}
