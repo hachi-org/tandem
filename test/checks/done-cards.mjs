@@ -26,14 +26,19 @@ export default {
     ['Labelled blocks: bold To do with numbered steps, then Why', async p => {
       const c = card(p, 't-1796579865769l');
       expect(await c.locator('.lbl b', { hasText: 'やること' }).count() === 1, 'no bold やること label');
-      expect(await c.locator('ol.steps li').count() >= 3, 'steps: ' + await c.locator('ol.steps li').count());
+      const n = await c.locator('ol.steps li').count();
+      expect(n >= 3 && n <= 4, 'steps (3-4): ' + n);
       expect(await c.locator('.lbl b', { hasText: 'できない理由' }).count() === 1, 'no bold why label');
       expect(await c.locator('ol.steps code', { hasText: 'setup-mac.sh' }).count() >= 1, 'command not in monospace');
     }],
-    ['Nothing cut off mid-sentence', async p => {
-      const t = await card(p, 't-1796579865769l').innerText();
-      expect(!/…/.test(t), 'ellipsis: ' + t);
-      expect(/--uninstall/.test(t), 'undo step missing');
+    ['Nothing cut off; undo and detail behind a 詳しく / Details tap', async p => {
+      const c = card(p, 't-1796579865769l');
+      expect(!/…/.test(await c.innerText()), 'ellipsis');
+      expect(!(await c.locator('code', { hasText: '--uninstall' }).isVisible()), 'undo shown before the tap');
+      await c.locator('details.dmore summary', { hasText: '詳しく' }).click();
+      expect(await c.locator('code', { hasText: '--uninstall' }).isVisible(), 'undo not behind 詳しく');
+      await c.screenshot({ path: SHOTS + `done-${tag}-hachi-open.png` });
+      expect(await card(p, 't-1797154751299o').locator('details.dmore summary', { hasText: 'Details' }).count() === 1, 'no Details on the Personal card');
     }],
     ['One language per card, no Recommended on Done', async p => {
       const h = await card(p, 't-1796579865769l').locator('.opts').innerText();
