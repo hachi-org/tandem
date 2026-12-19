@@ -163,7 +163,7 @@ body.lock{overflow:hidden}
 .uat .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 /* Flow v2: flag a question to decide together (icon only), its meta line, the Decide together group on Board */
 .flag{float:right;width:32px;height:32px;margin:-4px -4px 0 8px;border-radius:999px;border:0;background:none;color:var(--ink3);font-size:17px;line-height:32px;cursor:pointer}.flag.on{color:var(--block)}
-.ask .meta{margin:-8px 2px 10px}.ask .ctx{font-size:13px;color:var(--ink2);margin:-6px 2px 10px}
+.ask .meta{margin:-8px 2px 10px}.ask .ctx{font-size:13px;color:var(--ink2);margin:-6px 2px 10px;white-space:pre-line}.ask .steps{font-size:14px;margin:-2px 2px 12px;padding-left:22px}.ask .steps li{margin:4px 0}.ask .steps a{color:inherit;font-weight:600}
 .steer .acts{display:flex;justify-content:flex-end;margin-top:8px}
 .signin{display:none;margin:0 0 16px;padding:16px}.signin.show{display:block}.signin p{margin:0 0 12px;color:var(--ink2)}
 .signin .why{color:var(--ink);font-weight:600}.signin .acts{display:flex;flex-wrap:wrap;gap:8px}.signin a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
@@ -563,6 +563,9 @@ async function loadPr(u){
     const body=String(j.body||'').split('\n').map(l=>l.replace(/^[#>*\-\s]+/,'').trim()).filter(l=>l&&!/Generated with|Co-Authored-By|^Closes #/i.test(l)).slice(0,4).join('\n');
     prInfo[u]={title:j.title||'',body};
     document.querySelectorAll('.rel[data-rel]').forEach(el=>{const t=tasks.find(x=>x.id===el.dataset.rel),q=t&&askOf(t);if(q&&prsOf(t).includes(u))el.outerHTML=relBlock(t,q)})}catch(e){}}
+// steps only the user can do: a numbered guide with direct links (https only), set by project-sync from the task's steps
+function stepsBlock(m){const st=(Array.isArray(m.steps)?m.steps:[]).map(x=>typeof x==='string'?{text:x}:x||{}).filter(x=>x.text);if(!st.length)return'';
+  return`<ol class="steps">${st.map(x=>`<li>${mdInline(String(x.text))}${x.link&&/^https:\/\//.test(x.link)?` <a href="${esc(x.link)}" target="_blank" rel="noopener">${J('Open','開く')}</a>`:''}</li>`).join('')}</ol>`}
 function askBlock(t,withTitle){
   const a=askOf(t);if(!a)return'';
   if(t.decision&&t.status!=='someday'){const by=t.decidedBy&&t.decidedBy!==ME?esc(pname(t.decidedBy)):J('You','自分');return`<div class="answered">${J(by+' answered',by+'の回答')}: <b>${esc(t.decision)}</b></div>`}
@@ -570,8 +573,8 @@ function askBlock(t,withTitle){
   if(!canAnswer(t))return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}<div class="q">${esc(a.q)}</div>${withTitle?vis(t,'t:'+t.id):''}<div class="answered">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</div>`;
   const forLine=f.length&&!f.includes(ME||HOME)?`<div class="from">${J('For '+esc(f.map(pname).join(', ')),esc(f.map(pname).join('、'))+'への質問')}</div>`:'';
   const sel=picks[t.id]||[];
-  const m=t.ask||{},meta=[...(Array.isArray(m.role)?m.role:[]).map(areaName),m.size,L(m.door)].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
-  return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}${forLine}<div class="q">${esc(a.q)}</div>${meta?`<div class="chips meta">${meta}</div>`:''}${m.ctx?`<div class="ctx">${esc(m.ctx)}</div>`:''}${relBlock(t,a)}${withTitle?vis(t,'t:'+t.id):''}<div class="opts">${a.options.map((o,i)=>{const on=sel.includes(o.label),im=o.image&&String(o.image);
+  const m=t.ask||{},meta=[m.where==='phone'?J('On your phone','スマホでできます'):m.where==='mac'?J('At the Mac','Macで'):'',...(Array.isArray(m.role)?m.role:[]).map(areaName),m.size,L(m.door)].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
+  return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}${forLine}<div class="q">${esc(a.q)}</div>${meta?`<div class="chips meta">${meta}</div>`:''}${m.ctx?`<div class="ctx">${esc(m.ctx)}</div>`:''}${stepsBlock(m)}${relBlock(t,a)}${withTitle?vis(t,'t:'+t.id):''}<div class="opts">${a.options.map((o,i)=>{const on=sel.includes(o.label),im=o.image&&String(o.image);
     const body=`<b>${esc(a.plain?L(o.label):o.label)}${i===0&&a.options.length>1&&!a.plain?`<i>${J('Recommended','おすすめ')}</i>`:''}${a.multi?'<span class="ck"></span>':''}</b>${o.desc?`<span>${esc(o.desc)}</span>`:''}`;
     return`<button class="opt lq ${i===0&&a.options.length>1&&!a.plain?'rec':''} ${on?'on':''} ${im?'hasimg':''}" data-opt="${esc(o.label)}" data-task="${esc(t.id)}" ${a.multi?`aria-pressed="${on}"`:''}>${im?`<div>${body}</div><span class="othumb" role="button" aria-label="${J('Open picture for '+esc(o.label),esc(o.label)+'の画像を開く')}" data-view="o:${esc(t.id)}" data-i="${i}" data-cap="${esc(o.label)}" data-p="${esc(im)}"><img data-src="${esc(im)}" alt=""></span>`:body}</button>`}).join('')}</div>
   ${a.plain?'':`<div class="other"><button class="btn ghost lq att" data-attach="other:${esc(t.id)}" aria-label="${J('Answer with an image','画像で回答')}">＋</button><input data-other="${esc(t.id)}" placeholder="${J('Other answer…','その他の回答を入力…')}" enterkeyhint="send"><button class="btn ghost lq" data-othersend="${esc(t.id)}">${L('Send')}</button></div>`}${a.multi?`<button class="btn lq sub" data-submit="${esc(t.id)}" ${sel.length?'':'disabled'}>${J('Submit','決定')}${sel.length?' ('+sel.length+')':''}</button>`:''}`}

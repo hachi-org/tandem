@@ -5,14 +5,25 @@ const all = JSON.parse(fs.readFileSync(new URL('../fixture/board.json', import.m
 const ask = (b, q) => ({ title: q, board: b, status: 'waiting', owner: 'me', pri: 2, ask: { q, options: [{ label: 'Done' }, { label: 'Not yet' }], ctx: 'To do: X\nWhy an assistant can\'t: sign-in' }, createdAt: '2026-12-18T00:00:00Z', updatedAt: '2026-12-18T00:00:00Z' });
 all.tasks['t-qp'] = ask('personal', 'Personal question');
 all.tasks['t-qh'] = ask('hachi', 'Hachi question');
+all.tasks['t-qs'] = ask('personal', '2 sites waiting for sign-in');
+Object.assign(all.tasks['t-qs'].ask, { where: 'mac', steps: [{ text: 'Sign in to DIPS (SGN1)', link: 'https://dips.example/login' }, { text: 'Sign in to **Bank**', link: 'javascript:alert(1)' }] });
 export default {
-  title: 'Tab-only questions, one input, photo paste',
+  title: 'Tab-only questions, one input, photo paste, step guides',
   open: { board: 'personal', main: all },
   steps: [
     ['Both boards\' questions show by default', async p => {
       const t = await p.locator('#asks').innerText();
       expect(/Personal question/.test(t) && /Hachi question/.test(t), t);
       expect(/Why an assistant can't: sign-in/.test(t), 'context line: ' + t);
+    }],
+    ['A sign-in card shows numbered steps with links and where to do it', async p => {
+      const card = p.locator('#asks .ask', { hasText: '2 sites waiting for sign-in' }).first();
+      expect(await card.locator('ol.steps li').count() === 2, 'steps: ' + await card.innerText());
+      expect(await card.locator('ol.steps a[href="https://dips.example/login"]').count() === 1, 'https link missing');
+      expect(!(await card.locator('ol.steps a[href^="javascript"]').count()), 'unsafe link shown');
+      expect(await card.locator('ol.steps b', { hasText: 'Bank' }).count() === 1, 'bold text');
+      expect(/At the Mac/.test(await card.innerText()), 'where chip');
+      await card.screenshot({ path: new URL('../../shots/signin-steps.png', import.meta.url).pathname });
     }],
     ['The switch keeps only this tab\'s', async p => {
       await p.locator('#only').click();
