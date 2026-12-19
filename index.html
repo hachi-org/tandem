@@ -37,6 +37,9 @@ h1{font:700 30px/1.15 var(--f);letter-spacing:-.4px;margin:6px 4px 4px}
 .card{padding:10px 12px;margin:0 0 12px}
 .qhead{display:flex;align-items:center;gap:10px}
 .qhead b{font:600 17px/1.2 var(--f)}.qhead span{margin-left:auto;font-size:12px;color:var(--ink2)}
+#qhead{cursor:pointer}#qhead span::after{content:" ›"}
+/* history: full-screen list of replies and answers, filtered by person and board */
+.hf{display:flex;flex-direction:column;gap:6px;padding:0 16px 8px}.rs .hl{margin:0;padding:0}.hl .q{display:block;color:var(--ink2);font-size:13px;margin-top:2px}.hl .chip{margin-right:6px}
 .dot{display:none}
 .qlist{margin:8px 0 0;padding:0;list-style:none}
 .qlist li{display:flex;flex-direction:column;gap:2px;padding:11px 0;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent);font-size:15px;line-height:1.45}
@@ -68,6 +71,7 @@ textarea:focus,input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 15%
 .qlist .who.gem{color:var(--gem)}
 .chip.p1{background:color-mix(in srgb,var(--block) 16%,transparent);color:var(--block)}
 .chip.area{background:var(--ink);color:Canvas}
+.chip.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600;letter-spacing:.02em}
 #asks h3{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin:14px 4px 8px}
 .more{display:flex;justify-content:space-between;width:100%;padding:13px 16px;margin:8px 0;border:0;border-radius:16px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
 .more span{color:var(--ink2);font-size:13px}
@@ -245,7 +249,7 @@ a.chip{text-decoration:none}
   <div id="asks"></div>
   <div id="projects"></div>
   <section class="card glass" id="queue">
-    <div class="qhead"><span class="dot"></span><b>Assistant</b><span id="qcount"></span></div>
+    <div class="qhead" id="qhead" role="button" tabindex="0" aria-label="Open history"><span class="dot"></span><b>Assistant</b><span id="qcount"></span></div>
     <ul class="qlist" id="qlist"></ul>
   </section>
 
@@ -277,6 +281,11 @@ a.chip{text-decoration:none}
   <div class="top"><b id="rsT">Result</b><button class="btn ghost lq" id="rsX">Close</button></div>
   <div class="doc" id="rsDoc"></div>
   <div class="fb glass"><button class="btn ghost lq att" data-attach="fb" aria-label="Add image">＋</button><textarea id="rsIn" rows="1" placeholder="Feedback on this project…"></textarea><button class="btn lq" id="rsSend">Send</button></div>
+</div></div>
+<div class="rs" id="hist" role="dialog" aria-modal="true" aria-label="History"><div class="pane">
+  <div class="top"><b id="hsT">History</b><button class="btn ghost lq" id="hsX">Close</button></div>
+  <div class="hf" id="hsF"></div>
+  <div class="doc"><ul class="qlist hl" id="hsList"></ul></div>
 </div></div>
 <div class="man" id="man" role="dialog" aria-modal="true" aria-label="Tandem マニュアル" lang="ja"><div class="pane">
   <div class="top"><b>マニュアル</b><a class="btn ghost lq" id="manDemo">デモを試す</a><a class="btn ghost lq" id="manNew" target="_blank" rel="noopener">新しいタブで開く</a><button class="btn ghost lq" id="manX">閉じる</button></div>
@@ -385,6 +394,7 @@ const state=n=>n.by==='me'?(n.state==='queued'?J(' · waiting',' · 対応待ち
 const ofBoard=t=>(t.board||'personal')===board;
 
 function render(){
+  histRender();   // an open history follows new notes
   $('#seg [data-b="personal"]').hidden=st.main.ok===false||!!(DEMO&&!isOwner());   // a teammate who can only read the Hachi repo
   document.querySelectorAll('#seg button').forEach(b=>{b.classList.toggle('on',b.dataset.b===board);b.setAttribute('aria-pressed',b.dataset.b===board)});
   // notes queue: what is still waiting for Claude, plus Claude's latest replies
@@ -400,7 +410,7 @@ function render(){
   const steer=tasks.filter(t=>t.steering&&open(t));
   const BN={personal:L('Personal'),hachi:'Hachi',work:L('Work')};
   // Board top: Decide together (flagged, every board), then your questions, then questions waiting on others, folded
-  const card=t=>{const c=codeOf(t);return`<section class="ask glass${canAnswer(t)?'':' other'}" data-tid="${esc(t.id)}">${flagBtn(t)}<div class="from bd">${BN[t.board||'personal']||esc(t.board)}${c?` · ${esc(c)}`:''}</div>${askBlock(t,true)}</section>`};
+  const card=t=>`<section class="ask glass${canAnswer(t)?'':' other'}" data-tid="${esc(t.id)}">${flagBtn(t)}<div class="from bd">${BN[t.board||'personal']||esc(t.board)}</div>${askBlock(t,true)}</section>`;
   const mineQ=tasks.filter(t=>open(t)&&!t.steering&&canAnswer(t)).sort((a,b)=>(ofBoard(b)-ofBoard(a))||((a.pri||2)-(b.pri||2)));
   const wait={};tasks.filter(t=>open(t)&&!t.steering&&!canAnswer(t)).forEach(t=>{const k=waitingOn(t);(wait[k]=wait[k]||[]).push(t)});
   const more=Object.keys(wait).length>0,hd=(s,n)=>`<h3>${s} · ${n}</h3>`;
@@ -496,7 +506,7 @@ function projects(){
       const nx=kids.filter(t=>(t.status==='todo'||t.status==='doing')&&!waits(t).length&&!live(t)).sort((a,b)=>reach(b.id).size-reach(a.id).size||(a.pri||2)-(b.pri||2))[0];
       if(nx)body+=`<div class="next">${J('Next up','次の作業')}: <b>${esc(short(nx))}</b>${reach(nx.id).size?J(` · unblocks ${reach(nx.id).size}`,` · 後続${reach(nx.id).size}件`):''}</div>`;
     }
-    return`<section class="proj glass"><div class="ph" data-pg="${esc(p.id)}" role="button" tabindex="0" aria-expanded="${!shut}">${p.slug?`<button class="btn ghost lq res" data-res="${esc(p.id)}">${L('Result')}</button>`:''}<div class="pt">${esc(pTitle(p))}${p.phase?` <span class="chip">${esc(L(p.phase))}</span>`:''}<span>${shut?'›':'⌄'}</span></div><div class="sub">${sub}</div>${bar}</div>${body}</section>`}).join('');
+    return`<section class="proj glass"><div class="ph" data-pg="${esc(p.id)}" role="button" tabindex="0" aria-expanded="${!shut}">${p.slug?`<button class="btn ghost lq res" data-res="${esc(p.id)}">${L('Result')}</button>`:''}<div class="pt">${esc(pTitle(p))}${p.code?` ${codeChip(p)}`:''}${p.phase?` <span class="chip">${esc(L(p.phase))}</span>`:''}<span>${shut?'›':'⌄'}</span></div><div class="sub">${sub}</div>${bar}</div>${body}</section>`}).join('');
 }
 // ---- a project's result page: projects/<slug>/RESULT.md, rebuilt by project-sync; feedback goes back as a note ----
 let resId=null;
@@ -534,6 +544,28 @@ async function openResult(id){
     if(!r.ok)throw new Error(r.status);$('#rsDoc').innerHTML=md(await r.text());loadImgs($('#rsDoc'))}
   catch(e){$('#rsDoc').innerHTML=`<p class="meta">${J('The result page isn’t ready yet. It appears within a few minutes of the project’s first change.','結果ページはまだありません。プロジェクトが最初に動いてから数分で表示されます。')}</p>`}}
 function closeResult(){resId=null;$('#rs').classList.remove('show');document.body.classList.remove('lock')}
+// ---- history: tap the Assistant card. Newest first: the assistant's replies and every answer to a question, with who
+// answered, the option, the question and the project code. Hachi shows everyone's answers; Personal only your own. ----
+let hist=null;   // {b: board filter ('' = all), w: person filter ('' = all)} while open
+function histItems(){const me=ME||OWNER;
+  return notes.filter(n=>n.by!=='me'||n.decision).filter(n=>(n.board||'personal')!=='personal'||n.by!=='me'||!n.who||n.who===me)
+    .map(n=>({n,b:n.board||'personal',w:n.by==='me'?n.who||me:''})).sort((a,b)=>(a.n.createdAt<b.n.createdAt?1:-1))}
+function histRender(){if(!hist)return;const me=ME||OWNER,all=histItems();
+  const boards=[...new Set(all.map(x=>x.b))],ppl=[...new Set(all.filter(x=>x.w&&(!hist.b||x.b===hist.b)).map(x=>x.w))].sort((a,b)=>(b===me)-(a===me));
+  if(hist.w&&!ppl.includes(hist.w))hist.w='';
+  const BN={personal:L('Personal'),hachi:'Hachi',work:L('Work')},nm=l=>l===me?J('You','自分'):pname(l);
+  const pill=(k,v,t,on)=>`<button class="lq${on?' on':''}" data-${k}="${esc(v)}" aria-pressed="${on}">${esc(t)}</button>`;
+  $('#hsF').innerHTML=(boards.length>1?`<div class="pills">${pill('hb','',J('All boards','すべてのボード'),!hist.b)}${boards.map(b=>pill('hb',b,BN[b]||b,hist.b===b)).join('')}</div>`:'')
+    +(ppl.length>1?`<div class="pills">${pill('hw','',J('Everyone','全員'),!hist.w)}${ppl.map(l=>pill('hw',l,nm(l),hist.w===l)).join('')}</div>`:'');
+  const list=all.filter(x=>(!hist.b||x.b===hist.b)&&(!hist.w||x.w===hist.w)).slice(0,200);
+  $('#hsList').innerHTML=list.length?list.map(({n,b,w})=>{const t=n.taskId&&tasks.find(x=>x.id===n.taskId),q=n.q||(t&&t.ask&&t.ask.q)||(t&&t.title)||'';
+    const meta=`${t?codeChip(t):''}${!hist.b&&boards.length>1?esc(BN[b]||b)+' · ':''}${ago(n.createdAt)}`;
+    return n.by==='me'?`<li><span class="who me">${esc(nm(w))}</span><span class="t">${J('Chose','選択')}: <b>${esc(n.text)}</b>${q?`<span class="q">${esc(q)}</span>`:''}<span class="m">${meta}</span></span></li>`
+      :`<li><span class="who">${L('Assistant')}</span><span class="t">${esc(n.text)}${imgs(n)}<span class="m">${t?J('On “'+esc(t.title)+'” · ','「'+esc(t.title)+'」について · '):''}${meta}</span></span></li>`}).join('')
+    :`<li class="empty">${J('Nothing yet.','まだありません。')}</li>`;
+  setTimeout(()=>loadImgs($('#hsList')),0)}
+function openHist(){hist={b:board,w:''};$('#hsT').textContent=J('History','履歴');$('#hist').classList.add('show');document.body.classList.add('lock');histRender()}
+function closeHist(){hist=null;$('#hist').classList.remove('show');document.body.classList.remove('lock')}
 // a question in the style Claude asks: options with a short description, the recommended one first, plus "Other"
 // ---- Someday: parked tasks; once a day at most, the oldest due one comes back as a question ----
 const DAY=864e5;
@@ -564,7 +596,6 @@ async function loadPr(u){
     prInfo[u]={title:j.title||'',body};
     document.querySelectorAll('.rel[data-rel]').forEach(el=>{const t=tasks.find(x=>x.id===el.dataset.rel),q=t&&askOf(t);if(q&&prsOf(t).includes(u))el.outerHTML=relBlock(t,q)})}catch(e){}}
 // steps only the user can do: a numbered guide with direct links (https only), set by project-sync from the task's steps
-function codeOf(t){return t.code||((tasks.find(p=>p.id===t.project)||{}).code)||''}
 // a Done question: bold "To do" with numbered steps, then a short bold "Why an assistant can't" line (in the card's board language)
 function doneBody(m,hj){const more=(Array.isArray(m.more)?m.more:[]).map(x=>typeof x==='string'?{text:x}:x||{}).filter(x=>x.text);
   return`${(m.steps||[]).length?`<div class="lbl"><b>${hj?'やること':'To do'}</b></div>${stepsBlock(m)}`:''}<div class="lbl why"><b>${hj?'アシスタントができない理由':"Why an assistant can't"}</b><span>${esc(String(m.why||'').replace(/^[a-z]/,c=>c.toUpperCase()))}</span></div>${more.length?`<details class="dmore"><summary>${hj?'詳しく':'Details'}</summary><ul class="steps">${more.map(x=>`<li>${mdInline(String(x.text))}${x.link&&/^https:\/\//.test(x.link)?` <a href="${esc(x.link)}" target="_blank" rel="noopener">${hj?'開く':'Open'}</a>`:''}</li>`).join('')}</ul></details>`:''}`}
@@ -574,10 +605,10 @@ function askBlock(t,withTitle){
   const a=askOf(t);if(!a)return'';
   if(t.decision&&t.status!=='someday'){const by=t.decidedBy&&t.decidedBy!==ME?esc(pname(t.decidedBy)):J('You','自分');return`<div class="answered">${J(by+' answered',by+'の回答')}: <b>${esc(t.decision)}</b></div>`}
   const f=forOf(t);
-  if(!canAnswer(t))return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}<div class="q">${esc(a.q)}</div>${withTitle?vis(t,'t:'+t.id):''}<div class="answered">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</div>`;
+  if(!canAnswer(t))return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}<div class="q">${esc(a.q)}</div>${codeOf(t)?`<div class="chips meta">${codeChip(t)}</div>`:''}${withTitle?vis(t,'t:'+t.id):''}<div class="answered">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</div>`;
   const forLine=f.length&&!f.includes(ME||HOME)?`<div class="from">${J('For '+esc(f.map(pname).join(', ')),esc(f.map(pname).join('、'))+'への質問')}</div>`:'';
   const sel=picks[t.id]||[];
-  const m=t.ask||{},hj=t.board==='hachi',meta=[m.where==='phone'?(hj?'スマホでできます':'On your phone'):m.where==='mac'?(hj?'Macで':'At the Mac'):'',...(Array.isArray(m.role)?m.role:[]).map(areaName),m.size,L(m.door)].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
+  const m=t.ask||{},hj=t.board==='hachi',meta=codeChip(t)+[m.where==='phone'?(hj?'スマホでできます':'On your phone'):m.where==='mac'?(hj?'Macで':'At the Mac'):'',...(Array.isArray(m.role)?m.role:[]).map(areaName),m.size,L(m.door)].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
   return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}${forLine}<div class="q">${esc(a.q)}</div>${meta?`<div class="chips meta">${meta}</div>`:''}${m.why!=null?doneBody(m,hj):`${m.ctx?`<div class="ctx">${esc(m.ctx)}</div>`:''}${stepsBlock(m)}`}${relBlock(t,a)}${withTitle?vis(t,'t:'+t.id):''}<div class="opts">${a.options.map((o,i)=>{const on=sel.includes(o.label),im=o.image&&String(o.image);
     const body=`<b>${esc(a.plain?L(o.label):o.label)}${i===0&&a.options.length>1&&!a.plain&&!t.doneAsk?`<i>${J('Recommended','おすすめ')}</i>`:''}${a.multi?'<span class="ck"></span>':''}</b>${o.desc?`<span>${esc(o.desc)}</span>`:''}`;
     return`<button class="opt lq ${i===0&&a.options.length>1&&!a.plain&&!t.doneAsk?'rec':''} ${on?'on':''} ${im?'hasimg':''}" data-opt="${esc(o.label)}" data-task="${esc(t.id)}" ${a.multi?`aria-pressed="${on}"`:''}>${im?`<div>${body}</div><span class="othumb" role="button" aria-label="${J('Open picture for '+esc(o.label),esc(o.label)+'の画像を開く')}" data-view="o:${esc(t.id)}" data-i="${i}" data-cap="${esc(o.label)}" data-p="${esc(im)}"><img data-src="${esc(im)}" alt=""></span>`:body}</button>`}).join('')}</div>
@@ -592,6 +623,8 @@ const areaOf=t=>{const r=list_(t.role);return r.length?r:list_(t.ask&&t.ask.role
 const myAreas=()=>list_((people()[ME||OWNER]||{}).areas);
 const forMe=t=>{const f=forOf(t);return f.length?f.includes(ME||OWNER):mineCard(t)};
 const AREA=JA?{ui:'UI',ux:'UX',business:'ビジネス',architecture:'設計',system:'システム'}:{ui:'UI',ux:'UX'},areaName=a=>AREA[a]||a.charAt(0).toUpperCase()+a.slice(1);
+// project code (DRN1 ...): the card's own, or its project's; shown on every question and row of that project
+const codeOf=t=>{const p=t.kind==='project'?t:t.project&&tasks.find(x=>x.id===t.project);return p&&p.code||''},codeChip=t=>codeOf(t)?`<span class="chip code">${esc(codeOf(t))}</span>`:'';
 const areaChips=t=>areaOf(t).map(a=>`<span class="chip area">${esc(areaName(a))}</span>`).join('');
 function decideTogether(list,BN){
   return list.sort((a,b)=>(a.steering<b.steering?-1:1)).map(t=>`<section class="ask glass steer${canAnswer(t)?'':' other'}" data-tid="${esc(t.id)}">${flagBtn(t)}<div class="from">${esc(BN[t.board||'personal']||t.board)}</div>${askBlock(t,true)}${canAnswer(t)?`<div class="acts"><button class="btn ghost lq" data-ret="${esc(t.id)}">${J('Return to owner','差し戻す')}</button></div>`:''}</section>`).join('')}
@@ -601,7 +634,7 @@ function giveBack(id){const n=nid('n');change('return '+id,d=>{const t=d.tasks[i
 function row(t){
   const qn=notes.filter(n=>n.taskId===t.id&&n.by==='me'&&n.state==='queued').length;
   const again=new Date(Math.max(sdNext(t),Date.now())).toLocaleDateString(LOC,{month:'short',day:'numeric'}),sn=(t.someday||{}).snoozes,pc=visSplit(t)[0].length;
-  const chips=[t.status==='doing'?`<span class="chip">${J('Working on it','作業中')}</span>`:'',askOf(t)&&!t.decision&&t.status!=='done'?(canAnswer(t)?`<span class="chip q">${J('Needs your answer','回答が必要')}</span>`:`<span class="chip">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</span>`):'',t.owner==='me'&&t.status!=='waiting'?`<span class="chip">${J('You','自分')}</span>`:'',t.pri===1?`<span class="chip p1">${L('Urgent')}</span>`:t.status==='someday'?`<span class="chip">${L('Someday')}</span><span class="chip">${J('Asks again '+again,again+'に再確認')}${sn?J(` · put off ${sn}×`,` · ${sn}回見送り`):''}</span>`:t.pri>=3?`<span class="chip">${J('Low','低')}</span>`:'',qn?`<span class="chip q">${J(qn+' note'+(qn>1?'s':'')+' queued','対応待ちメモ '+qn+'件')}</span>`:'',pc?`<span class="chip">${J(pc+' picture'+(pc>1?'s':''),'画像'+pc+'枚')}</span>`:'',t.link&&/^https:\/\//.test(t.link)?'<span class="chip">GitHub</span>':''].join('');
+  const chips=[codeChip(t),t.status==='doing'?`<span class="chip">${J('Working on it','作業中')}</span>`:'',askOf(t)&&!t.decision&&t.status!=='done'?(canAnswer(t)?`<span class="chip q">${J('Needs your answer','回答が必要')}</span>`:`<span class="chip">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</span>`):'',t.owner==='me'&&t.status!=='waiting'?`<span class="chip">${J('You','自分')}</span>`:'',t.pri===1?`<span class="chip p1">${L('Urgent')}</span>`:t.status==='someday'?`<span class="chip">${L('Someday')}</span><span class="chip">${J('Asks again '+again,again+'に再確認')}${sn?J(` · put off ${sn}×`,` · ${sn}回見送り`):''}</span>`:t.pri>=3?`<span class="chip">${J('Low','低')}</span>`:'',qn?`<span class="chip q">${J(qn+' note'+(qn>1?'s':'')+' queued','対応待ちメモ '+qn+'件')}</span>`:'',pc?`<span class="chip">${J(pc+' picture'+(pc>1?'s':''),'画像'+pc+'枚')}</span>`:'',t.link&&/^https:\/\//.test(t.link)?'<span class="chip">GitHub</span>':''].join('');
   const oth=!mineCard(t);
   return `<div class="row lq ${t.status==='done'?'isdone':''}${oth?' other':''}" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="${J('Open '+esc(t.title),esc(t.title)+'を開く')}"><div class="tx"><div class="ti">${esc(t.title)}</div>${chips?`<div class="chips">${chips}</div>`:''}</div></div>`;
 }
@@ -726,7 +759,7 @@ function somedayAnswer(taskId,choice){change('someday '+taskId,d=>{const t=d.tas
   toast(choice==='Later'?J('Asks again later, less often','しばらくしてから改めて確認します'):choice==='Drop'?J('Dropped','やめました'):J('Back on the to-do list','やることに戻しました'))}
 function decide(taskId,choice,images){const cur=tasks.find(x=>x.id===taskId);if(cur&&cur.status==='someday')return somedayAnswer(taskId,choice);const id=nid('n');delete picks[taskId];change('answer '+taskId,d=>{const t=d.tasks[taskId];if(!t)return;const by=t.askedBy==='gemini'?'gemini':t.askedBy==='claude'?'claude':'';
   const sg=!!t.steering;delete t.steering;t.decision=choice;t.status='todo';t.owner=by||'ai';t.updatedAt=ts();if(ME)t.decidedBy=ME;if(ME&&(t.board||'personal')==='hachi')t.requestedBy=ME;   // whoever answers owns the follow-up: their own assistant takes it
-  d.notes[id]={text:choice,taskId,board:t.board||'personal',by:'me',to:by,decision:true,...(sg?{steering:true}:{}),state:'queued',createdAt:ts(),...(ME?{who:ME}:{}),...(images&&images.length?{images}:{})}},boardOf(taskId));toast(J('Answered: '+choice,'「'+choice+'」で回答しました'))}
+  d.notes[id]={text:choice,taskId,board:t.board||'personal',by:'me',to:by,decision:true,...(t.ask&&t.ask.q?{q:t.ask.q}:{}),...(sg?{steering:true}:{}),state:'queued',createdAt:ts(),...(ME?{who:ME}:{}),...(images&&images.length?{images}:{})}},boardOf(taskId));toast(J('Answered: '+choice,'「'+choice+'」で回答しました'))}
 // Answer taps update in place (no re-render), so the fill can run; render() later shows the same state.
 function splash(b,on){b.classList.toggle('on',on);b.classList.remove('splash');if(on){void b.offsetWidth;b.classList.add('splash')}}
 function syncPicks(id){const s=picks[id]||[];
@@ -778,7 +811,11 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.row.other,.ask
 document.addEventListener('click',e=>{if(held){held=false;e.stopPropagation();e.preventDefault()}},true);   // the hold's own release is not a tap
 document.addEventListener('click',e=>{
   if(e.target.closest('a.chip'))return;
-  const b=e.target.closest('button,[data-g],[data-pg],.row,.prow,#back');if(!b)return;
+  const b=e.target.closest('button,[data-g],[data-pg],.row,.prow,#back,#qhead');if(!b)return;
+  if(b.id==='qhead')return openHist();
+  if(b.id==='hsX')return closeHist();
+  if(b.dataset.hb!==undefined){hist.b=b.dataset.hb;return histRender()}
+  if(b.dataset.hw!==undefined){hist.w=b.dataset.hw;return histRender()}
   if(b.dataset.wait){openWait[b.dataset.wait]=!openWait[b.dataset.wait];return render()}
   if(b.dataset.cap!==undefined){capOpen=!capOpen;return render()}
   if(b.closest('#sheet.locked')&&!b.closest('.stop,.acts #sClose,#sAsk,.lockbar'))return;   // someone else's card: unlock first
@@ -849,7 +886,7 @@ $('#helpBtn').addEventListener('click',openManual);$('#manX').addEventListener('
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#man').classList.contains('show')){e.stopImmediatePropagation();closeManual()}},true);
 $('#only input').addEventListener('change',e=>{LS.setItem('tandem.only',e.target.checked?'1':'0');render()});
 $('#add').addEventListener('submit',e=>{e.preventDefault();const v=$('#addin').value.trim();if(v){$('#addin').value='';addTask(v)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lb').classList.contains('show'))return;if(e.key==='Escape'&&resId)return closeResult();if(e.key==='Escape'&&openId)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lb').classList.contains('show'))return;if(e.key==='Escape'&&hist)return closeHist();if(e.key==='Escape'&&resId)return closeResult();if(e.key==='Escape'&&openId)closeSheet()});
 
 // Work board: a separate data source (local helper, work GitHub account); switching to or from it reloads the board
 async function setBoard(b){const src=(b==='work')!==(board==='work');board=b;try{LS.setItem('tasks.board',b)}catch(x){}

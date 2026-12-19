@@ -49,8 +49,8 @@ export default {
     }],
     ['Board label and code on both cards, phone/Mac chip', async p => {
       const h = await card(p, 't-1796579865769l').innerText(), d = await card(p, 't-1797154751299o').innerText();
-      expect(/Hachi · AGN1/.test(h), 'hachi label: ' + h.slice(0, 80));
-      expect(/Personal · DRN1|プライベート · DRN1/.test(d), 'personal label: ' + d.slice(0, 80));
+      expect(/Hachi/.test(h) && /AGN1/.test(h), 'hachi label: ' + h.slice(0, 80));
+      expect(/(Personal|プライベート)/.test(d) && /DRN1/.test(d), 'personal label: ' + d.slice(0, 80));
       expect(/Macで/.test(h), 'mac chip');
       expect(/On your phone/.test(d) && /NFC/.test(d), 'phone chip / NFC note');
     }],
