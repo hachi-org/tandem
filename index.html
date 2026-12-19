@@ -169,7 +169,8 @@ body.lock{overflow:hidden}
 .pin span{display:block;width:28px;height:28px;margin:8px;border-radius:999px;background:#000;color:#fff;border:2px solid #fff;box-sizing:border-box;font:700 14px/24px var(--f);text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.6)}
 .pin.on span{background:#ff453a}
 .pinbar{padding:8px 12px calc(12px + env(safe-area-inset-bottom))}
-.pinbar .ed{display:flex;gap:8px;align-items:center}.pinbar .ed[hidden]{display:none}.pinbar .ed b{flex:none;font-size:15px}
+.pinbar .ed{display:flex;gap:8px;align-items:center}.pinbar .ed[hidden]{display:none}.pinbar .ed b{flex:none;font-size:15px}.pinbar .ed input{flex:1;width:auto;min-width:0}
+.pinbar button{flex:none;text-align:center}
 .pinbar .row span{flex:1;font-size:14px;color:rgba(255,255,255,.75)}
 .pinbar #lbPinGo{background:#fff;color:#000;font-weight:600}.pinbar button:disabled{opacity:.35}
 .earlier{margin:4px 2px 0}.earlier summary{font-size:13px;color:var(--ink3);cursor:pointer;list-style:none;padding:4px 0}.earlier summary::-webkit-details-marker{display:none}.earlier summary::before{content:'› ';display:inline-block;transition:transform .2s}.earlier[open] summary::before{transform:rotate(90deg)}

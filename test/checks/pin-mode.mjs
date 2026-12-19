@@ -41,6 +41,10 @@ export default {
       expect(await p.locator('#lbPins .pin').count() === 3, 'pins: ' + await p.locator('#lbPins .pin').count());
       expect((await p.innerText('#lbPinN')) === '3 pins', await p.innerText('#lbPinN'));
       expect(!(await p.locator('#lb').evaluate(e => e.classList.contains('zoom'))), 'tap zoomed the picture');
+      // Delete sits fully on screen with its label centred (gap left vs right of the text within 2px)
+      const d = await p.locator('#lbEdDel').evaluate(b => { const r = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b); const t = g.getBoundingClientRect();
+        return { right: r.right, vw: innerWidth, l: t.left - r.left, rr: r.right - t.right, fits: b.scrollWidth <= b.clientWidth }; });
+      expect(d.right <= d.vw - 8 && d.fits && Math.abs(d.l - d.rr) <= 2, 'Delete off-centre: ' + JSON.stringify(d));
     }],
     ['Deleting pin 2 renumbers the rest', async p => {
       await p.locator('#lbPins [data-pin="1"]').click(); await p.click('#lbEdDel');
