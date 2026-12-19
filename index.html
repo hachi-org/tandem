@@ -26,7 +26,7 @@ body{margin:0;color:var(--ink);font:15px/1.45 var(--f);background:var(--wbg);ove
  radial-gradient(90% 60% at 0% 0%,var(--w1),transparent 60%),radial-gradient(70% 50% at 100% 100%,var(--w3),transparent 70%),var(--wbg)}
 /* the light comes from the top-left, like a star in the references; fine film grain over everything */
 .wall::after{content:"";position:absolute;inset:0;opacity:var(--grain);mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.wrap{max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(170px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.wrap{max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(var(--barh,64px) + 60px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .glass{border-radius:22px!important;background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4);border:1px solid var(--edge);box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.06)),0 10px 30px var(--rim);border-radius:26px}
 h1{font:700 30px/1.15 var(--f);letter-spacing:-.4px;margin:6px 4px 4px}
 .top{display:flex;align-items:flex-end;gap:12px;justify-content:space-between}
@@ -79,6 +79,18 @@ textarea:focus,input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 15%
 .chip.q{background:color-mix(in srgb,var(--wait) 16%,transparent);color:color-mix(in srgb,var(--wait) 70%,var(--ink))}
 .empty{padding:14px 16px 16px;color:var(--ink3);font-size:15px}
 .bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(608px,calc(100% - 24px));display:flex;gap:6px;padding:4px;border-radius:24px;z-index:5;background:light-dark(rgba(255,255,255,.6),rgba(40,40,44,.6))}
+.bar.cmp{flex-direction:column;align-items:stretch;gap:4px;padding:10px 10px 8px;border-radius:26px}
+.cmp textarea:focus{box-shadow:none}.cmp:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 14%,transparent)}
+.cmp textarea{width:100%;box-sizing:border-box;min-height:40px;max-height:160px;resize:none;border:0;background:transparent;padding:6px 8px;font:16px/1.4 var(--f);color:var(--ink);outline:none}
+.cmp .crow{display:flex;align-items:center;gap:8px}.cmp .sp{flex:1}
+.cmp .att,.cmp .mic,.cmp .send{width:40px;height:40px;padding:0;border-radius:50%!important;display:grid;place-items:center;flex:none}
+.cmp .send{background:var(--ink);color:var(--wbg);opacity:.35;transition:opacity .15s}.cmp.ready .send{opacity:1}
+.cmp .mic[aria-pressed=true]{background:#e5484d;color:#fff}
+.cmp .who{position:relative;display:inline-flex;align-items:center;height:40px;padding:0 30px 0 14px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);font:500 14px var(--f);color:var(--ink)}
+.cmp .who::after{content:'⌄';position:absolute;right:12px;top:8px;color:var(--ink2)}
+.cmp .who select{appearance:none;-webkit-appearance:none;border:0;background:transparent;font:inherit;color:inherit;outline:none;padding:0;position:absolute;inset:0;padding-left:14px;opacity:0}
+.cmp .stg.big{gap:8px;padding:2px 2px 4px}.cmp .stg.big .stgi{width:64px;height:64px;border-radius:14px}
+.cmp .stg.big .stgi::after{width:22px;height:22px;top:4px;right:4px;border-radius:50%;font-size:14px;line-height:22px}
 .bar input{flex:1;height:36px;border:0;background:transparent;padding:0 12px;font:16px var(--f);color:var(--ink);outline:none;border-radius:999px}
 .sheet-back{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.25);display:none;align-items:flex-end;justify-content:center}
 .sheet-back.show{display:flex}
@@ -228,7 +240,8 @@ a.chip{text-decoration:none}
 .man.show{display:flex;justify-content:center}
 .man .pane{width:min(760px,100%);height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 .man .top{display:flex;align-items:center;gap:8px;padding:12px 16px}.man .top b{flex:1;font-size:17px}
-.man .top a{text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box}
+.man .top .mic{width:38px;padding:0;display:grid;place-items:center}.man .top .mic[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 12%,transparent)}.stg{display:flex;gap:4px;align-items:center;flex:none}.stg[hidden]{display:none}.stgi{position:relative;width:34px;height:34px;padding:0;border:0;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--ink) 10%,transparent);cursor:pointer}.stgi img{width:100%;height:100%;object-fit:cover;display:block}.stgi::after{content:'×';position:absolute;top:0;right:0;width:14px;height:14px;font:700 11px/14px var(--f);text-align:center;color:#fff;background:rgba(0,0,0,.55);border-bottom-left-radius:6px}
+.mset{margin:0 16px 12px;padding:12px 14px;border-radius:18px}.mset .only{justify-content:space-between;margin:0;font-size:15px;color:var(--ink)}.mset p{margin:6px 0 0;font-size:12.5px;color:var(--ink2)}
 .man iframe{flex:1;width:100%;border:0;border-radius:22px 22px 0 0;background:var(--wbg)}
 .only{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 6px 8px;font-size:13px;color:var(--ink2);cursor:pointer;user-select:none}
 .only input{appearance:none;width:30px;height:18px;border-radius:9px;background:color-mix(in srgb,var(--ink) 18%,transparent);position:relative;margin:0;cursor:pointer;transition:background .2s}
@@ -243,7 +256,6 @@ a.chip{text-decoration:none}
   <div class="top"><h1>Tandem</h1></div>
   <div class="sync" id="sync">Connecting…</div>
   <section class="card glass signin" id="signin"><p class="why" id="sWhy" hidden></p><p id="sMsg">Sign in with GitHub to open your board.</p><div class="acts"><a class="btn lq" id="sInvite" hidden target="_blank" rel="noopener">Open my invite on GitHub</a><button class="btn lq" id="login">Sign in with GitHub</button></div></section>
-  <label class="only" id="only" hidden><input type="checkbox" role="switch"> <span>This tab only</span></label>
   <div class="seg glass" id="seg"><button class="lq on" data-b="personal">Personal</button><button class="lq" data-b="hachi">Hachi</button><button class="lq" data-b="work" hidden>Work</button></div>
 
   <div class="seg glass mini" id="view" hidden><button class="lq on" data-vw="list">Board</button><button class="lq" data-vw="projects">Projects</button></div>
@@ -257,7 +269,8 @@ a.chip{text-decoration:none}
   <div id="groups"></div>
 </div>
 
-<form class="bar glass" id="add"><button class="btn ghost lq att" type="button" data-attach="new" aria-label="Add image">＋</button><input id="addin" placeholder="New task" autocomplete="off" enterkeyhint="done"><button class="btn lq" type="submit">Add</button></form>
+<form class="bar glass cmp" id="add"><span class="stg big" data-stg="new" hidden></span><textarea id="addin" rows="1" placeholder="New task" autocomplete="off" enterkeyhint="enter"></textarea>
+  <div class="crow"><button class="btn ghost lq att" type="button" data-attach="new" aria-label="Add image">＋</button><label class="who" id="whoL" hidden><select id="who" aria-label="Who picks it up"></select></label><span class="sp"></span><button class="btn ghost lq mic" type="button" id="mic" hidden aria-label="Speak" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn lq send" type="submit" aria-label="Add"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
 
 <div class="sheet-back" id="back"><div class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-label="Task">
   <div class="stop"><span class="grab"></span><button class="btn ghost lq" id="sTop">Close</button></div>
@@ -268,7 +281,7 @@ a.chip{text-decoration:none}
   <div class="lab">Status <span id="sNow"></span></div><div class="pills" id="sStatus"></div>
   <div class="lab">Details</div><textarea id="sNotes" placeholder="Anything worth knowing"></textarea>
   <div class="lab">Note about this task</div>
-  <div class="compose" style="margin-top:0"><button class="btn ghost lq att" data-attach="task" aria-label="Add image">＋</button><textarea id="sQ" rows="1" placeholder="Note about this task"></textarea><button class="btn lq" id="sQsend">Add</button></div>
+  <div class="compose" style="margin-top:0"><button class="btn ghost lq att" data-attach="task" aria-label="Add image">＋</button><span class="stg" data-stg="task" hidden></span><textarea id="sQ" rows="1" placeholder="Note about this task"></textarea><button class="btn lq" id="sQsend">Add</button></div>
   <ul class="qlist" id="sQlist"></ul>
   <details class="more-opts"><summary>More</summary>
     <div class="lab">Who</div><div class="pills" id="sOwner"></div>
@@ -281,7 +294,7 @@ a.chip{text-decoration:none}
 <div class="rs" id="rs" role="dialog" aria-modal="true" aria-label="Project result"><div class="pane">
   <div class="top"><b id="rsT">Result</b><button class="btn ghost lq" id="rsX">Close</button></div>
   <div class="doc" id="rsDoc"></div>
-  <div class="fb glass"><button class="btn ghost lq att" data-attach="fb" aria-label="Add image">＋</button><textarea id="rsIn" rows="1" placeholder="Feedback on this project…"></textarea><button class="btn lq" id="rsSend">Send</button></div>
+  <div class="fb glass"><button class="btn ghost lq att" data-attach="fb" aria-label="Add image">＋</button><span class="stg" data-stg="fb" hidden></span><textarea id="rsIn" rows="1" placeholder="Feedback on this project…"></textarea><button class="btn lq" id="rsSend">Send</button></div>
 </div></div>
 <div class="rs" id="hist" role="dialog" aria-modal="true" aria-label="History"><div class="pane">
   <div class="top"><b id="hsT">History</b><button class="btn ghost lq" id="hsX">Close</button></div>
@@ -289,7 +302,8 @@ a.chip{text-decoration:none}
   <div class="doc"><ul class="qlist hl" id="hsList"></ul></div>
 </div></div>
 <div class="man" id="man" role="dialog" aria-modal="true" aria-label="Tandem マニュアル" lang="ja"><div class="pane">
-  <div class="top"><b>マニュアル</b><a class="btn ghost lq" id="manDemo">デモを試す</a><a class="btn ghost lq" id="manNew" target="_blank" rel="noopener">新しいタブで開く</a><button class="btn ghost lq" id="manX">閉じる</button></div>
+  <div class="top"><b>マニュアル</b><button class="btn ghost lq mic" id="manSet" aria-label="設定" aria-expanded="false" aria-controls="mset"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="btn ghost lq" id="manX">閉じる</button></div>
+  <div class="mset glass" id="mset" hidden><label class="only" id="only"><span>このタブの質問だけ表示</span><input type="checkbox" role="switch"></label><p>オンにすると、ほかのボード（Personal / Hachi）の質問はそのタブを開いたときだけ出ます。</p></div>
   <iframe id="manF" title="Tandem マニュアル"></iframe>
 </div></div>
 <div class="uatbar demobar glass" id="demobar">Demo<button id="demoAs" hidden>View as Aki</button><a id="demoTeam">Team</a><a id="demoLang" lang="ja">日本語</a><a id="demoLeave">Leave</a></div>
@@ -395,6 +409,10 @@ const state=n=>n.by==='me'?(n.state==='queued'?J(' · waiting',' · 対応待ち
 const ofBoard=t=>(t.board||'personal')===board;
 
 function render(){
+  const a=document.activeElement,fk=a&&a.dataset&&a.dataset.other,cs=fk?[a.selectionStart,a.selectionEnd]:null;
+  render0();restoreBoxes();whoFill();cmpFit();
+  if(fk){const el=document.querySelector(`input[data-other="${CSS.escape(fk)}"]`);if(el&&el!==document.activeElement){el.focus({preventScroll:true});try{el.setSelectionRange(...cs)}catch(e){}}}}
+function render0(){
   histRender();   // an open history follows new notes
   $('#seg [data-b="personal"]').hidden=st.main.ok===false||!!(DEMO&&!isOwner());   // a teammate who can only read the Hachi repo
   document.querySelectorAll('#seg button').forEach(b=>{b.classList.toggle('on',b.dataset.b===board);b.setAttribute('aria-pressed',b.dataset.b===board)});
@@ -406,7 +424,7 @@ function render(){
   // Questions from EVERY board sit at the top (a decision on the other tab must not hide); tabs show counts.
   const open0=t=>askOf(t)&&(!t.decision||t.status==='someday')&&t.status!=='done';
   const onlyTab=LS.getItem('tandem.only')==='1',elsewhere=tasks.some(t=>open0(t)&&!ofBoard(t));
-  $('#only').hidden=!elsewhere&&!onlyTab;$('#only span').textContent=L('This tab only');$('#only input').checked=onlyTab;
+  $('#only input').checked=onlyTab;
   const open=t=>open0(t)&&(!onlyTab||ofBoard(t));
   const steer=tasks.filter(t=>t.steering&&open(t));
   const BN={personal:L('Personal'),hachi:'Hachi',work:L('Work')};
@@ -619,7 +637,7 @@ function askBlock(t,withTitle){
   return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}${forLine}<div class="q">${esc(a.q)}</div>${meta?`<div class="chips meta">${meta}</div>`:''}${m.why!=null?doneBody(m,hj):`${m.ctx?`<div class="ctx">${esc(m.ctx)}</div>`:''}${stepsBlock(m)}`}${relBlock(t,a)}${withTitle?vis(t,'t:'+t.id):''}<div class="opts">${a.options.map((o,i)=>{const on=sel.includes(o.label),im=o.image&&String(o.image);
     const body=`<b>${esc(a.plain?L(o.label):o.label)}${i===0&&a.options.length>1&&!a.plain&&!t.doneAsk?`<i>${J('Recommended','おすすめ')}</i>`:''}${a.multi?'<span class="ck"></span>':''}</b>${o.desc?`<span>${esc(o.desc)}</span>`:''}`;
     return`<button class="opt lq ${i===0&&a.options.length>1&&!a.plain&&!t.doneAsk?'rec':''} ${on?'on':''} ${im?'hasimg':''}" data-opt="${esc(o.label)}" data-task="${esc(t.id)}" ${a.multi?`aria-pressed="${on}"`:''}>${im?`<div>${body}</div><span class="othumb" role="button" aria-label="${J('Open picture for '+esc(o.label),esc(o.label)+'の画像を開く')}" data-view="o:${esc(t.id)}" data-i="${i}" data-cap="${esc(o.label)}" data-p="${esc(im)}"><img data-src="${esc(im)}" alt=""></span>`:body}</button>`}).join('')}</div>
-  ${a.plain?'':`<div class="other"><button class="btn ghost lq att" data-attach="other:${esc(t.id)}" aria-label="${J('Answer with an image','画像で回答')}">＋</button><input data-other="${esc(t.id)}" placeholder="${J('Other answer…','その他の回答を入力…')}" enterkeyhint="send"><button class="btn ghost lq" data-othersend="${esc(t.id)}">${L('Send')}</button></div>`}${a.multi?`<button class="btn lq sub" data-submit="${esc(t.id)}" ${sel.length?'':'disabled'}>${J('Submit','決定')}${sel.length?' ('+sel.length+')':''}</button>`:''}`}
+  ${a.plain?'':`<div class="other"><button class="btn ghost lq att" data-attach="other:${esc(t.id)}" aria-label="${J('Answer with an image','画像で回答')}">＋</button><span class="stg" data-stg="other:${esc(t.id)}" hidden></span><input data-other="${esc(t.id)}" placeholder="${J('Other answer…','その他の回答を入力…')}" enterkeyhint="send"><button class="btn ghost lq" data-othersend="${esc(t.id)}">${L('Send')}</button></div>`}${a.multi?`<button class="btn lq sub" data-submit="${esc(t.id)}" ${sel.length?'':'disabled'}>${J('Submit','決定')}${sel.length?' ('+sel.length+')':''}</button>`:''}`}
 function flagBtn(t){if(t.status==='someday'||!canAnswer(t))return'';const on=!!t.steering,lb=on?J('Unflag','相談事項から外す'):J('Flag to decide together','相談事項にする');
   return`<button class="flag ${on?'on':''}" data-flag="${esc(t.id)}" aria-pressed="${on}" aria-label="${lb}" title="${lb}">⚑</button>`}
 // ---- For you (Flow v2 M6.5, D6): questions asked for you, then open tasks in your areas, then the rest -----
@@ -721,7 +739,7 @@ const nid=p=>p+'-'+Date.now()+Math.random().toString(36).slice(2,3);
 function save(id,patch){const t=tasks.find(x=>x.id===id);if(!t)return;if(!Object.keys(patch).some(k=>t[k]!==patch[k]))return;
   return change('update '+id,d=>{if(d.tasks[id]){Object.assign(d.tasks[id],patch,{updatedAt:ts()});for(const k in patch)if(patch[k]==='')delete d.tasks[id][k]}},boardOf(id))}
 // a new card is a request: the requester's own assistant takes it (requestedBy = their login); set the card to Me to keep it yourself
-function addTask(title){const id=nid('t');change('add task',d=>{d.tasks[id]={title,board,status:'todo',owner:'ai',pri:2,notes:'',createdAt:ts(),updatedAt:ts(),createdBy:'me',requestedBy:ME||OWNER}});toast(J('Added','追加しました'));return id}
+function addTask(title,who){const id=nid('t');change('add task',d=>{d.tasks[id]={title,board,status:'todo',owner:who||'ai',...(who?{fit:who}:{}),pri:2,notes:'',createdAt:ts(),updatedAt:ts(),createdBy:'me',requestedBy:ME||OWNER}});toast(J('Added','追加しました'));return id}
 // notes go to the assistant; whichever of Claude or Gemini is free picks them up
 function uatContext(){return{uat:true,screen:(document.querySelector('#view .on')||{}).dataset?.vw||'list',board,open:openId||resId||'',size:innerWidth+'x'+innerHeight,ua:navigator.userAgent.slice(0,120)}}
 function uatSend(paths){const v=$('#uatIn').value.trim();if(!v&&!(paths&&paths.length))return toast('Write what you noticed first');$('#uatIn').value='';$('#uat').classList.remove('show');addNote(v||'Screenshot',(openId||resId||''),paths||[],uatContext());toast('Feedback sent, thank you')}
@@ -737,19 +755,30 @@ function imgUrl(p){if(board==='work')return Promise.reject(new Error('work'));co
   let b=await r.blob();if(/\.svg$/i.test(p))b=new Blob([await b.text()],{type:'image/svg+xml'});return URL.createObjectURL(b)})().catch(e=>{delete imgCache[c];throw e}))}
 function loadImgs(root){for(const im of (root||document).querySelectorAll('img[data-src]:not([src])'))imgUrl(im.dataset.src).then(u=>{im.src=u}).catch(()=>{})}
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82).split(',')[1])};im.onerror=no;im.src=u})}
-let attachFor=null;
+let attachFor=null,local={};   // local: pictures just pasted, shown from the phone itself until sent
+// drafts and staged pictures: what you typed or pasted but haven't sent, per box, kept across re-renders and reloads
+const KEEP='tandem.drafts';let drafts={},staged={};try{({d:drafts={},s:staged={}}=JSON.parse(LS.getItem(KEEP)||'{}'))}catch(e){}
+const keepSave=()=>{try{LS.setItem(KEEP,JSON.stringify({d:drafts,s:staged}))}catch(e){}};
+function boxKey(el){if(!el)return null;if(el.id==='addin')return'new';if(el.id==='sQ')return openId?'task:'+openId:null;if(el.id==='rsIn')return resId?'fb:'+resId:null;if(el.dataset&&el.dataset.other)return'other:'+el.dataset.other;return null}
+document.addEventListener('input',e=>{const k=boxKey(e.target);if(!k)return;const v=e.target.value;if(v)drafts[k]=v;else delete drafts[k];keepSave()});
+const typing=()=>{const a=document.activeElement;return!!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='checkbox'&&a.value)};
+const stgHTML=k=>(staged[k]||[]).map((p,i)=>`<button class="stgi" data-unstage="${esc(k)}" data-i="${i}" aria-label="${J('Remove image','画像を外す')}">${local[p]?`<img src="${local[p]}" alt="">`:`<img data-src="${esc(p)}" alt="">`}</button>`).join('');
+function fillStg(k){document.querySelectorAll(`[data-stg="${CSS.escape(k)}"]`).forEach(el=>{el.innerHTML=stgHTML(k);el.hidden=!(staged[k]||[]).length});loadImgs();cmpFit()}
+function restoreBoxes(){document.querySelectorAll('input[data-other],#addin,#sQ,#rsIn').forEach(el=>{const k=boxKey(el);if(k&&drafts[k]&&!el.value)el.value=drafts[k]});
+  document.querySelectorAll('[data-stg]').forEach(el=>{const k=el.dataset.stg==='task'?(openId?'task:'+openId:''):el.dataset.stg==='fb'?(resId?'fb:'+resId:''):el.dataset.stg;el.dataset.stgk=k;el.innerHTML=stgHTML(k);el.hidden=!(staged[k]||[]).length})}
+// what a box sends: its pictures, then both are cleared
+function take(k){const im=staged[k]||[];delete staged[k];delete drafts[k];keepSave();fillStg(k);return im.length?im:null}
 async function upload(files){if(board==='work')return toast("Pictures can't be attached on Work");const at=await token();if(!at)return showSignin();const paths=[];toast(J('Uploading '+files.length+' image'+(files.length>1?'s':'')+'…','画像'+files.length+'枚をアップロード中…'));
   for(const f of files){try{const b64=await shrink(f),d=new Date(),p=`uploads/${d.toISOString().slice(0,7)}/${nid('img')}.jpg`;
     const r=await fetch(RAW(p,storeOf(board)),{method:'PUT',headers:{authorization:'Bearer '+at,accept:'application/vnd.github+json'},body:JSON.stringify({message:'tandem: image (app)',content:b64,branch:'main'})});
-    if(r.ok)paths.push(p)}catch(e){}}
+    if(r.ok){paths.push(p);try{local[p]=URL.createObjectURL(f)}catch(e){}}}catch(e){}}
   if(!paths.length)return toast(J('Upload failed, try again','アップロードできませんでした。もう一度お試しください'));
   const n=paths.length+' image'+(paths.length>1?'s':'');
-  if(attachFor.startsWith('other:')){const tid=attachFor.slice(6),inp=document.querySelector(`input[data-other="${CSS.escape(tid)}"]`),v=inp?inp.value.trim():'';if(inp)inp.value='';return decide(tid,v||'See the '+n,paths)}
   if(attachFor==='uat')return uatSend(paths);
-  if(attachFor==='fb'){if(!resId)return;const v=$('#rsIn').value.trim();$('#rsIn').value='';addNote(v||'Feedback: see the '+n,resId,paths,{feedback:true});return toast('Feedback sent')}
-  if(attachFor==='new'){const v=$('#addin').value.trim();$('#addin').value='';const id=addTask(v||J('See the '+n,'画像を参照'));return addNote(v||'Image',id,paths)}
-  const box=$('#sQ'),text=box.value.trim();box.value='';box.style.height='';
-  addNote(text||'Image',openId,paths)}
+  const k=attachFor==='task'?(openId?'task:'+openId:null):attachFor==='fb'?(resId?'fb:'+resId:null):attachFor;if(!k)return;
+  (staged[k]=staged[k]||[]).push(...paths);keepSave();
+  document.querySelectorAll('[data-stg]').forEach(el=>{if(el.dataset.stgk===k||el.dataset.stg===k){el.innerHTML=stgHTML(k);el.hidden=false}});loadImgs();
+  cmpFit();toast(J(n+' added. Type more or send','画像'+paths.length+'枚を追加しました。続けて入力するか送信してください'))}
 // paste or drop a picture straight into any message box
 function attachTarget(el){if(!el)return null;if(el.id==='addin')return 'new';if(el.id==='sQ')return 'task';if(el.id==='rsIn')return 'fb';if(el.dataset&&el.dataset.other)return 'other:'+el.dataset.other;return null}
 document.addEventListener('paste',e=>{const tg=attachTarget(document.activeElement);if(tg===null)return;const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(!fs.length)return;e.preventDefault();attachFor=tg;upload(fs)});
@@ -764,7 +793,7 @@ function somedayAnswer(taskId,choice){change('someday '+taskId,d=>{const t=d.tas
     sd.nextAsk=new Date(Date.now()+Math.min(180,7*2**n)*DAY).toISOString()}
   t.someday=sd;t.updatedAt=at;delete t.decision;delete t.claim},boardOf(taskId));
   toast(choice==='Later'?J('Asks again later, less often','しばらくしてから改めて確認します'):choice==='Drop'?J('Dropped','やめました'):J('Back on the to-do list','やることに戻しました'))}
-function decide(taskId,choice,images){const cur=tasks.find(x=>x.id===taskId);if(cur&&cur.status==='someday')return somedayAnswer(taskId,choice);const id=nid('n');delete picks[taskId];change('answer '+taskId,d=>{const t=d.tasks[taskId];if(!t)return;const by=t.askedBy==='gemini'?'gemini':t.askedBy==='claude'?'claude':'';
+function decide(taskId,choice,images){if(drafts['other:'+taskId]||staged['other:'+taskId]){delete drafts['other:'+taskId];delete staged['other:'+taskId];keepSave()}const cur=tasks.find(x=>x.id===taskId);if(cur&&cur.status==='someday')return somedayAnswer(taskId,choice);const id=nid('n');delete picks[taskId];change('answer '+taskId,d=>{const t=d.tasks[taskId];if(!t)return;const by=t.askedBy==='gemini'?'gemini':t.askedBy==='claude'?'claude':'';
   const sg=!!t.steering;delete t.steering;t.decision=choice;t.status='todo';t.owner=by||'ai';t.updatedAt=ts();if(ME)t.decidedBy=ME;if(ME&&(t.board||'personal')==='hachi')t.requestedBy=ME;   // whoever answers owns the follow-up: their own assistant takes it
   d.notes[id]={text:choice,taskId,board:t.board||'personal',by:'me',to:by,decision:true,...(t.ask&&t.ask.q?{q:t.ask.q}:{}),...(sg?{steering:true}:{}),state:'queued',createdAt:ts(),...(ME?{who:ME}:{}),...(images&&images.length?{images}:{})}},boardOf(taskId));toast(J('Answered: '+choice,'「'+choice+'」で回答しました'))}
 // Answer taps update in place (no re-render), so the fill can run; render() later shows the same state.
@@ -801,7 +830,7 @@ function fillSheet(){
   $('#sQlist').innerHTML=ns.map(n=>`<li><span class="who ${who(n)[1]}">${who(n)[0]}</span><span class="t">${esc(n.text)}${imgs(n)}<span class="m">${ago(n.createdAt)}${state(n)}</span></span></li>`).join('');setTimeout(()=>loadImgs($('#sheet')),0);
 }
 function commitSheet(){const t=tasks.find(x=>x.id===openId);if(!t)return;const title=$('#sTitle').value.trim(),n=$('#sNotes').value;const p={};if(title&&title!==t.title)p.title=title;if(n!==(t.notes||''))p.notes=n;if(Object.keys(p).length)save(t.id,p)}
-function openSheet(id){openId=id;$('#back').classList.add('show');document.body.classList.add('lock');fillSheet()}
+function openSheet(id){openId=id;$('#back').classList.add('show');document.body.classList.add('lock');fillSheet();restoreBoxes()}
 function closeSheet(){
   commitSheet();
   openId=null;$('#back').classList.remove('show');document.body.classList.remove('lock');
@@ -829,7 +858,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.vw){view=views[board]=b.dataset.vw;try{LS.setItem('tasks.view',view);LS.setItem('tasks.views',JSON.stringify(views))}catch(x){}window.scrollTo(0,0);return render()}
   if(b.dataset.res){e.stopPropagation();return openResult(b.dataset.res)}
   if(b.id==='rsX')return closeResult();
-  if(b.id==='rsSend'){const v=$('#rsIn').value.trim();if(v&&resId){$('#rsIn').value='';addNote(v,resId,null,{feedback:true});toast(J('Feedback sent','フィードバックを送りました'))}return}
+  if(b.id==='rsSend'){const v=$('#rsIn').value.trim(),k='fb:'+resId;if(resId&&(v||(staged[k]||[]).length)){const im=take(k);$('#rsIn').value='';addNote(v||'Feedback: see the image',resId,im,{feedback:true});toast(J('Feedback sent','フィードバックを送りました'))}return}
   if(b.dataset.pg){collapsed['p:'+b.dataset.pg]=b.getAttribute('aria-expanded')==='true';return render()}   // tap flips the header's own open state
   if(b.dataset.pid)return openSheet(b.dataset.pid);
   if(b.dataset.b){if(pending.length&&(b.dataset.b==='work')!==(board==='work'))return toast(J('Still saving, try again in a moment','保存中です。少ししてからもう一度お試しください'));return setBoard(b.dataset.b)}
@@ -844,14 +873,15 @@ document.addEventListener('click',e=>{
     const slow=!matchMedia('(prefers-reduced-motion:reduce)').matches,card=b.closest('.ask');
     setTimeout(()=>{if(slow&&card)drain(card);setTimeout(()=>{hold--;decide(id,b.dataset.opt)},slow?380:0)},slow?420:150);return}
   if(b.dataset.submit){e.stopPropagation();const s=picks[b.dataset.submit];if(s&&s.length)decide(b.dataset.submit,s.join(', '));return}
-  if(b.dataset.othersend){e.stopPropagation();const inp=b.parentNode.querySelector('input'),v=inp.value.trim();if(v)decide(b.dataset.othersend,v);return}
+  if(b.dataset.unstage){e.stopPropagation();const k=b.dataset.unstage;(staged[k]||[]).splice(+b.dataset.i,1);if(!(staged[k]||[]).length)delete staged[k];keepSave();document.querySelectorAll('[data-stg]').forEach(el=>{if(el.dataset.stgk===k||el.dataset.stg===k){el.innerHTML=stgHTML(k);el.hidden=!(staged[k]||[]).length}});loadImgs();cmpFit();return}
+  if(b.dataset.othersend){e.stopPropagation();const id=b.dataset.othersend,inp=b.parentNode.querySelector('input'),v=inp.value.trim(),k='other:'+id;if(v||(staged[k]||[]).length){const im=take(k);inp.value='';decide(id,v||J('See the image','画像を参照'),im)}return}
   if(b.dataset.attach!==undefined){attachFor=b.dataset.attach;$('#file').value='';$('#file').click();return}
   if(b.id==='uatOpen'){$('#uat').classList.add('show');$('#uatIn').focus();return}
   if(b.id==='uatX'){$('#uat').classList.remove('show');return}
   if(b.id==='uatSend')return uatSend();
   if(b.id==='login'){location.href=CFG.auth+'/login?return='+encodeURIComponent(location.origin+location.pathname);return}
   if(b.dataset.k&&openId){const v=b.dataset.v;const cur=tasks.find(x=>x.id===openId);if(b.dataset.k==='owner'&&v==='ai'&&isAi(cur&&cur.owner))return;if(b.dataset.k==='status'&&b.classList.contains('on'))return;return save(openId,b.dataset.k==='pri'?{pri:+v}:b.dataset.k==='status'?{status:v,doneAt:v==='done'?now():''}:{[b.dataset.k]:v})}
-  if(b.id==='sQsend'){const v=$('#sQ').value.trim();if(v&&openId){$('#sQ').value='';$('#sQ').style.height='';addNote(v,openId)}return}
+  if(b.id==='sQsend'){const v=$('#sQ').value.trim(),k='task:'+openId;if(openId&&(v||(staged[k]||[]).length)){const im=take(k);$('#sQ').value='';$('#sQ').style.height='';addNote(v||'Image',openId,im)}return}
   if(b.id==='sClose'||b.id==='sTop')return closeSheet();
   if(b.id==='sDel'){const id=openId;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=J('Tap again to delete','もう一度タップすると削除します');setTimeout(()=>{b.dataset.armed='';b.textContent=L('Delete')},3000);return}
     b.dataset.armed='';b.textContent=L('Delete');openId=null;$('#back').classList.remove('show');document.body.classList.remove('lock');return delTask(id)}
@@ -863,7 +893,7 @@ const pressEl=e=>e.target.closest&&e.target.closest('button,.row,.gh,.prow,.ph')
 document.addEventListener('pointerdown',e=>{const el=pressEl(e);if(!el||el.disabled)return;if(!el.classList.contains('lq')&&!el.classList.contains('tick'))el.classList.add('lq');const r=el.getBoundingClientRect();el.style.setProperty('--x',(e.clientX-r.left)+'px');el.style.setProperty('--y',(e.clientY-r.top)+'px');el.classList.add('pressed');
   const up=()=>{setTimeout(()=>el.classList.remove('pressed'),60);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointerup',up);addEventListener('pointercancel',up)},{passive:true});
 document.addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('[role=button]:not(button)');if(r&&r===e.target&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.other){const v=e.target.value.trim();if(v)decide(e.target.dataset.other,v)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.other){const id=e.target.dataset.other,v=e.target.value.trim(),k='other:'+id;if(v||(staged[k]||[]).length){const im=take(k);e.target.value='';decide(id,v||J('See the image','画像を参照'),im)}}});
 document.addEventListener('input',e=>{if(e.target.matches('.compose textarea')){e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight+2,160)+'px'}});
 $('#file').addEventListener('change',e=>{const fs=[...e.target.files].slice(0,4);if(fs.length)upload(fs)});
 // viewer: thumbnails stay small in the layout; tap opens the picture full screen (tap it to zoom, swipe or ‹ › for the next)
@@ -887,12 +917,34 @@ document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('show'))
 document.addEventListener('focusout',e=>{if(openId&&(e.target.id==='sTitle'||e.target.id==='sNotes'))commitSheet()});
 // manual: loads the first time it is opened; Esc or Close returns to the board
 const ROOT=PREVIEW?'../':DEMO?(DEMO.root||'../'):'',MANUAL=ROOT+'manual/index.html',DEMO_AT=ROOT+'demo-ja/';
-function openManual(){const f=$('#manF');if(!f.getAttribute('src'))f.src=MANUAL;$('#manNew').href=MANUAL;$('#manDemo').href=DEMO?'./':DEMO_AT;$('#man').classList.add('show');document.body.classList.add('lock');$('#manX').focus()}
+function openManual(){const f=$('#manF');if(!f.getAttribute('src'))f.src=MANUAL;$('#man').classList.add('show');document.body.classList.add('lock');$('#manX').focus()}
 function closeManual(){$('#man').classList.remove('show');if(!openId)document.body.classList.remove('lock');$('#helpBtn').focus()}
-$('#helpBtn').addEventListener('click',openManual);$('#manX').addEventListener('click',closeManual);
+$('#helpBtn').addEventListener('click',openManual);
+$('#manSet').addEventListener('click',()=>{const o=$('#mset').hidden;$('#mset').hidden=!o;$('#manSet').setAttribute('aria-expanded',o)});$('#manX').addEventListener('click',closeManual);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#man').classList.contains('show')){e.stopImmediatePropagation();closeManual()}},true);
 $('#only input').addEventListener('change',e=>{LS.setItem('tandem.only',e.target.checked?'1':'0');render()});
-$('#add').addEventListener('submit',e=>{e.preventDefault();const v=$('#addin').value.trim();if(v){$('#addin').value='';addTask(v)}});
+$('#add').addEventListener('submit',e=>{e.preventDefault();const v=$('#addin').value.trim();if(!v&&!(staged.new||[]).length)return;const im=take('new');$('#addin').value='';const who=$('#whoL').hidden?'':$('#who').value;const id=addTask(v||J('See the image','画像を参照'),who);if(im)addNote(v||'Image',id,im);cmpFit()});
+// composer: grows with the text; Enter adds on a keyboard, makes a new line on a phone; the send button lights up when there is something to add
+const fine=matchMedia('(pointer:fine)').matches;
+function cmpFit(){const t=$('#addin');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px';$('#add').classList.toggle('ready',!!t.value.trim()||!!(staged.new||[]).length);document.documentElement.style.setProperty('--barh',$('#add').offsetHeight+'px')}
+$('#addin').addEventListener('input',cmpFit);
+$('#addin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&fine){e.preventDefault();$('#add').requestSubmit()}});
+new ResizeObserver(cmpFit).observe($('#add'));
+// who picks it up: only for someone with more than one assistant (their own usage report lists them); remembered on the device
+function whoFill(){const me=(capBy()||{})[ME]||{},as=Object.keys(me).filter(k=>k!=='at'&&me[k]&&typeof me[k]==='object');
+  $('#whoL').hidden=as.length<2;if(as.length<2)return;const cur=LS.getItem('tandem.who')||'';
+  const opts=[['',J('Any assistant','どのアシスタントでも')],...as.map(a=>[a,a[0].toUpperCase()+a.slice(1)])];
+  const sig=opts.map(o=>o[0]).join();if($('#who').dataset.sig!==sig){$('#who').innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');$('#who').dataset.sig=sig}
+  $('#who').value=opts.some(o=>o[0]===cur)?cur:'';$('#whoL').dataset.label=$('#who').selectedOptions[0].textContent;whoLabel()}
+function whoLabel(){let s=$('#whoL').querySelector('span');if(!s){s=document.createElement('span');$('#whoL').prepend(s)}s.textContent=$('#who').selectedOptions[0]?$('#who').selectedOptions[0].textContent:''}
+$('#who').addEventListener('change',()=>{LS.setItem('tandem.who',$('#who').value);whoLabel()});
+// voice: only where the browser can do speech to text (the phone keyboard's own dictation works everywhere)
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+if(SR){$('#mic').hidden=false;$('#mic').addEventListener('click',()=>{if(rec){rec.stop();return}
+  rec=new SR();rec.lang=navigator.language||'ja-JP';rec.interimResults=true;rec.continuous=true;const base=$('#addin').value;
+  rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;$('#addin').value=(base?base+' ':'')+t;cmpFit();drafts.new=$('#addin').value;keepSave()};
+  rec.onend=rec.onerror=()=>{rec=null;$('#mic').setAttribute('aria-pressed','false')};
+  rec.start();$('#mic').setAttribute('aria-pressed','true')})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lb').classList.contains('show'))return;if(e.key==='Escape'&&hist)return closeHist();if(e.key==='Escape'&&resId)return closeResult();if(e.key==='Escape'&&openId)closeSheet()});
 
 // Work board: a separate data source (local helper, work GitHub account); switching to or from it reloads the board
@@ -915,7 +967,7 @@ render();
   if(!tok())return showSignin();
   token().then(at=>at&&fetch('https://api.github.com/user',{headers:{authorization:'Bearer '+at,accept:'application/vnd.github+json'}})).then(r=>r&&r.ok&&r.json()).then(j=>{if(j&&j.login&&j.login!==ME){ME=j.login;LS.setItem('tandem.me',ME);if(!DEMO&&PERSONAL!==ME+'/tasks')return location.reload();render();if(openId)fillSheet()}}).catch(()=>{});
   try{await pull(true)}catch(e){if(e.code!=='auth')$('#sync').textContent="Can't reach GitHub right now. Retrying…"}
-  setInterval(()=>{if(!document.hidden&&tok()&&!pending.length)pull().catch(()=>{})},15000);
+  setInterval(()=>{if(!document.hidden&&tok()&&!pending.length&&!typing())pull().catch(()=>{})},15000);   // never while you type
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tok()){pull().catch(()=>{});probeWork()}});
   probeWork();setInterval(()=>{if(!document.hidden)probeWork()},30000);
 })();
