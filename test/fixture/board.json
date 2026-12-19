@@ -121,7 +121,7 @@
    "owner": "ai",
    "pri": 4,
    "someday": {
-    "nextAsk": "2026-12-19T05:00:26.000Z",
+    "nextAsk": "2099-12-31T00:00:00.000Z",
     "snoozes": 1,
     "owner": "ai"
    },
