@@ -54,10 +54,13 @@ export default {
       expect(/Macで/.test(h), 'mac chip');
       expect(/On your phone/.test(d) && /NFC/.test(d), 'phone chip / NFC note');
     }],
-    ['The last card scrolls clear of the New task bar', async p => {
+    ['New task sits above the board tabs and covers nothing', async p => {
+      const bar = await p.locator('#add').boundingBox(), seg = await p.locator('#seg').boundingBox();
+      expect(bar.y + bar.height <= seg.y, `bar ${bar.y}-${bar.y + bar.height}, tabs at ${seg.y}`);
+      expect(await p.locator('#add').evaluate(e => getComputedStyle(e).position) !== 'fixed', 'bar still fixed');
       await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(300);
-      const last = await p.locator('#asks .ask').last().boundingBox(), bar = await p.locator('#add').boundingBox();
-      expect(!bar || last.y + last.height <= bar.y - 4, `card ends ${last.y + last.height}, bar starts ${bar && bar.y}`);
+      const last = await p.locator('#asks .ask').last().boundingBox();
+      expect(last.y + last.height <= 844, 'last card off screen at the bottom');
     }],
   ],
 };
