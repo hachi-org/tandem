@@ -39,7 +39,7 @@ h1{font:700 30px/1.15 var(--f);letter-spacing:-.4px;margin:6px 4px 4px}
 .qhead b{font:600 17px/1.2 var(--f)}.qhead span{margin-left:auto;font-size:12px;color:var(--ink2)}
 #qhead{cursor:pointer}#qhead span::after{content:" ›"}
 /* history: full-screen list of replies and answers, filtered by person and board */
-.hf{display:flex;flex-direction:column;gap:6px;padding:0 16px 8px}.rs .hl{margin:0;padding:0}.hl .q{display:block;color:var(--ink2);font-size:13px;margin-top:2px}.hl .chip{margin-right:6px}
+.hf{display:flex;flex-direction:column;gap:6px;padding:0 16px 8px}.rs .hl{margin:0;padding:0}.hl .q{display:block;color:var(--ink2);font-size:13px;margin-top:2px}.hl .hq{display:block;color:var(--ink2);font-size:13px;margin-bottom:2px}.hl .ho{display:flex;flex-direction:column;gap:2px;margin:4px 0 2px;font-size:13px}.hl .ho b{font-weight:600}.hl .ho s{text-decoration:none;color:var(--ink2)}.hl .ho s::before{content:'○ '}
 .dot{display:none}
 .qlist{margin:8px 0 0;padding:0;list-style:none}
 .qlist li{display:flex;flex-direction:column;gap:2px;padding:11px 0;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent);font-size:15px;line-height:1.45}
@@ -72,7 +72,7 @@ textarea:focus,input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 15%
 .qlist .who.gem{color:var(--gem)}
 .chip.p1{background:color-mix(in srgb,var(--block) 16%,transparent);color:var(--block)}
 .chip.area{background:var(--ink);color:Canvas}
-.chip.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600;letter-spacing:.02em}
+.ctag{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600;letter-spacing:.02em}
 #asks h3{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin:14px 4px 8px}
 .more{display:flex;justify-content:space-between;width:100%;padding:13px 16px;margin:8px 0;border:0;border-radius:16px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
 .more span{color:var(--ink2);font-size:13px}
@@ -549,7 +549,7 @@ function projects(){
       const nx=kids.filter(t=>(t.status==='todo'||t.status==='doing')&&!waits(t).length&&!live(t)).sort((a,b)=>reach(b.id).size-reach(a.id).size||(a.pri||2)-(b.pri||2))[0];
       if(nx)body+=`<div class="next">${J('Next up','次の作業')}: <b>${esc(short(nx))}</b>${reach(nx.id).size?J(` · unblocks ${reach(nx.id).size}`,` · 後続${reach(nx.id).size}件`):''}</div>`;
     }
-    return`<section class="proj glass"><div class="ph" data-pg="${esc(p.id)}" role="button" tabindex="0" aria-expanded="${!shut}">${p.slug?`<button class="btn ghost lq res" data-res="${esc(p.id)}">${L('Result')}</button>`:''}<div class="pt">${esc(pTitle(p))}${p.code?` ${codeChip(p)}`:''}${p.phase?` <span class="chip">${esc(L(p.phase))}</span>`:''}<span>${shut?'›':'⌄'}</span></div><div class="sub">${sub}</div>${bar}</div>${body}</section>`};
+    return`<section class="proj glass"><div class="ph" data-pg="${esc(p.id)}" role="button" tabindex="0" aria-expanded="${!shut}">${p.slug?`<button class="btn ghost lq res" data-res="${esc(p.id)}">${L('Result')}</button>`:''}<div class="pt">${codeTag(p)}${esc(pTitle(p))}${p.phase?` <span class="chip">${esc(L(p.phase))}</span>`:''}<span>${shut?'›':'⌄'}</span></div><div class="sub">${sub}</div>${bar}</div>${body}</section>`};
   return capacity()+ps.map(card).join('')+(closed.length?`<button class="more glass" data-g="closed-proj" aria-expanded="${!cshut}">${J('Closed','完了済み')} · ${closed.length}<span>${cshut?'›':'⌄'}</span></button>${cshut?'':closed.map(card).join('')}`:'');
 }
 // ---- a project's result page: projects/<slug>/RESULT.md, rebuilt by project-sync; feedback goes back as a note ----
@@ -603,9 +603,11 @@ function histRender(){if(!hist)return;const me=ME||OWNER,all=histItems();
     +(ppl.length>1?`<div class="pills">${pill('hw','',J('Everyone','全員'),!hist.w)}${ppl.map(l=>pill('hw',l,nm(l),hist.w===l)).join('')}</div>`:'');
   const list=all.filter(x=>(!hist.b||x.b===hist.b)&&(!hist.w||x.w===hist.w)).slice(0,200);
   $('#hsList').innerHTML=list.length?list.map(({n,b,w})=>{const t=n.taskId&&tasks.find(x=>x.id===n.taskId),q=n.q||(t&&t.ask&&t.ask.q)||(t&&t.title)||'';
-    const meta=`${t?codeChip(t):''}${!hist.b&&boards.length>1?esc(BN[b]||b)+' · ':''}${ago(n.createdAt)}`;
-    return n.by==='me'?`<li><span class="who me">${esc(nm(w))}</span><span class="t">${J('Chose','選択')}: <b>${esc(n.text)}</b>${q?`<span class="q">${esc(q)}</span>`:''}<span class="m">${meta}</span></span></li>`
-      :`<li><span class="who">${L('Assistant')}</span><span class="t">${esc(n.text)}${imgs(n)}<span class="m">${t?J('On “'+esc(t.title)+'” · ','「'+esc(t.title)+'」について · '):''}${meta}</span></span></li>`}).join('')
+    const opts=n.opts||(t&&t.ask&&(!n.q||t.ask.q===n.q)&&(t.ask.options||[]).map(o=>o.label))||[],picked=String(n.text).split(/\s*,\s*/);
+    const ol=opts.length>1?`<span class="ho">${opts.map(o=>picked.includes(o)?`<b>✓ ${esc(o)}</b>`:`<s>${esc(o)}</s>`).join('')}</span>`:'';
+    const meta=`${!hist.b&&boards.length>1?esc(BN[b]||b)+' · ':''}${ago(n.createdAt)}`;
+    return n.by==='me'?`<li><span class="who me">${esc(nm(w))}</span><span class="t">${q?`<span class="hq">${t?codeTag(t):''}${esc(q)}</span>`:''}${ol||`${J('Chose','選択')}: <b>${esc(n.text)}</b>`}<span class="m">${meta}</span></span></li>`
+      :`<li><span class="who">${L('Assistant')}</span><span class="t">${esc(n.text)}${imgs(n)}<span class="m">${t?J('On “','「')+codeTag(t)+esc(t.title)+J('” · ','」について · '):''}${meta}</span></span></li>`}).join('')
     :`<li class="empty">${J('Nothing yet.','まだありません。')}</li>`;
   setTimeout(()=>loadImgs($('#hsList')),0)}
 function openHist(){hist={b:board,w:''};$('#hsT').textContent=J('History','履歴');$('#hist').classList.add('show');document.body.classList.add('lock');histRender()}
@@ -651,11 +653,11 @@ function askBlock(t,withTitle){
   const a=askOf(t);if(!a)return'';
   if(t.decision&&t.status!=='someday'){const by=t.decidedBy&&t.decidedBy!==ME?esc(pname(t.decidedBy)):J('You','自分');return`<div class="answered">${J(by+' answered',by+'の回答')}: <b>${esc(t.decision)}</b></div>`}
   const f=forOf(t);
-  if(!canAnswer(t))return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}<div class="q">${esc(a.q)}</div>${codeOf(t)?`<div class="chips meta">${codeChip(t)}</div>`:''}${withTitle?vis(t,'t:'+t.id):''}<div class="answered">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</div>`;
+  if(!canAnswer(t))return`${qTitle(t,a,withTitle)}<div class="q">${esc(a.q)}</div>${withTitle?vis(t,'t:'+t.id):''}<div class="answered">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</div>`;
   const forLine=f.length&&!f.includes(ME||HOME)?`<div class="from">${J('For '+esc(f.map(pname).join(', ')),esc(f.map(pname).join('、'))+'への質問')}</div>`:'';
   const sel=picks[t.id]||[];
-  const m=t.ask||{},hj=t.board==='hachi',meta=codeChip(t)+[m.where==='phone'?(hj?'スマホでできます':'On your phone'):m.where==='mac'?(hj?'Macで':'At the Mac'):'',...(Array.isArray(m.role)?m.role:[]).map(areaName),m.size,L(m.door)].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
-  return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}${forLine}<div class="q">${esc(a.q)}</div>${meta?`<div class="chips meta">${meta}</div>`:''}${m.why!=null?doneBody(m,hj):`${m.ctx?`<div class="ctx">${esc(m.ctx)}</div>`:''}${stepsBlock(m)}`}${relBlock(t,a)}${withTitle?vis(t,'t:'+t.id):''}<div class="opts">${a.options.map((o,i)=>{const on=sel.includes(o.label),im=o.image&&String(o.image);
+  const m=t.ask||{},hj=t.board==='hachi',meta=[m.where==='phone'?(hj?'スマホでできます':'On your phone'):m.where==='mac'?(hj?'Macで':'At the Mac'):'',...(Array.isArray(m.role)?m.role:[]).map(areaName),m.size,m.door==='one-way'?J('Hard to undo','元に戻しにくい'):''].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
+  return`${qTitle(t,a,withTitle)}${forLine}<div class="q">${esc(a.q)}</div>${meta?`<div class="chips meta">${meta}</div>`:''}${m.why!=null?doneBody(m,hj):`${m.ctx?`<div class="ctx">${esc(m.ctx)}</div>`:''}${stepsBlock(m)}`}${relBlock(t,a)}${withTitle?vis(t,'t:'+t.id):''}<div class="opts">${a.options.map((o,i)=>{const on=sel.includes(o.label),im=o.image&&String(o.image);
     const body=`<b>${esc(a.plain?L(o.label):o.label)}${i===0&&a.options.length>1&&!a.plain&&!t.doneAsk?`<i>${J('Recommended','おすすめ')}</i>`:''}${a.multi?'<span class="ck"></span>':''}</b>${o.desc?`<span>${esc(o.desc)}</span>`:''}`;
     return`<button class="opt lq ${i===0&&a.options.length>1&&!a.plain&&!t.doneAsk?'rec':''} ${on?'on':''} ${im?'hasimg':''}" data-opt="${esc(o.label)}" data-task="${esc(t.id)}" ${a.multi?`aria-pressed="${on}"`:''}>${im?`<div>${body}</div><span class="othumb" role="button" aria-label="${J('Open picture for '+esc(o.label),esc(o.label)+'の画像を開く')}" data-view="o:${esc(t.id)}" data-i="${i}" data-cap="${esc(o.label)}" data-p="${esc(im)}"><img data-src="${esc(im)}" alt=""></span>`:body}</button>`}).join('')}</div>
   ${a.plain?'':`<div class="other"><button class="btn ghost lq att" data-attach="other:${esc(t.id)}" aria-label="${J('Answer with an image','画像で回答')}">＋</button><span class="stg" data-stg="other:${esc(t.id)}" hidden></span><input data-other="${esc(t.id)}" placeholder="${J('Other answer…','その他の回答を入力…')}" enterkeyhint="send"><button class="btn ghost lq" data-othersend="${esc(t.id)}">${L('Send')}</button></div>`}${a.multi?`<button class="btn lq sub" data-submit="${esc(t.id)}" ${sel.length?'':'disabled'}>${J('Submit','決定')}${sel.length?' ('+sel.length+')':''}</button>`:''}`}
@@ -670,7 +672,9 @@ const myAreas=()=>list_((people()[ME||OWNER]||{}).areas);
 const forMe=t=>{const f=forOf(t);return f.length?f.includes(ME||OWNER):mineCard(t)};
 const AREA=JA?{ui:'UI',ux:'UX',business:'ビジネス',architecture:'設計',system:'システム'}:{ui:'UI',ux:'UX'},areaName=a=>AREA[a]||a.charAt(0).toUpperCase()+a.slice(1);
 // project code (DRN1 ...): the card's own, or its project's; shown on every question and row of that project
-const codeOf=t=>{const p=t.kind==='project'?t:t.project&&tasks.find(x=>x.id===t.project);return p&&p.code||''},codeChip=t=>codeOf(t)?`<span class="chip code">${esc(codeOf(t))}</span>`:'';
+const codeOf=t=>{const p=t.kind==='project'?t:t.project&&tasks.find(x=>x.id===t.project);return p&&p.code||''},codeTag=t=>codeOf(t)?`<span class="ctag">${esc(codeOf(t))}</span> `:'';   // the code goes at the start of the title line, before the milestone
+// a question's title line: the code, then the task title (left out when the question repeats it)
+const qTitle=(t,a,withTitle)=>!withTitle?'':a.q!==t.title?`<div class="from">${codeTag(t)}${esc(t.title)}</div>`:codeOf(t)?`<div class="from">${codeTag(t)}</div>`:'';
 const areaChips=t=>areaOf(t).map(a=>`<span class="chip area">${esc(areaName(a))}</span>`).join('');
 function decideTogether(list,BN){
   return list.sort((a,b)=>(a.steering<b.steering?-1:1)).map(t=>`<section class="ask glass steer${canAnswer(t)?'':' other'}" data-tid="${esc(t.id)}">${flagBtn(t)}<div class="from">${esc(BN[t.board||'personal']||t.board)}</div>${askBlock(t,true)}${canAnswer(t)?`<div class="acts"><button class="btn ghost lq" data-ret="${esc(t.id)}">${J('Return to owner','差し戻す')}</button></div>`:''}</section>`).join('')}
@@ -680,9 +684,9 @@ function giveBack(id){const n=nid('n');change('return '+id,d=>{const t=d.tasks[i
 function row(t){
   const qn=notes.filter(n=>n.taskId===t.id&&n.by==='me'&&n.state==='queued').length;
   const again=new Date(Math.max(sdNext(t),Date.now())).toLocaleDateString(LOC,{month:'short',day:'numeric'}),sn=(t.someday||{}).snoozes,pc=visSplit(t)[0].length;
-  const chips=[codeChip(t),t.status==='doing'?`<span class="chip">${J('Working on it','作業中')}</span>`:'',askOf(t)&&!t.decision&&t.status!=='done'?(canAnswer(t)?`<span class="chip q">${J('Needs your answer','回答が必要')}</span>`:`<span class="chip">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</span>`):'',t.owner==='me'&&t.status!=='waiting'?`<span class="chip">${J('You','自分')}</span>`:'',t.pri===1?`<span class="chip p1">${L('Urgent')}</span>`:t.status==='someday'?`<span class="chip">${L('Someday')}</span><span class="chip">${J('Asks again '+again,again+'に再確認')}${sn?J(` · put off ${sn}×`,` · ${sn}回見送り`):''}</span>`:t.pri>=3?`<span class="chip">${J('Low','低')}</span>`:'',qn?`<span class="chip q">${J(qn+' note'+(qn>1?'s':'')+' queued','対応待ちメモ '+qn+'件')}</span>`:'',pc?`<span class="chip">${J(pc+' picture'+(pc>1?'s':''),'画像'+pc+'枚')}</span>`:'',t.link&&/^https:\/\//.test(t.link)?'<span class="chip">GitHub</span>':''].join('');
+  const chips=[t.status==='doing'?`<span class="chip">${J('Working on it','作業中')}</span>`:'',askOf(t)&&!t.decision&&t.status!=='done'?(canAnswer(t)?`<span class="chip q">${J('Needs your answer','回答が必要')}</span>`:`<span class="chip">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</span>`):'',t.owner==='me'&&t.status!=='waiting'?`<span class="chip">${J('You','自分')}</span>`:'',t.pri===1?`<span class="chip p1">${L('Urgent')}</span>`:t.status==='someday'?`<span class="chip">${L('Someday')}</span><span class="chip">${J('Asks again '+again,again+'に再確認')}${sn?J(` · put off ${sn}×`,` · ${sn}回見送り`):''}</span>`:t.pri>=3?`<span class="chip">${J('Low','低')}</span>`:'',qn?`<span class="chip q">${J(qn+' note'+(qn>1?'s':'')+' queued','対応待ちメモ '+qn+'件')}</span>`:'',pc?`<span class="chip">${J(pc+' picture'+(pc>1?'s':''),'画像'+pc+'枚')}</span>`:'',t.link&&/^https:\/\//.test(t.link)?'<span class="chip">GitHub</span>':''].join('');
   const oth=!mineCard(t);
-  return `<div class="row lq ${t.status==='done'?'isdone':''}${oth?' other':''}" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="${J('Open '+esc(t.title),esc(t.title)+'を開く')}"><div class="tx"><div class="ti">${esc(t.title)}</div>${chips?`<div class="chips">${chips}</div>`:''}</div></div>`;
+  return `<div class="row lq ${t.status==='done'?'isdone':''}${oth?' other':''}" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="${J('Open '+esc(t.title),esc(t.title)+'を開く')}"><div class="tx"><div class="ti">${codeTag(t)}${esc(t.title)}</div>${chips?`<div class="chips">${chips}</div>`:''}</div></div>`;
 }
 
 // data: one JSON file per private repo, read and written through the GitHub API. A board can live in its own repo
@@ -816,7 +820,7 @@ function somedayAnswer(taskId,choice){change('someday '+taskId,d=>{const t=d.tas
   toast(choice==='Later'?J('Asks again later, less often','しばらくしてから改めて確認します'):choice==='Drop'?J('Dropped','やめました'):J('Back on the to-do list','やることに戻しました'))}
 function decide(taskId,choice,images){if(drafts['other:'+taskId]||staged['other:'+taskId]){delete drafts['other:'+taskId];delete staged['other:'+taskId];keepSave()}const cur=tasks.find(x=>x.id===taskId);if(cur&&cur.status==='someday')return somedayAnswer(taskId,choice);const id=nid('n');delete picks[taskId];change('answer '+taskId,d=>{const t=d.tasks[taskId];if(!t)return;const by=t.askedBy==='gemini'?'gemini':t.askedBy==='claude'?'claude':'';
   const sg=!!t.steering;delete t.steering;t.decision=choice;t.status='todo';t.owner=by||'ai';t.updatedAt=ts();if(ME)t.decidedBy=ME;if(ME&&(t.board||'personal')==='hachi')t.requestedBy=ME;   // whoever answers owns the follow-up: their own assistant takes it
-  d.notes[id]={text:choice,taskId,board:t.board||'personal',by:'me',to:by,decision:true,...(t.ask&&t.ask.q?{q:t.ask.q}:{}),...(sg?{steering:true}:{}),state:'queued',createdAt:ts(),...(ME?{who:ME}:{}),...(images&&images.length?{images}:{})}},boardOf(taskId));toast(J('Answered: '+choice,'「'+choice+'」で回答しました'))}
+  d.notes[id]={text:choice,taskId,board:t.board||'personal',by:'me',to:by,decision:true,...(t.ask&&t.ask.q?{q:t.ask.q}:{}),...(t.ask&&Array.isArray(t.ask.options)?{opts:t.ask.options.map(o=>o.label)}:{}),...(sg?{steering:true}:{}),state:'queued',createdAt:ts(),...(ME?{who:ME}:{}),...(images&&images.length?{images}:{})}},boardOf(taskId));toast(J('Answered: '+choice,'「'+choice+'」で回答しました'))}
 // Answer taps update in place (no re-render), so the fill can run; render() later shows the same state.
 function splash(b,on){b.classList.toggle('on',on);b.classList.remove('splash');if(on){void b.offsetWidth;b.classList.add('splash')}}
 function syncPicks(id){const s=picks[id]||[];
