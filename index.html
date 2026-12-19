@@ -94,7 +94,7 @@ textarea:focus,input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 15%
 .pills button.on{background:var(--tint);border-color:var(--tint);color:var(--on-tint)}
 .acts{display:flex;gap:8px;justify-content:space-between;margin-top:18px}
 .note{font-size:13px;color:var(--ink3);margin:6px 2px 0}
-.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));z-index:20;padding:10px 16px;border-radius:999px;font-size:14px;display:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));z-index:32;padding:10px 16px;border-radius:999px;font-size:14px;display:none}
 .toast.show{display:block}
 .lq{position:relative;overflow:hidden;transition:transform .5s cubic-bezier(.34,1.56,.64,1),background-color .25s,color .25s,box-shadow .3s;will-change:transform}
 .lq::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(140px circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.45),transparent 65%)}
@@ -149,9 +149,30 @@ body.lock{overflow:hidden}
 .lb .stage{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;-webkit-overflow-scrolling:touch}
 .lb .stage img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;display:block}
 .lb.zoom .stage{align-items:flex-start;justify-content:flex-start}.lb.zoom .stage img{max-width:none;max-height:none;width:220%;flex:none;cursor:zoom-out}
-.lb .cap{padding:8px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.35}
+.lb .cap{padding:8px 16px calc(12px + env(safe-area-inset-bottom));margin:0;color:#fff;flex-direction:row;display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.35}
 .lb .cap p{flex:1;margin:0;text-align:center}
 .lb .nav:disabled{opacity:.25}
+/* test screenshots: feedback button, quick menu, numbered pins (positions in % of the picture) */
+.lb .stage{position:relative}
+.lbfb{position:absolute;right:16px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:2;width:52px;height:52px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:#fff;color:#000;font:600 22px var(--f);cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+.lbfb[hidden],.lb.pinning .lbfb,.lb.pinning .cap,.lb:not(.pinning) .pinbar{display:none}
+.lbfb i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:999px;background:#ff453a;color:#fff;font:600 12px/20px var(--f);font-style:normal}
+.lbmenu{position:absolute;right:16px;bottom:calc(126px + env(safe-area-inset-bottom));z-index:2;display:flex;flex-direction:column;gap:6px;min-width:200px}
+.lbmenu[hidden]{display:none}
+.lbmenu button,.lboff button,.pinbar button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(40,40,40,.96);color:#fff;font:500 16px var(--f);text-align:left;cursor:pointer}
+.lboff{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:3;padding:12px;border-radius:20px;background:rgba(30,30,30,.98)}
+.lboff[hidden]{display:none}
+.lboff textarea,.pinbar input{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:16px var(--f);padding:10px}
+.lboff textarea{min-height:84px}.lboff .acts,.pinbar .row{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px}
+.pinlay{position:absolute;display:none}.lb.pinning .pinlay{display:block;cursor:crosshair}.lb.pinning .stage img{cursor:crosshair}
+.pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;cursor:pointer}
+.pin span{display:block;width:28px;height:28px;margin:8px;border-radius:999px;background:#000;color:#fff;border:2px solid #fff;box-sizing:border-box;font:700 14px/24px var(--f);text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.6)}
+.pin.on span{background:#ff453a}
+.pinbar{padding:8px 12px calc(12px + env(safe-area-inset-bottom))}
+.pinbar .ed{display:flex;gap:8px;align-items:center}.pinbar .ed[hidden]{display:none}.pinbar .ed b{flex:none;font-size:15px}.pinbar .ed input{flex:1;width:auto;min-width:0}
+.pinbar button{flex:none;text-align:center}
+.pinbar .row span{flex:1;font-size:14px;color:rgba(255,255,255,.75)}
+.pinbar #lbPinGo{background:#fff;color:#000;font-weight:600}.pinbar button:disabled{opacity:.35}
 .earlier{margin:4px 2px 0}.earlier summary{font-size:13px;color:var(--ink3);cursor:pointer;list-style:none;padding:4px 0}.earlier summary::-webkit-details-marker{display:none}.earlier summary::before{content:'› ';display:inline-block;transition:transform .2s}.earlier[open] summary::before{transform:rotate(90deg)}
 .answered{font-size:14px;color:var(--ink2);margin:6px 2px 0}
 /* UAT preview: /tandem/preview/ runs this page on a test board (data/uat-board.json) with a Feedback button */
@@ -277,7 +298,7 @@ a.chip{text-decoration:none}
   <div class="acts"><button class="btn red lq" id="sDel">Delete</button><button class="btn ghost lq" id="sClose">Close</button></div>
 </div></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image"><div class="top"><span id="lbN"></span><button id="lbX" aria-label="Close">Close</button></div><div class="stage" id="lbStage"><img id="lbImg" alt=""></div><div class="cap"><button class="nav" id="lbP" aria-label="Previous">‹</button><p id="lbC"></p><button class="nav" id="lbF" aria-label="Next">›</button></div></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image"><div class="top"><span id="lbN"></span><button id="lbX" aria-label="Close">Close</button></div><div class="stage" id="lbStage"><img id="lbImg" alt=""><div class="pinlay" id="lbPins" aria-label="Tap to drop a pin"></div></div><button class="lbfb" id="lbFb" hidden aria-label="Feedback on this picture" aria-expanded="false">✎</button><div class="lbmenu" id="lbMenu" hidden role="menu"><button data-fb="ok" role="menuitem">Looks good</button><button data-fb="off" role="menuitem">Something's off</button><button data-fb="pin" role="menuitem">Pin feedback</button></div><div class="lboff" id="lbOff" hidden><textarea id="lbOffIn" placeholder="What looks wrong?" aria-label="What looks wrong?"></textarea><div class="acts"><button id="lbOffX">Cancel</button><button id="lbOffGo">Send</button></div></div><div class="pinbar" id="lbPinBar"><div class="ed" id="lbEd" hidden><b id="lbEdN"></b><input id="lbEdIn" maxlength="140" placeholder="What's wrong here?" aria-label="Note for this pin" enterkeyhint="done"><button id="lbEdDel">Delete</button></div><div class="row"><button id="lbPinDis">Discard</button><span id="lbPinN"></span><button id="lbPinGo" disabled>Send</button></div></div><div class="cap"><button class="nav" id="lbP" aria-label="Previous">‹</button><p id="lbC"></p><button class="nav" id="lbF" aria-label="Next">›</button></div></div>
 <div class="rs" id="rs" role="dialog" aria-modal="true" aria-label="Project result"><div class="pane">
   <div class="top"><b id="rsT">Result</b><button class="btn ghost lq" id="rsX">Close</button></div>
   <div class="doc" id="rsDoc"></div>
@@ -389,7 +410,7 @@ const visOf=t=>(Array.isArray(t.visuals)?t.visuals:[]).filter(v=>v&&v.path).slic
 // pictures belong to the question they were attached for (v.q = ask.id); older rounds fold away so the card shows only what it is asking about
 const visSplit=t=>{const all=visOf(t),id=t.ask&&t.ask.id;if(!id)return[all,[]];const now=all.filter(v=>v.q===id);return now.length?[now,all.filter(v=>v.q!==id).reverse()]:[all,[]]};
 const vis=(t,grp)=>{const[now,old]=visSplit(t);return visList(now,grp)+(old.length?`<details class="earlier"><summary>${J('Earlier pictures','以前の画像')} (${old.length})</summary>${visList(old,grp+':old')}</details>`:'')};
-const visList=(v,grp)=>{return v.length?`<div class="vis">${v.map((x,i)=>`<button data-view="${esc(grp)}" data-i="${i}" data-cap="${esc(x.caption||'')}" data-p="${esc(x.path)}" aria-label="${J(`Open image ${i+1} of ${v.length}`,`画像 ${i+1} / ${v.length} を開く`)}${x.caption?': '+esc(x.caption):''}"><img data-src="${esc(x.path)}" alt="">${x.caption?`<em>${esc(x.caption)}</em>`:''}${i===0&&v.length>1?`<span class="n">${v.length}</span>`:''}</button>`).join('')}</div>`:''};
+const visList=(v,grp)=>{return v.length?`<div class="vis">${v.map((x,i)=>`<button data-view="${esc(grp)}" data-i="${i}" data-cap="${esc(x.caption||'')}" data-p="${esc(x.path)}"${x.test?' data-test="1"':''} aria-label="${J(`Open image ${i+1} of ${v.length}`,`画像 ${i+1} / ${v.length} を開く`)}${x.caption?': '+esc(x.caption):''}"><img data-src="${esc(x.path)}" alt="">${x.caption?`<em>${esc(x.caption)}</em>`:''}${i===0&&v.length>1?`<span class="n">${v.length}</span>`:''}</button>`).join('')}</div>`:''};
 const imgs=n=>Array.isArray(n.images)&&n.images.length?`<span class="imgs">${n.images.map(p=>`<img data-src="${esc(p)}" alt="Image">`).join('')}</span>`:'';
 const state=n=>n.by==='me'?(n.state==='queued'?J(' · waiting',' · 対応待ち'):J(' · answered',' · 回答済み')):'';
 const ofBoard=t=>(t.board||'personal')===board;
@@ -870,20 +891,67 @@ $('#file').addEventListener('change',e=>{const fs=[...e.target.files].slice(0,4)
 let lbList=[],lbI=0;
 function lbShow(i){lbI=(i+lbList.length)%lbList.length;const x=lbList[lbI];$('#lb').classList.remove('zoom');$('#lbImg').removeAttribute('src');
   imgUrl(x.p).then(u=>{if(lbList[lbI]===x)$('#lbImg').src=u}).catch(()=>{$('#lbC').textContent=J('Could not load this picture','画像を読み込めませんでした')});
-  $('#lbC').textContent=x.cap||'';$('#lbN').textContent=lbList.length>1?J(`${lbI+1} of ${lbList.length}`,`${lbI+1} / ${lbList.length}`):'';$('#lbP').disabled=$('#lbF').disabled=lbList.length<2}
+  $('#lbC').textContent=x.cap||'';$('#lbN').textContent=lbList.length>1?J(`${lbI+1} of ${lbList.length}`,`${lbI+1} / ${lbList.length}`):'';$('#lbP').disabled=$('#lbF').disabled=lbList.length<2;fbShow()}
 function lbOpen(el){const box=el.closest('.vis,.opts,.imgs')||el.parentNode;
   const els=el.dataset.view?[...box.querySelectorAll(`[data-view="${CSS.escape(el.dataset.view)}"]`)]:[...box.querySelectorAll('img')];
-  lbList=els.map(x=>x.dataset.view?{p:x.dataset.p,cap:x.dataset.cap}:{p:x.dataset.src,cap:''});
+  const g=el.dataset.view||'',tid=g==='res'?resId:g.startsWith('t:')?g.slice(2).replace(/:old$/,''):openId;
+  lbList=els.map(x=>x.dataset.view?{p:x.dataset.p,cap:x.dataset.cap,test:x.dataset.test==='1',task:tid||''}:{p:x.dataset.src,cap:''});
   $('#lb').classList.add('show');document.body.classList.add('lock');lbShow(Math.max(0,els.indexOf(el)))}
-function lbClose(){$('#lb').classList.remove('show');if(!openId)document.body.classList.remove('lock')}
+function lbClose(){pinStop();fbMenu(false);$('#lbOff').hidden=true;$('#lb').classList.remove('show');if(!openId)document.body.classList.remove('lock')}
 document.addEventListener('click',e=>{const v=e.target.closest('[data-view],.imgs img');if(!v)return;e.stopPropagation();e.preventDefault();lbOpen(v)},true);
 $('#lbX').onclick=lbClose;$('#lbP').onclick=()=>lbShow(lbI-1);$('#lbF').onclick=()=>lbShow(lbI+1);
 $('#lbImg').onclick=e=>{e.stopPropagation();$('#lb').classList.toggle('zoom')};
-$('#lbStage').onclick=e=>{if(e.target===e.currentTarget)lbClose()};
+$('#lbStage').onclick=e=>{if(e.target===e.currentTarget&&!pinOn())lbClose()};
 {let sx=0,sy=0;$('#lbStage').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
- $('#lbStage').addEventListener('touchend',e=>{if($('#lb').classList.contains('zoom')||e.changedTouches.length!==1)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+ $('#lbStage').addEventListener('touchend',e=>{if($('#lb').classList.contains('zoom')||pinOn()||e.changedTouches.length!==1)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)lbShow(lbI+(dx<0?1:-1));else if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.5)lbClose()},{passive:true})}
-document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('show'))return;if(e.key==='Escape'){e.stopImmediatePropagation();lbClose()}else if(e.key==='ArrowRight')lbShow(lbI+1);else if(e.key==='ArrowLeft')lbShow(lbI-1)},true);
+document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('show'))return;if(e.key==='Escape'){e.stopImmediatePropagation();if(pinOn())pinStop();else lbClose()}else if(pinOn()||/INPUT|TEXTAREA/.test(e.target.tagName))return;else if(e.key==='ArrowRight')lbShow(lbI+1);else if(e.key==='ArrowLeft')lbShow(lbI-1)},true);
+// feedback on test screenshots (preview copy, or visuals attached with --test); never on live card pictures or user uploads
+const lbCur=()=>lbList[lbI]||{},pinKey=()=>'tandem.pins.'+lbCur().p;
+let pins=[],pinSel=-1,pinDisArm=0;
+const pinOn=()=>$('#lb').classList.contains('pinning');
+function pinDraft(){try{const d=JSON.parse(LS.getItem(pinKey())||'[]');return Array.isArray(d)?d.filter(q=>q&&isFinite(q.x)&&isFinite(q.y)):[]}catch(e){return[]}}
+function fbShow(){const x=lbCur(),b=$('#lbFb'),n=pinDraft().length;b.hidden=!(PREVIEW||x.test)||board==='work'||!x.p;b.innerHTML='✎'+(n?`<i>${n}</i>`:'');b.setAttribute('aria-label',n?`Feedback on this picture (${n} unsent pins)`:'Feedback on this picture');fbMenu(false)}
+function fbMenu(on){$('#lbMenu').hidden=!on;$('#lbFb').setAttribute('aria-expanded',on?'true':'false')}
+const fbExtra=()=>({feedback:true,sourceImage:lbCur().p});
+$('#lbFb').onclick=e=>{e.stopPropagation();fbMenu($('#lbMenu').hidden)};
+$('#lbMenu').onclick=e=>{const b=e.target.closest('[data-fb]');if(!b)return;e.stopPropagation();fbMenu(false);const k=b.dataset.fb;
+  if(k==='ok'){addNote('Looks good',lbCur().task,[],{...fbExtra(),verdict:'ok'});toast('Sent: looks good')}
+  else if(k==='off'){$('#lbOff').hidden=false;$('#lbOffIn').focus()}
+  else pinStart()};
+$('#lbOffX').onclick=e=>{e.stopPropagation();$('#lbOff').hidden=true};
+$('#lbOffGo').onclick=e=>{e.stopPropagation();const v=$('#lbOffIn').value.trim();if(!v)return toast('Write what looks wrong first');$('#lbOffIn').value='';$('#lbOff').hidden=true;addNote(v,lbCur().task,[],{...fbExtra(),verdict:'off'});toast('Feedback sent')};
+function pinSave(){const k=pinKey();pins.length?LS.setItem(k,JSON.stringify(pins)):LS.removeItem(k)}
+function pinStart(){pins=pinDraft();pinSel=-1;$('#lb').classList.remove('zoom');$('#lb').classList.add('pinning');pinDraw();if(!pins.length)toast('Tap the picture where something is off')}
+function pinStop(){if(!pinOn())return;$('#lb').classList.remove('pinning');pins=[];pinSel=-1;$('#lbPins').innerHTML='';fbShow()}
+function pinFit(){const im=$('#lbImg'),l=$('#lbPins');l.style.left=im.offsetLeft+'px';l.style.top=im.offsetTop+'px';l.style.width=im.offsetWidth+'px';l.style.height=im.offsetHeight+'px'}
+function pinDraw(){pinFit();$('#lbPins').innerHTML=pins.map((q,i)=>`<button class="pin${i===pinSel?' on':''}" data-pin="${i}" style="left:${q.x}%;top:${q.y}%" aria-label="Pin ${i+1}${q.text?': '+esc(q.text):''}"><span>${i+1}</span></button>`).join('');
+  $('#lbPinN').textContent=pins.length===1?'1 pin':pins.length+' pins';$('#lbPinGo').disabled=!pins.length;$('#lbPinDis').textContent='Discard';pinDisArm=0;
+  const q=pins[pinSel];$('#lbEd').hidden=!q;if(q){$('#lbEdN').textContent=pinSel+1;$('#lbEdIn').value=q.text||''}}
+$('#lbImg').addEventListener('load',()=>{if(pinOn())pinFit()});addEventListener('resize',()=>{if(pinOn())pinFit()});
+$('#lbPins').onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-pin]');
+  if(b){pinSel=+b.dataset.pin===pinSel?-1:+b.dataset.pin;pinDraw();if(pinSel>=0)$('#lbEdIn').focus();return}
+  const r=e.currentTarget.getBoundingClientRect();if(!r.width||!r.height)return;
+  const c=v=>Math.round(Math.min(100,Math.max(0,v))*10)/10,x=c((e.clientX-r.left)/r.width*100),y=c((e.clientY-r.top)/r.height*100);
+  pins.push({x,y,text:''});pinSel=pins.length-1;pinSave();pinDraw();$('#lbEdIn').focus()};
+$('#lbEdIn').addEventListener('input',e=>{const q=pins[pinSel];if(!q)return;q.text=e.target.value;pinSave();const b=$(`#lbPins [data-pin="${pinSel}"]`);if(b)b.setAttribute('aria-label',`Pin ${pinSel+1}: ${q.text}`)});
+$('#lbEdIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pinSel=-1;e.target.blur();pinDraw()}});
+$('#lbEdDel').onclick=e=>{e.stopPropagation();if(pinSel<0)return;pins.splice(pinSel,1);pinSel=-1;pinSave();pinDraw()};
+$('#lbPinDis').onclick=e=>{e.stopPropagation();if(!pins.length)return pinStop();if(!pinDisArm){pinDisArm=1;e.target.textContent='Discard all?';return}pins=[];pinSave();pinStop();toast('Pins discarded')};
+$('#lbPinGo').onclick=e=>{e.stopPropagation();pinSend()};
+// Send: the picture with the numbered circles drawn on it goes to uploads/, then one feedback note with the pin list; on failure the draft stays
+async function pinSend(){if(!pins.length)return;const at=await token();if(!at)return showSignin();const x=lbCur(),im=$('#lbImg'),list=pins.map((q,i)=>({n:i+1,x:q.x,y:q.y,text:(q.text||'').trim()}));
+  $('#lbPinGo').disabled=true;toast(J('Sending pins…','ピンを送信中…'));
+  try{const w0=im.naturalWidth,h0=im.naturalHeight;if(!w0)throw new Error('no image');const k=Math.min(1,1600/Math.max(w0,h0)),c=document.createElement('canvas');c.width=Math.round(w0*k);c.height=Math.round(h0*k);
+    const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);const R=Math.max(14,Math.round(Math.min(c.width,c.height)*.028));
+    for(const q of list){const cx=q.x/100*c.width,cy=q.y/100*c.height;g.beginPath();g.arc(cx,cy,R,0,7);g.fillStyle='#000';g.fill();g.lineWidth=Math.max(2,R*.18);g.strokeStyle='#fff';g.stroke();
+      g.fillStyle='#fff';g.font=`700 ${Math.round(R*1.05)}px -apple-system,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(q.n),cx,cy+1)}
+    const b64=c.toDataURL('image/jpeg',.82).split(',')[1],p=`uploads/${new Date().toISOString().slice(0,7)}/${nid('img')}.jpg`;
+    const r=await fetch(RAW(p,storeOf(board)),{method:'PUT',headers:{authorization:'Bearer '+at,accept:'application/vnd.github+json'},body:JSON.stringify({message:'tandem: pin feedback (app)',content:b64,branch:'main'})});
+    if(!r.ok)throw new Error(r.status);
+    const text=list.map(q=>`${q.n}. ${q.text||'(no note)'}`).join('\n');
+    addNote(text,x.task,[p],{...fbExtra(),pinFeedback:true,pins:list});pins=[];pinSave();pinStop();toast(list.length===1?'Sent 1 pin':`Sent ${list.length} pins`)}
+  catch(err){$('#lbPinGo').disabled=false;toast(J('Could not send, your pins are kept. Try again','送信できませんでした。ピンは残っています'))}}
 document.addEventListener('focusout',e=>{if(openId&&(e.target.id==='sTitle'||e.target.id==='sNotes'))commitSheet()});
 // manual: loads the first time it is opened; Esc or Close returns to the board
 const ROOT=PREVIEW?'../':DEMO?(DEMO.root||'../'):'',MANUAL=ROOT+'manual/index.html',DEMO_AT=ROOT+'demo-ja/';
