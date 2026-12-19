@@ -25,10 +25,13 @@ export default {
       expect(!Object.values(env.board(HACHI).notes).some(x => x.pinFeedback), 'pin note written to the Hachi repo');
       await p.click('#lbX'); await p.waitForTimeout(300);
     }],
-    ['On the Hachi tab, answer a Personal question with a picture', async (p, env) => {
+    ['On the Hachi tab, answer a Personal question with a picture (waits, then Send)', async (p, env) => {
       const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-attach="other:t-qp"]')]);
       await fc.setFiles({ name: 'shot.png', mimeType: 'image/png', buffer: png });
-      await until(() => env.uploads.length === 2 && Object.values(env.board(MAIN).notes).some(n => n.taskId === 't-qp' && !n.pinFeedback), 'no upload or answer saved');
+      await until(() => env.uploads.length === 2, 'no upload');
+      expect(!Object.values(env.board(MAIN).notes).some(n => n.taskId === 't-qp' && !n.pinFeedback), 'answered before Send');   // the picture waits in the box
+      await p.click('[data-othersend="t-qp"]');
+      await until(() => Object.values(env.board(MAIN).notes).some(n => n.taskId === 't-qp' && !n.pinFeedback), 'answer not saved after Send');
     }],
     ['The picture and the answer are both in the Personal repo', async (p, env) => {
       expect(env.uploads[1].repo === MAIN, 'picture went to ' + env.uploads[1].repo);
