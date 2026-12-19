@@ -1,0 +1,174 @@
+{
+ "t-1796579865769l": {
+  "after": [
+   "t-1796579886571q",
+   "t-1796579889336i"
+  ],
+  "ask": {
+   "for": [
+    "lucasmasuno"
+   ],
+   "id": "d1797634210566g",
+   "options": [
+    {
+     "desc": "カードを完了にします",
+     "label": "済みました"
+    },
+    {
+     "desc": "明日もう一度聞きます",
+     "label": "まだです"
+    }
+   ],
+   "q": "このタスクは済みましたか?",
+   "steps": [
+    {
+     "text": "Dash の Workstations でこの Mac を登録し、トークンをコピーします。"
+    },
+    {
+     "text": "Terminal で次を実行します。`bash ~/personal-automations/tools/hachi-worker/setup-mac.sh`"
+    },
+    {
+     "text": "トークンを貼り付け、Mac のパスワードを1回入力します。専用ユーザーの作成、ホームフォルダの保護、ワーカーの起動と確認まで自動で進みます。"
+    },
+    {
+     "text": "最後に Dash で「Run browser check」を1回押します。"
+    },
+    {
+     "text": "元に戻すときは次を実行し、Dash で Revoke します。`bash ~/personal-automations/tools/hachi-worker/setup-mac.sh --uninstall`"
+    }
+   ],
+   "v": 2,
+   "where": "mac",
+   "why": "Mac の管理者パスワードと Dash へのログインが必要なためです。"
+  },
+  "askedBy": "sync",
+  "board": "hachi",
+  "changeNote": "Mac ワーカーを1コマンドで設定するスクリプトを用意しました（あなたの実行待ち）",
+  "createdAt": "2026-12-06T17:57:46.710Z",
+  "createdBy": "claude",
+  "decidedBy": "lucasmasuno",
+  "doneAsk": true,
+  "est": {
+   "min": 30,
+   "size": "S"
+  },
+  "fit": "claude",
+  "gh": {
+   "h": "dcc7c3779ae2",
+   "n": 203,
+   "repo": "hachi-core"
+  },
+  "handoffFrom": "gemini",
+  "milestone": "M3",
+  "notes": "あなたの作業（約2分）: Dash > Workstations でこの Mac を登録してトークンをコピーし、Terminal で bash ~/personal-automations/tools/hachi-worker/setup-mac.sh を実行します。トークンを貼り付け、Mac のパスワードを1回入力すれば、専用ユーザー作成・ホームフォルダ保護（chmod 700）・ワーカー起動・確認まで自動で進みます。最後に Dash で Run browser check を1回押してください。戻し方: 同じコマンドに --uninstall を付けて実行し、Dash で Revoke。\nWhy it needs you: Mac の管理者パスワードと Dash へのログインが必要なためです。",
+  "owner": "me",
+  "pri": 2,
+  "project": "t-1796569948864w",
+  "repo": "hachi-core",
+  "requestedBy": "lucasmasuno",
+  "role": [
+   "system"
+  ],
+  "status": "waiting",
+  "steps": [
+   {
+    "text": "Dash の Workstations でこの Mac を登録し、トークンをコピーします。"
+   },
+   {
+    "text": "Terminal で次を実行します。`bash ~/personal-automations/tools/hachi-worker/setup-mac.sh`"
+   },
+   {
+    "text": "トークンを貼り付け、Mac のパスワードを1回入力します。専用ユーザーの作成、ホームフォルダの保護、ワーカーの起動と確認まで自動で進みます。"
+   },
+   {
+    "text": "最後に Dash で「Run browser check」を1回押します。"
+   },
+   {
+    "text": "元に戻すときは次を実行し、Dash で Revoke します。`bash ~/personal-automations/tools/hachi-worker/setup-mac.sh --uninstall`"
+   }
+  ],
+  "title": "[Agents M3.S] Mac に Hachi 専用ワーカーを設定する（専用ユーザー作成・ホーム保護・起動）",
+  "updatedAt": "2026-12-19T10:54:40.979Z",
+  "where": "mac"
+ },
+ "t-1797154751299o": {
+  "ask": {
+   "for": [
+    "lucasmasuno"
+   ],
+   "id": "d1797501894916w",
+   "options": [
+    {
+     "desc": "Close this card",
+     "label": "Done"
+    },
+    {
+     "desc": "Ask me again tomorrow",
+     "label": "Not yet"
+    }
+   ],
+   "q": "Have you done this?",
+   "steps": [
+    {
+     "link": "https://www.ossportal.dips.mlit.go.jp/portal/top?lang=en",
+     "text": "Open DIPS 2.0 and log in. Your login ID is in the account-opening email from DIPS (2 Dec)."
+    },
+    {
+     "text": "Choose drone registration and enter the maker, model and serial number."
+    },
+    {
+     "text": "Verify your ID with your My Number card (about ¥900) or passport (about ¥1,450). This may ask your iPhone to read the card's chip by NFC: hold the card to the top of the phone when asked."
+    },
+    {
+     "text": "Pay the fee."
+    },
+    {
+     "text": "The JU number comes by email; I'll pick it up and close this card."
+    }
+   ],
+   "v": 2,
+   "where": "phone",
+   "why": "the ID check and the fee are yours, and assistants never sign in with your password."
+  },
+  "askedBy": "sync",
+  "board": "personal",
+  "createdAt": "2026-12-13T09:39:13.035Z",
+  "createdBy": "claude",
+  "doneAsk": true,
+  "est": {
+   "min": 25,
+   "size": "S"
+  },
+  "fit": "either",
+  "milestone": "M1",
+  "needs": [
+   "t-1797154731042c"
+  ],
+  "notes": "Already done: your DIPS 2.0 account was opened on 2 Dec 2026 (email 「アカウント開設完了のお知らせ」 from DIPS in Gmail; your login ID is in that email). No application or JU number has arrived since, so the drone itself is not registered yet.\nLeft to do (about 15 min): log in to DIPS 2.0 → 無人航空機の登録 (register the drone) → maker, model, serial number → ID check with your My Number card (about ¥900) or passport (about ¥1,450) → pay. The JU number comes by email; I'll pick it up and close this card.\n\nOnly if the drone weighs 100 g or more. On DIPS 2.0 (https://www.ossportal.dips.mlit.go.jp/portal/top?lang=en): create an account, register the drone (maker, model, serial number), verify your ID online with your My Number card (cheapest, about ¥900) or passport (about ¥1,450), pay. You get a registration number starting with JU; valid 3 years. Tell me the number is in, and I'll mark this done.\nWhy it needs you: the ID check and the fee are yours, and assistants never sign in with your password.",
+  "owner": "me",
+  "pri": 2,
+  "project": "t-1797154731042c",
+  "status": "waiting",
+  "steps": [
+   {
+    "link": "https://www.ossportal.dips.mlit.go.jp/portal/top?lang=en",
+    "text": "Open DIPS 2.0 and log in. Your login ID is in the account-opening email from DIPS (2 Dec)."
+   },
+   {
+    "text": "Choose drone registration and enter the maker, model and serial number."
+   },
+   {
+    "text": "Verify your ID with your My Number card (about ¥900) or passport (about ¥1,450). This may ask your iPhone to read the card's chip by NFC: hold the card to the top of the phone when asked."
+   },
+   {
+    "text": "Pay the fee."
+   },
+   {
+    "text": "The JU number comes by email; I'll pick it up and close this card."
+   }
+  ],
+  "title": "[Drone M1.1] Register the drone on DIPS 2.0",
+  "updatedAt": "2026-12-19T10:54:40.979Z",
+  "where": "phone"
+ }
+}
