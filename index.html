@@ -230,7 +230,7 @@ a.chip{text-decoration:none}
 .man .top{display:flex;align-items:center;gap:8px;padding:12px 16px}.man .top b{flex:1;font-size:17px}
 .man .top a{text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box}
 .man iframe{flex:1;width:100%;border:0;border-radius:22px 22px 0 0;background:var(--wbg)}
-.only{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:-8px 6px 8px;font-size:13px;color:var(--ink2);cursor:pointer;user-select:none}
+.only{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 6px 8px;font-size:13px;color:var(--ink2);cursor:pointer;user-select:none}
 .only input{appearance:none;width:30px;height:18px;border-radius:9px;background:color-mix(in srgb,var(--ink) 18%,transparent);position:relative;margin:0;cursor:pointer;transition:background .2s}
 .only input::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--wbg);transition:transform .2s}
 .only input:checked{background:var(--ink)}.only input:checked::after{transform:translateX(12px)}
@@ -243,9 +243,9 @@ a.chip{text-decoration:none}
   <div class="top"><h1>Tandem</h1></div>
   <div class="sync" id="sync">Connecting…</div>
   <section class="card glass signin" id="signin"><p class="why" id="sWhy" hidden></p><p id="sMsg">Sign in with GitHub to open your board.</p><div class="acts"><a class="btn lq" id="sInvite" hidden target="_blank" rel="noopener">Open my invite on GitHub</a><button class="btn lq" id="login">Sign in with GitHub</button></div></section>
+  <label class="only" id="only" hidden><input type="checkbox" role="switch"> <span>This tab only</span></label>
   <div class="seg glass" id="seg"><button class="lq on" data-b="personal">Personal</button><button class="lq" data-b="hachi">Hachi</button><button class="lq" data-b="work" hidden>Work</button></div>
 
-  <label class="only" id="only" hidden><input type="checkbox" role="switch"> <span>This tab only</span></label>
   <div class="seg glass mini" id="view" hidden><button class="lq on" data-vw="list">Board</button><button class="lq" data-vw="projects">Projects</button></div>
   <div id="asks"></div>
   <div id="projects"></div>

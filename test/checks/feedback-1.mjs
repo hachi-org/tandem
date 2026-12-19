@@ -25,6 +25,11 @@ export default {
       expect(/At the Mac/.test(await card.innerText()), 'where chip');
       await card.screenshot({ path: new URL('../../shots/signin-steps.png', import.meta.url).pathname });
     }],
+    ['The switch sits above the board tabs', async p => {
+      const o = await p.locator('#only').boundingBox(), seg = await p.locator('#seg').boundingBox();
+      expect(o && o.y + o.height <= seg.y, `switch ${o && o.y}, tabs ${seg.y}`);
+      await p.locator('#seg').screenshot({ path: new URL('../../shots/only-tabs.png', import.meta.url).pathname });
+    }],
     ['The switch keeps only this tab\'s', async p => {
       await p.locator('#only').click();
       const t = await p.locator('#asks').innerText();
