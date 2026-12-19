@@ -5,7 +5,7 @@ const HACHI = 'hachi-org/tandem-hachi';
 const all = JSON.parse(fs.readFileSync(new URL('../fixture/board.json', import.meta.url)));
 const hachi = { meta: { people: { lucasmasuno: { name: 'Lucas' }, 'blau-catsup': { name: 'Blau', areas: ['architecture'] } } },
   tasks: Object.fromEntries(Object.entries(all.tasks).filter(([, t]) => t.board === 'hachi')), notes: {} };
-const add = async (p, title) => { await p.fill('#addin', title); await p.press('#addin', 'Enter'); await p.waitForTimeout(900); };
+const add = async (p, title) => { await p.fill('#addin', title); await p.click('#add button[type=submit]'); await p.waitForTimeout(900); };
 const find = (b, title) => b && Object.values(b.tasks).find(t => t.title === title);
 export default {
   title: 'Requests go to the requester\'s assistant',
