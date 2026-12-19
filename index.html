@@ -59,6 +59,7 @@ textarea:focus,input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 15%
 .gh{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 14px;font-weight:500;font-size:13px;color:var(--ink2);cursor:pointer;user-select:none}
 .gh .n{margin-left:auto;font-weight:600;color:var(--ink3)}
 .gh i{width:8px;height:8px;border-radius:50%}
+.gh.fold{border-top:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
 .row{display:flex;align-items:flex-start;gap:10px;padding:11px 16px;border-top:1px solid color-mix(in srgb,var(--ink) 7%,transparent);cursor:pointer}
 .row:first-of-type{border-top:0}
 .row .tx{flex:1}
@@ -354,7 +355,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now=()=>new Date().toISOString();
 const ago=iso=>{const s=(Date.now()-Date.parse(iso))/1000;if(!(s>=0))return'';if(s<60)return J('just now','たった今');if(s<3600)return Math.round(s/60)+J(' min ago','分前');if(s<86400)return Math.round(s/3600)+J(' h ago','時間前');return new Date(iso).toLocaleDateString(LOC,{month:'short',day:'numeric'})};
-let db=null,tasks=[],notes=[],board='personal',openId=null,collapsed={done:true};
+let db=null,tasks=[],notes=[],board='personal',openId=null,collapsed={done:true,'closed-proj':true,'closed-done':true};
 let view='list';
 let openWait={};   // Waiting on <person> groups the reader opened
 let views={};   // view per board: list (Board) or projects
@@ -427,11 +428,12 @@ function render(){
     if(k==='someday'||k==='doing')return''; // To do also holds work in progress (top, tagged) and Someday (bottom, tagged)
     const sd=t=>t.status==='doing'?-1:t.status==='someday'?1:0,mine=isOwner()?[]:myAreas(),ar=t=>areaOf(t).some(a=>mine.includes(a))?0:1;
     let items=list.filter(t=>(t.status||'todo')===k||(k==='todo'&&(t.status==='someday'||t.status==='doing')));
-    items.sort(k==='done'?(a,b)=>(a.doneAt<b.doneAt?1:-1):(a,b)=>sd(a)-sd(b)||ar(a)-ar(b)||(a.pri||2)-(b.pri||2)||(a.updatedAt<b.updatedAt?1:-1));
-    if(k==='done')items=items.slice(0,20);
-    if(!items.length&&k!=='todo')return'';
-    const shut=collapsed[k];
-    return `<section class="group glass"><div class="gh" data-g="${k}" role="button" tabindex="0" aria-expanded="${!shut}"><i style="background:${c}"></i>${L(name)}<span class="n">${items.length} ${shut?'›':'⌄'}</span></div>${shut?'':items.length?items.map(t=>ar(t)?row(t):row(t).replace('<div class="tx">',`<div class="tx"><div class="chips">${areaChips(t)}</div>`)).join(''):`<div class="empty">${J('Nothing to do. Add a task below.','やることはありません。下の入力欄から追加できます。')}</div>`}</section>`}).join('');
+    items.sort(k==='done'?(a,b)=>doneTime(b)-doneTime(a):(a,b)=>sd(a)-sd(b)||ar(a)-ar(b)||(a.pri||2)-(b.pri||2)||(a.updatedAt<b.updatedAt?1:-1));
+    let old=[];if(k==='done'){old=items.filter(oldDone);items=items.filter(t=>!oldDone(t))}   // Done keeps the last 7 days; older ones fold into one row
+    if(!items.length&&!old.length&&k!=='todo')return'';
+    const shut=collapsed[k],oshut=collapsed['closed-done'];
+    const older=old.length?`<div class="gh fold" data-g="closed-done" role="button" tabindex="0" aria-expanded="${!oshut}">${J('Older','それ以前')} · ${old.length}<span class="n">${oshut?'›':'⌄'}</span></div>${oshut?'':old.map(row).join('')}`:'';
+    return `<section class="group glass"><div class="gh" data-g="${k}" role="button" tabindex="0" aria-expanded="${!shut}"><i style="background:${c}"></i>${L(name)}<span class="n">${items.length||!old.length?items.length:J(old.length+' older','以前 '+old.length)} ${shut?'›':'⌄'}</span></div>${shut?'':(items.length?items.map(t=>ar(t)?row(t):row(t).replace('<div class="tx">',`<div class="tx"><div class="chips">${areaChips(t)}</div>`)).join(''):old.length?'':`<div class="empty">${J('Nothing to do. Add a task below.','やることはありません。下の入力欄から追加できます。')}</div>`)+older}</section>`}).join('');
 }
 // ---- projects: project card -> milestones -> tasks; what waits on what; usage left -------------------
 const SC={done:'var(--done)',doing:'var(--ink)',waiting:'var(--wait)',blocked:'var(--block)',todo:'color-mix(in srgb,var(--ink) 22%,transparent)'};
@@ -470,14 +472,16 @@ function projects(){
   const down={};for(const t of tasks)if(t.status!=='done')for(const i of waits(t))(down[i]=down[i]||[]).push(t.id);
   const reach=(i,seen=new Set())=>{for(const k of down[i]||[])if(!seen.has(k)){seen.add(k);reach(k,seen)}return seen};
   const live=t=>t.claim&&t.claim.until>now();
-  const ps=tasks.filter(t=>ofBoard(t)&&t.kind==='project').sort((a,b)=>(a.status==='done')-(b.status==='done')||(a.pri||2)-(b.pri||2));
-  return capacity()+ps.map(p=>{
+  // open projects by priority, then closed ones newest first; closed more than 7 days ago fold into one Closed row
+  const all=tasks.filter(t=>ofBoard(t)&&t.kind==='project').sort((a,b)=>(a.status==='done')-(b.status==='done')||(a.status==='done'?doneTime(b)-doneTime(a):(a.pri||2)-(b.pri||2)));
+  const ps=all.filter(p=>!oldDone(p)),closed=all.filter(oldDone),cshut=collapsed['closed-proj'];
+  const card=p=>{
     const kids=tasks.filter(t=>t.project===p.id);
     const cnt=k=>kids.filter(t=>(t.status||'todo')===k).length;
     const parked=[...(p.needs||[]),...(p.after||[])].filter(i=>!done(i));
     const after=parked.map(i=>esc(short(byId[i]||{title:i}))).join(J(', ','、'));
     const sub=parked.length?J(`Starts after ${after}`,`「${after}」の完了後に開始`):
-      J(`${cnt('done')} of ${kids.length} done`,`${kids.length}件中${cnt('done')}件完了`)+(cnt('doing')?J(` · ${cnt('doing')} in progress`,` · 進行中${cnt('doing')}件`):'')+(cnt('waiting')?J(` · ${cnt('waiting')} waiting on you`,` · 回答待ち${cnt('waiting')}件`):'');
+      J(`${cnt('done')} of ${kids.length} done`,`${kids.length}件中${cnt('done')}件完了`)+(cnt('doing')?J(` · ${cnt('doing')} in progress`,` · 進行中${cnt('doing')}件`):'')+(cnt('waiting')?J(` · ${cnt('waiting')} waiting on you`,` · 回答待ち${cnt('waiting')}件`):'')+(p.status==='done'&&doneTime(p)?J(` · closed ${ago(p.doneAt||p.updatedAt)}`,` · ${ago(p.doneAt||p.updatedAt)}に完了`):'');
     const bar=kids.length?`<div class="pbar">${['done','doing','waiting','blocked'].map(k=>cnt(k)?`<i style="width:${cnt(k)/kids.length*100}%;background:${SC[k]}"></i>`:'').join('')}</div>`:'';
     const shut=collapsed['p:'+p.id]??(p.status==='done'||parked.length>0||(kids.length>0&&cnt('done')===kids.length));
     let body='';
@@ -499,7 +503,8 @@ function projects(){
       const nx=kids.filter(t=>(t.status==='todo'||t.status==='doing')&&!waits(t).length&&!live(t)).sort((a,b)=>reach(b.id).size-reach(a.id).size||(a.pri||2)-(b.pri||2))[0];
       if(nx)body+=`<div class="next">${J('Next up','次の作業')}: <b>${esc(short(nx))}</b>${reach(nx.id).size?J(` · unblocks ${reach(nx.id).size}`,` · 後続${reach(nx.id).size}件`):''}</div>`;
     }
-    return`<section class="proj glass"><div class="ph" data-pg="${esc(p.id)}" role="button" tabindex="0" aria-expanded="${!shut}">${p.slug?`<button class="btn ghost lq res" data-res="${esc(p.id)}">${L('Result')}</button>`:''}<div class="pt">${esc(pTitle(p))}${p.code?` ${codeChip(p)}`:''}${p.phase?` <span class="chip">${esc(L(p.phase))}</span>`:''}<span>${shut?'›':'⌄'}</span></div><div class="sub">${sub}</div>${bar}</div>${body}</section>`}).join('');
+    return`<section class="proj glass"><div class="ph" data-pg="${esc(p.id)}" role="button" tabindex="0" aria-expanded="${!shut}">${p.slug?`<button class="btn ghost lq res" data-res="${esc(p.id)}">${L('Result')}</button>`:''}<div class="pt">${esc(pTitle(p))}${p.code?` ${codeChip(p)}`:''}${p.phase?` <span class="chip">${esc(L(p.phase))}</span>`:''}<span>${shut?'›':'⌄'}</span></div><div class="sub">${sub}</div>${bar}</div>${body}</section>`};
+  return capacity()+ps.map(card).join('')+(closed.length?`<button class="more glass" data-g="closed-proj" aria-expanded="${!cshut}">${J('Closed','完了済み')} · ${closed.length}<span>${cshut?'›':'⌄'}</span></button>${cshut?'':closed.map(card).join('')}`:'');
 }
 // ---- a project's result page: projects/<slug>/RESULT.md, rebuilt by project-sync; feedback goes back as a note ----
 let resId=null;
@@ -562,6 +567,8 @@ function closeHist(){hist=null;$('#hist').classList.remove('show');document.body
 // a question in the style Claude asks: options with a short description, the recommended one first, plus "Other"
 // ---- Someday: parked tasks; once a day at most, the oldest due one comes back as a question ----
 const DAY=864e5;
+// when a card was finished (cards without doneAt: their last change); done more than 7 days ago folds away
+const doneTime=t=>Date.parse(t.doneAt||t.updatedAt||t.createdAt||'')||0,oldDone=t=>t.status==='done'&&Date.now()-doneTime(t)>7*DAY;
 const sdNext=t=>Date.parse((t.someday||{}).nextAsk||'')||((Date.parse(t.updatedAt||'')||0)+7*DAY);
 function somedayDue(){
   const today=new Date().toDateString();
@@ -809,7 +816,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.res){e.stopPropagation();return openResult(b.dataset.res)}
   if(b.id==='rsX')return closeResult();
   if(b.id==='rsSend'){const v=$('#rsIn').value.trim();if(v&&resId){$('#rsIn').value='';addNote(v,resId,null,{feedback:true});toast(J('Feedback sent','フィードバックを送りました'))}return}
-  if(b.dataset.pg){const k='p:'+b.dataset.pg,el=b.closest('.proj');collapsed[k]=!(el&&el.querySelector('.ms,.next')?true:false);return render()}
+  if(b.dataset.pg){collapsed['p:'+b.dataset.pg]=b.getAttribute('aria-expanded')==='true';return render()}   // tap flips the header's own open state
   if(b.dataset.pid)return openSheet(b.dataset.pid);
   if(b.dataset.b){if(pending.length&&(b.dataset.b==='work')!==(board==='work'))return toast(J('Still saving, try again in a moment','保存中です。少ししてからもう一度お試しください'));return setBoard(b.dataset.b)}
   if(b.dataset.g){collapsed[b.dataset.g]=!collapsed[b.dataset.g];return render()}
