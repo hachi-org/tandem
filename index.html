@@ -746,7 +746,7 @@ function addTask(title){const id=nid('t');change('add task',d=>{d.tasks[id]={tit
 // notes go to the assistant; whichever of Claude or Gemini is free picks them up
 function uatContext(){return{uat:true,screen:(document.querySelector('#view .on')||{}).dataset?.vw||'list',board,open:openId||resId||'',size:innerWidth+'x'+innerHeight,ua:navigator.userAgent.slice(0,120)}}
 function uatSend(paths){const v=$('#uatIn').value.trim();if(!v&&!(paths&&paths.length))return toast('Write what you noticed first');$('#uatIn').value='';$('#uat').classList.remove('show');addNote(v||'Screenshot',(openId||resId||''),paths||[],uatContext());toast('Feedback sent, thank you')}
-function addNote(text,taskId,images,extra){const id=nid('n');change('note',d=>{d.notes[id]={text,taskId:taskId||'',board,by:'me',to:'',state:'queued',createdAt:ts(),...(ME?{who:ME}:{}),...(images&&images.length?{images}:{}),...(extra||{})}});if(!extra)toast(J('Sent','送信しました'))}
+function addNote(text,taskId,images,extra){const id=nid('n'),b=taskId&&tasks.some(x=>x.id===taskId)?boardOf(taskId):board;change('note',d=>{d.notes[id]={text,taskId:taskId||'',board:b,by:'me',to:'',state:'queued',createdAt:ts(),...(ME?{who:ME}:{}),...(images&&images.length?{images}:{}),...(extra||{})}},b);if(!extra)toast(J('Sent','送信しました'))}
 // images: shrunk on the phone, stored in the private repo under uploads/, shown through the API with the user's token
 const RAW=(p,k='main')=>`https://api.github.com/repos/${STORES.find(s=>s.key===k).repo}/contents/${p.split('/').map(encodeURIComponent).join('/')}`;
 // a file lives in the repo of the card it belongs to (CLI file_store): visuals/<task>, projects/<slug>, a note's uploads
@@ -759,9 +759,9 @@ function imgUrl(p){if(board==='work')return Promise.reject(new Error('work'));co
 function loadImgs(root){for(const im of (root||document).querySelectorAll('img[data-src]:not([src])'))imgUrl(im.dataset.src).then(u=>{im.src=u}).catch(()=>{})}
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82).split(',')[1])};im.onerror=no;im.src=u})}
 let attachFor=null;
-async function upload(files){if(board==='work')return toast("Pictures can't be attached on Work");const at=await token();if(!at)return showSignin();const paths=[];toast(J('Uploading '+files.length+' image'+(files.length>1?'s':'')+'…','画像'+files.length+'枚をアップロード中…'));
+async function upload(files){if(board==='work')return toast("Pictures can't be attached on Work");const at=await token();if(!at)return showSignin();const paths=[],ub=attachFor.startsWith('other:')?boardOf(attachFor.slice(6)):attachFor==='fb'&&resId?boardOf(resId):board;toast(J('Uploading '+files.length+' image'+(files.length>1?'s':'')+'…','画像'+files.length+'枚をアップロード中…'));
   for(const f of files){try{const b64=await shrink(f),d=new Date(),p=`uploads/${d.toISOString().slice(0,7)}/${nid('img')}.jpg`;
-    const r=await fetch(RAW(p,storeOf(board)),{method:'PUT',headers:{authorization:'Bearer '+at,accept:'application/vnd.github+json'},body:JSON.stringify({message:'tandem: image (app)',content:b64,branch:'main'})});
+    const r=await fetch(RAW(p,storeOf(ub)),{method:'PUT',headers:{authorization:'Bearer '+at,accept:'application/vnd.github+json'},body:JSON.stringify({message:'tandem: image (app)',content:b64,branch:'main'})});
     if(r.ok)paths.push(p)}catch(e){}}
   if(!paths.length)return toast(J('Upload failed, try again','アップロードできませんでした。もう一度お試しください'));
   const n=paths.length+' image'+(paths.length>1?'s':'');
