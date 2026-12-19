@@ -26,7 +26,7 @@ body{margin:0;color:var(--ink);font:15px/1.45 var(--f);background:var(--wbg);ove
  radial-gradient(90% 60% at 0% 0%,var(--w1),transparent 60%),radial-gradient(70% 50% at 100% 100%,var(--w3),transparent 70%),var(--wbg)}
 /* the light comes from the top-left, like a star in the references; fine film grain over everything */
 .wall::after{content:"";position:absolute;inset:0;opacity:var(--grain);mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.wrap{max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 140px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(170px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .glass{border-radius:22px!important;background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4);border:1px solid var(--edge);box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.06)),0 10px 30px var(--rim);border-radius:26px}
 h1{font:700 30px/1.15 var(--f);letter-spacing:-.4px;margin:6px 4px 4px}
 .top{display:flex;align-items:flex-end;gap:12px;justify-content:space-between}
@@ -167,7 +167,7 @@ body.lock{overflow:hidden}
 .uat .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 /* Flow v2: flag a question to decide together (icon only), its meta line, the Decide together group on Board */
 .flag{float:right;width:32px;height:32px;margin:-4px -4px 0 8px;border-radius:999px;border:0;background:none;color:var(--ink3);font-size:17px;line-height:32px;cursor:pointer}.flag.on{color:var(--block)}
-.ask .meta{margin:-8px 2px 10px}.ask .ctx{font-size:13px;color:var(--ink2);margin:-6px 2px 10px}
+.ask .meta{margin:-8px 2px 10px}.ask .ctx{font-size:13px;color:var(--ink2);margin:-6px 2px 10px;white-space:pre-line}.ask .steps{font-size:14px;margin:-2px 2px 12px;padding-left:22px}.ask .steps li{margin:6px 0;overflow-wrap:anywhere}.ask .steps a{color:inherit;font-weight:600}.ask .steps code{display:block;margin:4px 0 2px;padding:6px 9px;border-radius:8px;font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow-wrap:anywhere}.ask .lbl{font-size:13px;margin:0 2px 6px;color:var(--ink2)}.ask .lbl b{color:var(--ink);font-weight:600}.ask .lbl.why{margin:-2px 2px 12px}.ask .lbl.why b{display:block;margin-bottom:2px}.ask .from.bd{font-weight:600;color:var(--ink2)}.ask details.dmore{margin:-4px 2px 12px;font-size:13px;color:var(--ink2)}.ask details.dmore summary{cursor:pointer;font-weight:600;color:var(--ink);padding:4px 0;list-style:none}.ask details.dmore summary::-webkit-details-marker{display:none}.ask details.dmore summary::after{content:' ›';display:inline-block;transition:transform .2s}.ask details.dmore[open] summary::after{transform:rotate(90deg)}.ask details.dmore .steps{font-size:13px;margin:4px 0 0}
 .steer .acts{display:flex;justify-content:flex-end;margin-top:8px}
 .signin{display:none;margin:0 0 16px;padding:16px}.signin.show{display:block}.signin p{margin:0 0 12px;color:var(--ink2)}
 .signin .why{color:var(--ink);font-weight:600}.signin .acts{display:flex;flex-wrap:wrap;gap:8px}.signin a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
@@ -229,6 +229,10 @@ a.chip{text-decoration:none}
 .man .top{display:flex;align-items:center;gap:8px;padding:12px 16px}.man .top b{flex:1;font-size:17px}
 .man .top a{text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box}
 .man iframe{flex:1;width:100%;border:0;border-radius:22px 22px 0 0;background:var(--wbg)}
+.only{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:-8px 6px 8px;font-size:13px;color:var(--ink2);cursor:pointer;user-select:none}
+.only input{appearance:none;width:30px;height:18px;border-radius:9px;background:color-mix(in srgb,var(--ink) 18%,transparent);position:relative;margin:0;cursor:pointer;transition:background .2s}
+.only input::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--wbg);transition:transform .2s}
+.only input:checked{background:var(--ink)}.only input:checked::after{transform:translateX(12px)}
 .seg .badge{display:inline-block;min-width:16px;padding:0 5px;margin-left:4px;border-radius:8px;font-size:11px;line-height:16px;background:var(--ink);color:var(--wbg);font-weight:600}
 </style></head>
 <body>
@@ -240,19 +244,19 @@ a.chip{text-decoration:none}
   <section class="card glass signin" id="signin"><p class="why" id="sWhy" hidden></p><p id="sMsg">Sign in with GitHub to open your board.</p><div class="acts"><a class="btn lq" id="sInvite" hidden target="_blank" rel="noopener">Open my invite on GitHub</a><button class="btn lq" id="login">Sign in with GitHub</button></div></section>
   <div class="seg glass" id="seg"><button class="lq on" data-b="personal">Personal</button><button class="lq" data-b="hachi">Hachi</button><button class="lq" data-b="work" hidden>Work</button></div>
 
+  <label class="only" id="only" hidden><input type="checkbox" role="switch"> <span>This tab only</span></label>
   <div class="seg glass mini" id="view" hidden><button class="lq on" data-vw="list">Board</button><button class="lq" data-vw="projects">Projects</button></div>
   <div id="asks"></div>
   <div id="projects"></div>
   <section class="card glass" id="queue">
     <div class="qhead" id="qhead" role="button" tabindex="0" aria-label="Open history"><span class="dot"></span><b>Assistant</b><span id="qcount"></span></div>
     <ul class="qlist" id="qlist"></ul>
-    <div class="compose"><button class="btn ghost lq att" data-attach="" aria-label="Add image">＋</button><textarea id="qin" rows="1" placeholder="Ask, request or add a task…"></textarea><button class="btn lq" id="qsend">Send</button></div>
   </section>
 
   <div id="groups"></div>
 </div>
 
-<form class="bar glass" id="add"><input id="addin" placeholder="New task" autocomplete="off" enterkeyhint="done"><button class="btn lq" type="submit">Add</button></form>
+<form class="bar glass" id="add"><button class="btn ghost lq att" type="button" data-attach="new" aria-label="Add image">＋</button><input id="addin" placeholder="New task" autocomplete="off" enterkeyhint="done"><button class="btn lq" type="submit">Add</button></form>
 
 <div class="sheet-back" id="back"><div class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-label="Task">
   <div class="stop"><span class="grab"></span><button class="btn ghost lq" id="sTop">Close</button></div>
@@ -309,7 +313,7 @@ const DEMO=window.TANDEM_DEMO||null;
 // tables below go through L(), and the page's own static words are swapped once here.
 const JA=DEMO&&DEMO.lang==='ja'?{
   'Connecting…':'接続中…','Personal':'プライベート','Work':'仕事','Board':'ボード','Projects':'プロジェクト','Assistant':'アシスタント',
-  'Add image':'画像を追加','Ask, request or add a task…':'依頼やメモを入力…','Send':'送信','New task':'新しいタスク','Add':'追加',
+  'Add image':'画像を追加','Ask, request or add a task…':'依頼やメモを入力…','Send':'送信','This tab only':'このタブのみ','New task':'新しいタスク','Add':'追加',
   'Task':'タスク','Close':'閉じる','Title':'タイトル','Status':'状態','Details':'詳細','Anything worth knowing':'補足があれば入力',
   'Note about this task':'このタスクへのメモ','More':'その他の設定','Who':'担当','Priority':'優先度','Delete':'削除','Image':'画像',
   'Previous':'前へ','Next':'次へ','Project result':'プロジェクトの結果','Result':'結果','Feedback on this project…':'このプロジェクトへのフィードバック…',
@@ -399,18 +403,21 @@ function render(){
   const replies=q.filter(n=>n.by!=='me').slice(0,3);
   $('#qcount').textContent=pending.length?J(pending.length+' waiting','対応待ち '+pending.length+'件'):J('All answered','すべて対応済み');
   // Questions from EVERY board sit at the top (a decision on the other tab must not hide); tabs show counts.
-  const open=t=>askOf(t)&&(!t.decision||t.status==='someday')&&t.status!=='done';
+  const open0=t=>askOf(t)&&(!t.decision||t.status==='someday')&&t.status!=='done';
+  const onlyTab=LS.getItem('tandem.only')==='1',elsewhere=tasks.some(t=>open0(t)&&!ofBoard(t));
+  $('#only').hidden=!elsewhere&&!onlyTab;$('#only span').textContent=L('This tab only');$('#only input').checked=onlyTab;
+  const open=t=>open0(t)&&(!onlyTab||ofBoard(t));
   const steer=tasks.filter(t=>t.steering&&open(t));
   const BN={personal:L('Personal'),hachi:'Hachi',work:L('Work')};
   // Board top: Decide together (flagged, every board), then your questions, then questions waiting on others, folded
-  const card=t=>`<section class="ask glass${canAnswer(t)?'':' other'}" data-tid="${esc(t.id)}">${flagBtn(t)}${ofBoard(t)?'':`<div class="from">${BN[t.board||'personal']||esc(t.board)}</div>`}${askBlock(t,true)}</section>`;
+  const card=t=>`<section class="ask glass${canAnswer(t)?'':' other'}" data-tid="${esc(t.id)}">${flagBtn(t)}<div class="from bd">${BN[t.board||'personal']||esc(t.board)}</div>${askBlock(t,true)}</section>`;
   const mineQ=tasks.filter(t=>open(t)&&!t.steering&&canAnswer(t)).sort((a,b)=>(ofBoard(b)-ofBoard(a))||((a.pri||2)-(b.pri||2)));
   const wait={};tasks.filter(t=>open(t)&&!t.steering&&!canAnswer(t)).forEach(t=>{const k=waitingOn(t);(wait[k]=wait[k]||[]).push(t)});
   const more=Object.keys(wait).length>0,hd=(s,n)=>`<h3>${s} · ${n}</h3>`;
   $('#asks').innerHTML=(steer.length?hd(J('Decide together','相談事項'),steer.length)+decideTogether(steer,BN):'')
     +(steer.length||more?hd(J('Questions for you','あなた宛ての質問'),mineQ.length)+(mineQ.length?'':`<section class="group glass"><div class="empty">${J('Nothing waiting on you.','回答待ちの質問はありません。')}</div></section>`):'')+mineQ.map(card).join('')
     +Object.entries(wait).map(([k,l])=>`<button class="more glass" data-wait="${esc(k)}" aria-expanded="${!!openWait[k]}">${J('Waiting on '+esc(k),esc(k)+'の回答待ち')}<span>${J(l.length+' question'+(l.length>1?'s':''),l.length+'件')} ${openWait[k]?'⌄':'›'}</span></button>${openWait[k]?l.map(card).join(''):''}`).join('');
-  document.querySelectorAll('#seg button').forEach(b=>{const n=tasks.filter(t=>open(t)&&!t.steering&&canAnswer(t)&&(t.board||'personal')===b.dataset.b).length;
+  document.querySelectorAll('#seg button').forEach(b=>{const n=tasks.filter(t=>open0(t)&&!t.steering&&canAnswer(t)&&(t.board||'personal')===b.dataset.b).length;
     b.innerHTML=(BN[b.dataset.b]||b.dataset.b)+(n?` <span class="badge">${n}</span>`:'')});
   const line=n=>{const t=n.taskId&&tasks.find(x=>x.id===n.taskId);return `<li><span class="who ${who(n)[1]}">${who(n)[0]}</span><span class="t">${esc(n.text)}${imgs(n)}<span class="m">${t?J('On “'+esc(t.title)+'” · ','「'+esc(t.title)+'」について · '):''}${ago(n.createdAt)}${state(n)}</span></span>${n.by==='me'&&n.state==='queued'&&((n.who?n.who===ME:isOwner()))?`<button data-unq="${esc(n.id)}" aria-label="${J('Remove note','メモを取り消す')}">×</button>`:''}</li>`};
   $('#qlist').innerHTML=[...pending,...replies].map(line).join('');setTimeout(()=>loadImgs(),0);
@@ -588,6 +595,12 @@ async function loadPr(u){
     const body=String(j.body||'').split('\n').map(l=>l.replace(/^[#>*\-\s]+/,'').trim()).filter(l=>l&&!/Generated with|Co-Authored-By|^Closes #/i.test(l)).slice(0,4).join('\n');
     prInfo[u]={title:j.title||'',body};
     document.querySelectorAll('.rel[data-rel]').forEach(el=>{const t=tasks.find(x=>x.id===el.dataset.rel),q=t&&askOf(t);if(q&&prsOf(t).includes(u))el.outerHTML=relBlock(t,q)})}catch(e){}}
+// steps only the user can do: a numbered guide with direct links (https only), set by project-sync from the task's steps
+// a Done question: bold "To do" with numbered steps, then a short bold "Why an assistant can't" line (in the card's board language)
+function doneBody(m,hj){const more=(Array.isArray(m.more)?m.more:[]).map(x=>typeof x==='string'?{text:x}:x||{}).filter(x=>x.text);
+  return`${(m.steps||[]).length?`<div class="lbl"><b>${hj?'やること':'To do'}</b></div>${stepsBlock(m)}`:''}<div class="lbl why"><b>${hj?'アシスタントができない理由':"Why an assistant can't"}</b><span>${esc(String(m.why||'').replace(/^[a-z]/,c=>c.toUpperCase()))}</span></div>${more.length?`<details class="dmore"><summary>${hj?'詳しく':'Details'}</summary><ul class="steps">${more.map(x=>`<li>${mdInline(String(x.text))}${x.link&&/^https:\/\//.test(x.link)?` <a href="${esc(x.link)}" target="_blank" rel="noopener">${hj?'開く':'Open'}</a>`:''}</li>`).join('')}</ul></details>`:''}`}
+function stepsBlock(m){const st=(Array.isArray(m.steps)?m.steps:[]).map(x=>typeof x==='string'?{text:x}:x||{}).filter(x=>x.text);if(!st.length)return'';
+  return`<ol class="steps">${st.map(x=>`<li>${mdInline(String(x.text))}${x.link&&/^https:\/\//.test(x.link)?` <a href="${esc(x.link)}" target="_blank" rel="noopener">${J('Open','開く')}</a>`:''}</li>`).join('')}</ol>`}
 function askBlock(t,withTitle){
   const a=askOf(t);if(!a)return'';
   if(t.decision&&t.status!=='someday'){const by=t.decidedBy&&t.decidedBy!==ME?esc(pname(t.decidedBy)):J('You','自分');return`<div class="answered">${J(by+' answered',by+'の回答')}: <b>${esc(t.decision)}</b></div>`}
@@ -595,10 +608,10 @@ function askBlock(t,withTitle){
   if(!canAnswer(t))return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}<div class="q">${esc(a.q)}</div>${codeOf(t)?`<div class="chips meta">${codeChip(t)}</div>`:''}${withTitle?vis(t,'t:'+t.id):''}<div class="answered">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</div>`;
   const forLine=f.length&&!f.includes(ME||HOME)?`<div class="from">${J('For '+esc(f.map(pname).join(', ')),esc(f.map(pname).join('、'))+'への質問')}</div>`:'';
   const sel=picks[t.id]||[];
-  const m=t.ask||{},meta=codeChip(t)+[...(Array.isArray(m.role)?m.role:[]).map(areaName),m.size,L(m.door)].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
-  return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}${forLine}<div class="q">${esc(a.q)}</div>${meta?`<div class="chips meta">${meta}</div>`:''}${m.ctx?`<div class="ctx">${esc(m.ctx)}</div>`:''}${relBlock(t,a)}${withTitle?vis(t,'t:'+t.id):''}<div class="opts">${a.options.map((o,i)=>{const on=sel.includes(o.label),im=o.image&&String(o.image);
-    const body=`<b>${esc(a.plain?L(o.label):o.label)}${i===0&&a.options.length>1&&!a.plain?`<i>${J('Recommended','おすすめ')}</i>`:''}${a.multi?'<span class="ck"></span>':''}</b>${o.desc?`<span>${esc(o.desc)}</span>`:''}`;
-    return`<button class="opt lq ${i===0&&a.options.length>1&&!a.plain?'rec':''} ${on?'on':''} ${im?'hasimg':''}" data-opt="${esc(o.label)}" data-task="${esc(t.id)}" ${a.multi?`aria-pressed="${on}"`:''}>${im?`<div>${body}</div><span class="othumb" role="button" aria-label="${J('Open picture for '+esc(o.label),esc(o.label)+'の画像を開く')}" data-view="o:${esc(t.id)}" data-i="${i}" data-cap="${esc(o.label)}" data-p="${esc(im)}"><img data-src="${esc(im)}" alt=""></span>`:body}</button>`}).join('')}</div>
+  const m=t.ask||{},hj=t.board==='hachi',meta=codeChip(t)+[m.where==='phone'?(hj?'スマホでできます':'On your phone'):m.where==='mac'?(hj?'Macで':'At the Mac'):'',...(Array.isArray(m.role)?m.role:[]).map(areaName),m.size,L(m.door)].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
+  return`${withTitle&&a.q!==t.title?`<div class="from">${esc(t.title)}</div>`:''}${forLine}<div class="q">${esc(a.q)}</div>${meta?`<div class="chips meta">${meta}</div>`:''}${m.why!=null?doneBody(m,hj):`${m.ctx?`<div class="ctx">${esc(m.ctx)}</div>`:''}${stepsBlock(m)}`}${relBlock(t,a)}${withTitle?vis(t,'t:'+t.id):''}<div class="opts">${a.options.map((o,i)=>{const on=sel.includes(o.label),im=o.image&&String(o.image);
+    const body=`<b>${esc(a.plain?L(o.label):o.label)}${i===0&&a.options.length>1&&!a.plain&&!t.doneAsk?`<i>${J('Recommended','おすすめ')}</i>`:''}${a.multi?'<span class="ck"></span>':''}</b>${o.desc?`<span>${esc(o.desc)}</span>`:''}`;
+    return`<button class="opt lq ${i===0&&a.options.length>1&&!a.plain&&!t.doneAsk?'rec':''} ${on?'on':''} ${im?'hasimg':''}" data-opt="${esc(o.label)}" data-task="${esc(t.id)}" ${a.multi?`aria-pressed="${on}"`:''}>${im?`<div>${body}</div><span class="othumb" role="button" aria-label="${J('Open picture for '+esc(o.label),esc(o.label)+'の画像を開く')}" data-view="o:${esc(t.id)}" data-i="${i}" data-cap="${esc(o.label)}" data-p="${esc(im)}"><img data-src="${esc(im)}" alt=""></span>`:body}</button>`}).join('')}</div>
   ${a.plain?'':`<div class="other"><button class="btn ghost lq att" data-attach="other:${esc(t.id)}" aria-label="${J('Answer with an image','画像で回答')}">＋</button><input data-other="${esc(t.id)}" placeholder="${J('Other answer…','その他の回答を入力…')}" enterkeyhint="send"><button class="btn ghost lq" data-othersend="${esc(t.id)}">${L('Send')}</button></div>`}${a.multi?`<button class="btn lq sub" data-submit="${esc(t.id)}" ${sel.length?'':'disabled'}>${J('Submit','決定')}${sel.length?' ('+sel.length+')':''}</button>`:''}`}
 function flagBtn(t){if(t.status==='someday'||!canAnswer(t))return'';const on=!!t.steering,lb=on?J('Unflag','相談事項から外す'):J('Flag to decide together','相談事項にする');
   return`<button class="flag ${on?'on':''}" data-flag="${esc(t.id)}" aria-pressed="${on}" aria-label="${lb}" title="${lb}">⚑</button>`}
@@ -701,7 +714,7 @@ const nid=p=>p+'-'+Date.now()+Math.random().toString(36).slice(2,3);
 function save(id,patch){const t=tasks.find(x=>x.id===id);if(!t)return;if(!Object.keys(patch).some(k=>t[k]!==patch[k]))return;
   return change('update '+id,d=>{if(d.tasks[id]){Object.assign(d.tasks[id],patch,{updatedAt:ts()});for(const k in patch)if(patch[k]==='')delete d.tasks[id][k]}},boardOf(id))}
 // a new card is a request: the requester's own assistant takes it (requestedBy = their login); set the card to Me to keep it yourself
-function addTask(title){const id=nid('t');change('add task',d=>{d.tasks[id]={title,board,status:'todo',owner:'ai',pri:2,notes:'',createdAt:ts(),updatedAt:ts(),createdBy:'me',requestedBy:ME||OWNER}});toast(J('Added','追加しました'))}
+function addTask(title){const id=nid('t');change('add task',d=>{d.tasks[id]={title,board,status:'todo',owner:'ai',pri:2,notes:'',createdAt:ts(),updatedAt:ts(),createdBy:'me',requestedBy:ME||OWNER}});toast(J('Added','追加しました'));return id}
 // notes go to the assistant; whichever of Claude or Gemini is free picks them up
 function uatContext(){return{uat:true,screen:(document.querySelector('#view .on')||{}).dataset?.vw||'list',board,open:openId||resId||'',size:innerWidth+'x'+innerHeight,ua:navigator.userAgent.slice(0,120)}}
 function uatSend(paths){const v=$('#uatIn').value.trim();if(!v&&!(paths&&paths.length))return toast('Write what you noticed first');$('#uatIn').value='';$('#uat').classList.remove('show');addNote(v||'Screenshot',(openId||resId||''),paths||[],uatContext());toast('Feedback sent, thank you')}
@@ -727,10 +740,11 @@ async function upload(files){if(board==='work')return toast("Pictures can't be a
   if(attachFor.startsWith('other:')){const tid=attachFor.slice(6),inp=document.querySelector(`input[data-other="${CSS.escape(tid)}"]`),v=inp?inp.value.trim():'';if(inp)inp.value='';return decide(tid,v||'See the '+n,paths)}
   if(attachFor==='uat')return uatSend(paths);
   if(attachFor==='fb'){if(!resId)return;const v=$('#rsIn').value.trim();$('#rsIn').value='';addNote(v||'Feedback: see the '+n,resId,paths,{feedback:true});return toast('Feedback sent')}
-  const box=attachFor==='task'?$('#sQ'):$('#qin'),text=box.value.trim();box.value='';box.style.height='';
-  addNote(text||'Image',attachFor==='task'?openId:'',paths)}
+  if(attachFor==='new'){const v=$('#addin').value.trim();$('#addin').value='';const id=addTask(v||J('See the '+n,'画像を参照'));return addNote(v||'Image',id,paths)}
+  const box=$('#sQ'),text=box.value.trim();box.value='';box.style.height='';
+  addNote(text||'Image',openId,paths)}
 // paste or drop a picture straight into any message box
-function attachTarget(el){if(!el)return null;if(el.id==='qin')return '';if(el.id==='sQ')return 'task';if(el.id==='rsIn')return 'fb';if(el.dataset&&el.dataset.other)return 'other:'+el.dataset.other;return null}
+function attachTarget(el){if(!el)return null;if(el.id==='addin')return 'new';if(el.id==='sQ')return 'task';if(el.id==='rsIn')return 'fb';if(el.dataset&&el.dataset.other)return 'other:'+el.dataset.other;return null}
 document.addEventListener('paste',e=>{const tg=attachTarget(document.activeElement);if(tg===null)return;const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(!fs.length)return;e.preventDefault();attachFor=tg;upload(fs)});
 document.addEventListener('dragover',e=>{if(attachTarget(e.target)!==null)e.preventDefault()});
 document.addEventListener('drop',e=>{const tg=attachTarget(e.target);if(tg===null)return;const fs=[...(e.dataTransfer?.files||[])].filter(f=>f.type.startsWith('image/'));if(!fs.length)return;e.preventDefault();attachFor=tg;upload(fs)});
@@ -830,7 +844,6 @@ document.addEventListener('click',e=>{
   if(b.id==='uatSend')return uatSend();
   if(b.id==='login'){location.href=CFG.auth+'/login?return='+encodeURIComponent(location.origin+location.pathname);return}
   if(b.dataset.k&&openId){const v=b.dataset.v;const cur=tasks.find(x=>x.id===openId);if(b.dataset.k==='owner'&&v==='ai'&&isAi(cur&&cur.owner))return;if(b.dataset.k==='status'&&b.classList.contains('on'))return;return save(openId,b.dataset.k==='pri'?{pri:+v}:b.dataset.k==='status'?{status:v,doneAt:v==='done'?now():''}:{[b.dataset.k]:v})}
-  if(b.id==='qsend'){const v=$('#qin').value.trim();if(v){$('#qin').value='';$('#qin').style.height='';addNote(v)}return}
   if(b.id==='sQsend'){const v=$('#sQ').value.trim();if(v&&openId){$('#sQ').value='';$('#sQ').style.height='';addNote(v,openId)}return}
   if(b.id==='sClose'||b.id==='sTop')return closeSheet();
   if(b.id==='sDel'){const id=openId;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=J('Tap again to delete','もう一度タップすると削除します');setTimeout(()=>{b.dataset.armed='';b.textContent=L('Delete')},3000);return}
@@ -871,6 +884,7 @@ function openManual(){const f=$('#manF');if(!f.getAttribute('src'))f.src=MANUAL;
 function closeManual(){$('#man').classList.remove('show');if(!openId)document.body.classList.remove('lock');$('#helpBtn').focus()}
 $('#helpBtn').addEventListener('click',openManual);$('#manX').addEventListener('click',closeManual);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#man').classList.contains('show')){e.stopImmediatePropagation();closeManual()}},true);
+$('#only input').addEventListener('change',e=>{LS.setItem('tandem.only',e.target.checked?'1':'0');render()});
 $('#add').addEventListener('submit',e=>{e.preventDefault();const v=$('#addin').value.trim();if(v){$('#addin').value='';addTask(v)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lb').classList.contains('show'))return;if(e.key==='Escape'&&hist)return closeHist();if(e.key==='Escape'&&resId)return closeResult();if(e.key==='Escape'&&openId)closeSheet()});
 
