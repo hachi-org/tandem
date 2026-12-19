@@ -16,7 +16,8 @@
    "resultAt": "2026-12-09T05:00:26.000Z",
    "createdAt": "2026-12-07T05:00:26.000Z",
    "updatedAt": "2026-12-09T05:00:26.000Z",
-   "board": "hachi"
+   "board": "hachi",
+   "code": "DEM1"
   },
   "q-a": {
    "title": "[Demo M1.1] Pick a layout",

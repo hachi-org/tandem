@@ -6,7 +6,7 @@ export default {
   fullPage: true,
   steps: [
     ['Only three lanes show', async p => {
-      const names = await p.$$eval('#groups .gh', g => g.map(x => x.innerText.replace(/\s*\d+\s*[›⌄]?\s*$/, '').trim()));
+      const names = await p.$$eval('#groups .gh', g => g.map(x => x.innerText.replace(/\s*\d+( older)?\s*[›⌄]?\s*$/, '').trim()));
       expect(names.every(n => ['Waiting on you', 'To do', 'Done'].includes(n)), 'lanes: ' + names.join(', '));
       expect(!names.includes('In progress') && !names.includes('Someday'), 'extra lanes: ' + names.join(', '));
     }],
