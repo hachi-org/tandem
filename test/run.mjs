@@ -14,8 +14,8 @@ const outDir = path.join(here, 'out');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 // repos: extra board repos, { 'owner/repo': board JSON (object) }; any other repo answers 404. main: false = 404 for the main repo too, or a board object instead of fixture/board.json.
-// conflict: 'owner/repo' whose next save answers 409 once.
-async function openApp(browser, { board = 'hachi', me = 'lucasmasuno', signedOut = false, hash = '', width = 390, height = 844, file = 'index.html', repos = {}, main = true, conflict = null } = {}) {
+// conflict: 'owner/repo' whose next save answers 409 once. failUploads: how many picture uploads answer 500 first.
+async function openApp(browser, { board = 'hachi', me = 'lucasmasuno', signedOut = false, hash = '', width = 390, height = 844, file = 'index.html', repos = {}, main = true, conflict = null, failUploads = 0 } = {}) {
   const ctx = await browser.newContext({
     viewport: { width, height }, deviceScaleFactor: 2, isMobile: width < 768, hasTouch: width < 768,
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
@@ -24,7 +24,7 @@ async function openApp(browser, { board = 'hachi', me = 'lucasmasuno', signedOut
   if (main) store[MAIN] = { data: typeof main === 'object' ? JSON.stringify(main) : fs.readFileSync(fx('board.json'), 'utf8'), sha: 'sha-0' };
   for (const [r, b] of Object.entries(repos)) store[r] = { data: JSON.stringify(b), sha: 'sha-0' };
   let n = 0, conflicts = conflict ? { [conflict]: 1 } : {};
-  const saves = [], puts = [];
+  const saves = [], puts = [], uploads = [];
   await ctx.addInitScript(([b, me, out]) => {
     if (sessionStorage.getItem('t.init')) return; sessionStorage.setItem('t.init', '1');   // first load only
     if (out) localStorage.removeItem('tandem.gh');
@@ -48,6 +48,11 @@ async function openApp(browser, { board = 'hachi', me = 'lucasmasuno', signedOut
       }
     }
     const m = u.hostname === 'api.github.com' && u.pathname.match(/\/contents\/(.+)$/);
+    if (m && r.method() === 'PUT' && /^uploads\//.test(decodeURIComponent(m[1]))) {   // picture uploads stay in memory
+      if (failUploads > 0) { failUploads--; return json({ message: 'server error' }, 500); }
+      const b = r.postDataJSON(); uploads.push({ repo: u.pathname.split('/').slice(2, 4).join('/'), path: decodeURIComponent(m[1]), bytes: Buffer.from(b.content, 'base64') });
+      return json({ content: { path: decodeURIComponent(m[1]) } }, 201);
+    }
     if (m) { const f = fx(path.basename(decodeURIComponent(m[1]))); if (fs.existsSync(f)) return route.fulfill({ status: 200, body: fs.readFileSync(f) }); return json({ message: 'Not Found' }, 404); }
     return route.fulfill({ status: 404, body: '' });   // nothing leaves the machine
   });
@@ -61,7 +66,7 @@ async function openApp(browser, { board = 'hachi', me = 'lucasmasuno', signedOut
   await page.goto(appAt(file) + hash);
   if (!signedOut) await page.waitForFunction(() => /Synced|同期済み|デモ用ボード/.test(document.querySelector('#sync')?.textContent || ''));
   else await page.waitForSelector('#signin', { state: 'visible' });
-  return { ctx, page, errors, saves, files, puts, reqs, board: (r = MAIN) => store[r] && JSON.parse(store[r].data) };
+  return { ctx, page, errors, saves, files, puts, reqs, uploads, board: (r = MAIN) => store[r] && JSON.parse(store[r].data) };
 }
 
 // run the suites only when this file is run directly; test/manual-shots.mjs imports openApp
