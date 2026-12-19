@@ -41,7 +41,7 @@ export default {
     }],
     ['A task added on Work is saved through the helper only', async (p, env) => {
       const before = env.saves.length;
-      await p.fill('#addin', 'First work task'); await p.press('#addin', 'Enter');
+      await p.fill('#addin', 'First work task'); await p.click('#add button[type=submit]');
       await p.waitForFunction(() => /First work task/.test(document.querySelector('#groups')?.innerText || ''));
       await p.waitForTimeout(1500);
       const t = Object.values(work.tasks).find(x => x.title === 'First work task');

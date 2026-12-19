@@ -20,10 +20,10 @@ export default {
       expect(!env.reqs.some(r => r.repo === 'lucasmasuno/tasks'), 'read Lucas personal repo');
     }],
     ['A personal request saves to their own repo; a Hachi one to Hachi', async (p, env) => {
-      await p.fill('#addin', 'Blau new personal'); await p.press('#addin', 'Enter'); await p.waitForTimeout(900);
+      await p.fill('#addin', 'Blau new personal'); await p.click('#add button[type=submit]'); await p.waitForTimeout(900);
       expect(Object.values(env.board(MINE).tasks).some(t => t.title === 'Blau new personal'), 'not in own repo; PUTs ' + env.puts);
       await p.click('#seg [data-b="hachi"]');
-      await p.fill('#addin', 'Blau hachi request'); await p.press('#addin', 'Enter'); await p.waitForTimeout(900);
+      await p.fill('#addin', 'Blau hachi request'); await p.click('#add button[type=submit]'); await p.waitForTimeout(900);
       const h = Object.values(env.board(HACHI).tasks).find(t => t.title === 'Blau hachi request');
       expect(h && h.requestedBy === 'blau-catsup', 'not in Hachi repo; PUTs ' + env.puts);
       expect(!Object.values(env.board(MINE).tasks).some(t => t.title === 'Blau hachi request'), 'Hachi card leaked to personal');
