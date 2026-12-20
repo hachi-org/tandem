@@ -1,8 +1,6 @@
 // The demo (demo/index.html): a made-up Hachi board in memory, opened from the Manual. Nothing reaches GitHub and the
 // real app's stored sign-in and settings stay as they were.
 const expect = (c, msg) => { if (!c) throw new Error(msg); };
-// answering re-renders after a moment; in the full parallel run a fixed 900 ms was sometimes too short
-const gone = (p, txt) => p.waitForFunction(t => !document.querySelector('#asks').innerText.includes(t), txt, { timeout: 5000 }).catch(() => {});
 const store = p => p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
 let before = '';
 export default {
@@ -20,7 +18,7 @@ export default {
       expect(env.reqs.length === 0, 'demo asked GitHub for files: ' + JSON.stringify(env.reqs));
     }],
     ['Approving the PR answers it in memory', async (p, env) => {
-      await p.click('[data-task="q-merge"][data-opt="Merge"]'); await gone(p, 'Merge PR #251');
+      await p.click('[data-task="q-merge"][data-opt="Merge"]'); await p.waitForTimeout(900);
       expect(!/Merge PR #251/.test(await p.innerText('#asks')), 'merge question still open');
       expect(env.saves.length === 0 && env.reqs.length === 0, 'demo saved to GitHub');
     }],
