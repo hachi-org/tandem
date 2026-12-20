@@ -17,8 +17,8 @@ export default {
   title: 'Demo in Japanese (team): the teammate view',
   open: { board: 'hachi', file: 'demo-ja/team/index.html' },
   steps: [
-    ['Your view: a question for Aki, which you can answer too', async p => {
-      expect(/アキさんへの質問 · 自分も回答できます/.test(await p.innerText('#asks')), 'no question for Aki');
+    ['Your view: the question for Aki folds under Waiting on Aki', async p => {
+      expect(/アキ.*の回答待ち/.test(await p.innerText('#asks')), 'no question for Aki: ' + (await p.innerText('#asks')).slice(0, 200));
       await noEnglish(p, 'the team board');
     }],
     ['アキさん視点: only Hachi and the question for Aki', async p => {
