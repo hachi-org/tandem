@@ -28,10 +28,10 @@ export default {
     ['Default: your task and the active one; the queue folds', async p => {
       const g = await todo(p);
       expect(/To do\s*2/.test(g), 'count: ' + g.slice(0, 30));
-      expect(JSON.stringify(await titles(p)) === JSON.stringify(['Pack spare batteries for drone', 'Short code for every project']), 'rows: ' + (await titles(p)).join(' | '));
+      expect(JSON.stringify(await titles(p)) === JSON.stringify(['Pack spare batteries for drone', 'TNU1 Short code for every project']), 'rows: ' + (await titles(p)).join(' | '));
       expect(!/Project: Tandem UX/.test(g), 'Project card in To do');
-      const now = await p.innerText('.row[data-id="a-now"] .chips');
-      expect(/TNU1/.test(now) && /Working now/.test(now), 'active row chips: ' + now);
+      const now = await p.innerText('.row[data-id="a-now"]');
+      expect(/^TNU1/.test(now) && /Working now/.test(await p.innerText('.row[data-id="a-now"] .chips')), 'active row: ' + now);
       expect(await p.locator('.row[data-id="a-now"] .chip.now').count() === 1, 'no dark Working now chip');
       expect(/Assistant queue · 3 queued · 1 Someday/.test(g), 'fold row: ' + g);
       expect(await p.getAttribute('[data-g="todo-queue"]', 'aria-expanded') === 'false', 'queue starts open');
