@@ -1,6 +1,7 @@
 // The demo (demo/index.html): a made-up Hachi board in memory, opened from the Manual. Nothing reaches GitHub and the
 // real app's stored sign-in and settings stay as they were.
 const expect = (c, msg) => { if (!c) throw new Error(msg); };
+const until = async (f, msg) => { for (let i = 0; i < 40; i++) { if (await f()) return; await new Promise(r => setTimeout(r, 100)); } throw new Error(msg); };
 const store = p => p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
 let before = '';
 export default {
@@ -18,8 +19,8 @@ export default {
       expect(env.reqs.length === 0, 'demo asked GitHub for files: ' + JSON.stringify(env.reqs));
     }],
     ['Approving the PR answers it in memory', async (p, env) => {
-      await p.click('[data-task="q-merge"][data-opt="Merge"]'); await p.waitForTimeout(900);
-      expect(!/Merge PR #251/.test(await p.innerText('#asks')), 'merge question still open');
+      await p.click('[data-task="q-merge"][data-opt="Merge"]');   // ~800 ms of answer animation, then the in-memory save re-renders
+      await until(async () => !/Merge PR #251/.test(await p.innerText('#asks')), 'merge question still open after 4 s');
       expect(env.saves.length === 0 && env.reqs.length === 0, 'demo saved to GitHub');
     }],
     ['A task opens with the trimmed sheet', async p => {
