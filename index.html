@@ -204,6 +204,7 @@ div.other:not(.row){display:flex;gap:6px;margin-top:6px}   /* the Other answer r
 .uat .box{width:min(608px,100%);margin:0 0 calc(12px + env(safe-area-inset-bottom));padding:14px;border-radius:24px}
 .uat .box b{display:block;margin-bottom:4px}.uat .box p{margin:0 0 10px;color:var(--ink2);font-size:14px}
 .uat textarea{width:100%;min-height:96px;box-sizing:border-box;border-radius:14px;border:1px solid var(--line,rgba(0,0,0,.12));padding:10px;font:inherit;background:var(--glass2,transparent);color:var(--ink)}
+.fbh ol{margin:0 0 4px;padding-left:22px;max-height:40vh;overflow:auto;font-size:15px}.fbh ol li{margin:2px 0;overflow-wrap:anywhere}.fbh .src{font-size:13px;color:var(--ink2);overflow-wrap:anywhere}.fbh .say{margin:0 0 6px;font-size:15px;overflow-wrap:anywhere}
 .uat .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 /* Flow v2: flag a question to decide together (icon only), its meta line, the Decide together group on Board */
 .flag{float:right;width:32px;height:32px;margin:-4px -4px 0 8px;border-radius:999px;border:0;background:none;color:var(--ink3);font-size:17px;line-height:32px;cursor:pointer}.flag.on{color:var(--block)}
@@ -340,6 +341,10 @@ a.chip{text-decoration:none}
   <b>Feedback on this preview</b><p>What did you try, and what was wrong or confusing? Add a screenshot if it helps.</p>
   <textarea id="uatIn" placeholder="e.g. On Decide together, I could not tell how to send it back"></textarea>
   <div class="acts"><button class="btn ghost lq att" data-attach="uat" aria-label="Add screenshot">＋ Screenshot</button><button class="btn ghost lq" id="uatX">Cancel</button><button class="btn lq" id="uatSend">Send</button></div>
+</div></div>
+<div class="uat fbh" id="fbh" role="dialog" aria-modal="true" aria-labelledby="fbhT"><div class="box glass">
+  <b id="fbhT"></b><p class="say" id="fbhSay"></p><ol id="fbhList"></ol><p class="src" id="fbhSrc"></p>
+  <div class="acts"><button class="btn ghost lq" id="fbhX">Cancel</button><button class="btn lq" id="fbhGo">Send</button></div>
 </div></div>
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
 
@@ -1075,15 +1080,45 @@ async function probeWork(){if(PREVIEW)return;let ok=false;
   if(!ok&&board==='work'){toast('Work is offline: open Claude on your work Mac');wantWork=true;return setBoard('personal')}
   if(ok&&wantWork){wantWork=false;return setBoard('work')}
   render()}
+// feedback from a live test copy (fb.js): it arrives in #fb=, waits in sessionStorage until signed in, and is saved only after Send
+const FBK='tandem.fb.handoff';
+function fbTake(){const h=location.hash.match(/(?:^#|&)fb=([^&]*)/);if(!h)return;history.replaceState(null,'',location.pathname+location.search);
+  if(h[1].length>16000)return toast('That feedback is too long, nothing was saved');sessionStorage.setItem(FBK,h[1])}
+function fbParse(raw){try{const s=atob(raw.replace(/-/g,'+').replace(/_/g,'/')),p=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))));
+  const num=(v,a,b)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=b,str=(v,n)=>typeof v==='string'&&v.length<=n;
+  if(!p||p.v!==1||!str(p.task,80)||!/^t-[\w-]+$/.test(p.task)||!['pin','ok','off'].includes(p.verdict))return null;
+  if(!str(p.text||'',600)||!str(p.url,2000)||!/^https?:\/\//.test(p.url)||!num(p.vw,100,5000)||!num(p.vh,100,10000)||!num(p.dpr,.5,5)||!['ios','android','desktop'].includes(p.ua))return null;
+  const pins=p.pins||[];if(!Array.isArray(pins)||pins.length>12)return null;
+  for(const q of pins)if(!q||!num(q.x,0,100)||!num(q.y,0,100)||!num(q.scrollY||0,0,1e6)||!str(q.text||'',140)||(q.el&&(!str(q.el.sel,400)||!str(q.el.text||'',60))))return null;
+  if(p.verdict==='pin'&&!pins.length||p.verdict==='off'&&!(p.text||'').trim())return null;
+  return{task:p.task,verdict:p.verdict,text:(p.text||'').trim(),url:p.url,vw:p.vw,vh:p.vh,dpr:p.dpr,ua:p.ua,
+    pins:pins.map((q,i)=>({n:i+1,x:q.x,y:q.y,scrollY:Math.round(q.scrollY||0),text:(q.text||'').trim(),...(q.el?{el:{sel:q.el.sel,text:q.el.text||''}}:{})}))}}catch(e){return null}}
+let fbP=null;
+function fbOffer(){const raw=sessionStorage.getItem(FBK);if(!raw)return;sessionStorage.removeItem(FBK);const p=fbParse(raw);
+  if(!p)return toast('That feedback link is broken, nothing was saved');
+  const t=tasks.find(x=>x.id===p.task);if(!t)return toast("That feedback is for a card you can't see, nothing was saved");
+  fbP=p;const n=p.pins.length,u=new URL(p.url);
+  $('#fbhT').textContent=p.verdict==='pin'?`Send ${n===1?'1 pin':n+' pins'} on “${t.title}”?`:p.verdict==='ok'?`Send “Looks good” on “${t.title}”?`:`Send feedback on “${t.title}”?`;
+  $('#fbhSay').textContent=p.text;$('#fbhSay').hidden=!p.text;
+  $('#fbhList').innerHTML=p.pins.map(q=>`<li>${esc(q.text||'(no note)')}</li>`).join('');$('#fbhList').hidden=!n;
+  $('#fbhSrc').textContent='From the test page '+u.host+u.pathname;$('#fbh').classList.add('show');$('#fbhGo').focus()}
+function fbClose(){fbP=null;$('#fbh').classList.remove('show')}
+$('#fbhX').onclick=()=>{fbClose();toast('Not sent')};
+$('#fbhGo').onclick=()=>{const p=fbP;if(!p)return;fbClose();
+  const text=p.verdict==='pin'?p.pins.map(q=>`${q.n}. ${q.text||'(no note)'}`).join('\n')+(p.text?'\n'+p.text:''):p.verdict==='ok'?'Looks good':p.text;
+  addNote(text,p.task,[],{feedback:true,live:true,verdict:p.verdict,url:p.url,vw:p.vw,vh:p.vh,dpr:p.dpr,ua:p.ua,...(p.pins.length?{pinFeedback:true,pins:p.pins}:{})});
+  toast(p.verdict==='pin'?(p.pins.length===1?'Sent 1 pin':`Sent ${p.pins.length} pins`):'Feedback sent')};
+fbTake();
 // connect: a sign-in returns here with the tokens in the #fragment (never sent to any server)
 render();
 (async()=>{
   const h=new URLSearchParams(location.hash.slice(1));
   if(h.get('at')){setTok({at:h.get('at'),rt:h.get('rt'),exp:Date.now()+(+h.get('exp')||28800)*1000});history.replaceState(null,'',location.pathname)}
   if(h.get('error')){const why=h.get('error'),inv=h.get('invite');history.replaceState(null,'',location.pathname);if(!tok())return showSignin(why,inv);toast(why)}
-  if(!tok())return showSignin();
+  if(!tok()){showSignin();if(sessionStorage.getItem(FBK))$('#sMsg').textContent='Sign in with GitHub to send your feedback from the test page.';return}
   token().then(at=>at&&fetch('https://api.github.com/user',{headers:{authorization:'Bearer '+at,accept:'application/vnd.github+json'}})).then(r=>r&&r.ok&&r.json()).then(j=>{if(j&&j.login&&j.login!==ME){ME=j.login;LS.setItem('tandem.me',ME);if(!DEMO&&PERSONAL!==ME+'/tasks')return location.reload();render();if(openId)fillSheet()}}).catch(()=>{});
   try{await pull(true)}catch(e){if(e.code!=='auth')$('#sync').textContent="Can't reach GitHub right now. Retrying…"}
+  fbOffer();
   setInterval(()=>{if(!document.hidden&&tok()&&!pending.length&&!typing())pull().catch(()=>{})},15000);   // never while you type
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tok()){pull().catch(()=>{});probeWork()}});
   probeWork();setInterval(()=>{if(!document.hidden)probeWork()},30000);
