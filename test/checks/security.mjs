@@ -5,7 +5,7 @@ export default {
   title: 'Security: hostile content is shown as text',
   open: { board: 'hachi' },
   steps: [
-    ['Board list and notes', async p => { expect(await ran(p) === undefined, 'script ran: ' + await ran(p)); expect(await p.locator('text=Hostile title').count() > 0, 'hostile task not shown'); }],
+    ['Board list and notes', async p => { await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300); expect(await ran(p) === undefined, 'script ran: ' + await ran(p)); expect(await p.locator('text=Hostile title').count() > 0, 'hostile task not shown'); }],
     ['Task sheet', async p => { await p.locator('.row[data-id="t-xss"]').dispatchEvent('click'); await p.waitForTimeout(400); expect(await ran(p) === undefined, 'script ran: ' + await ran(p)); await p.keyboard.press('Escape'); }],
     ['Result page', async p => {
       await p.click('#view [data-vw=projects]'); await p.click('[data-res="p-demo"]'); await p.waitForSelector('#rsDoc table');

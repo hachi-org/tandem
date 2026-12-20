@@ -13,6 +13,7 @@ export default {
   steps: [
     ['Personal shows their own board, nothing of Lucas', async (p, env) => {
       expect(await p.isVisible('#seg button[data-b="personal"]'), 'no Personal tab');
+      await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300); 
       expect(await p.isVisible('.row[data-id="b-1"]'), 'own card missing');
       const ids = await p.$$eval('.row', r => r.map(x => x.dataset.id));
       const lucasPersonal = Object.entries(all.tasks).filter(([, t]) => (t.board || 'personal') === 'personal').map(([k]) => k);

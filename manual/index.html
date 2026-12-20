@@ -200,6 +200,7 @@ details[open] summary{margin-bottom:6px}
 <tr><td><span class="ui">Waiting on you</span></td><td>あなた待ち（回答や確認が必要）</td></tr>
 <tr><td><span class="ui">To do</span> / <span class="ui">In progress</span></td><td>やること / 作業中</td></tr>
 <tr><td><span class="ui">Blocked</span> / <span class="ui">Someday</span> / <span class="ui">Done</span></td><td>止まっている / いつか / 完了</td></tr>
+<tr><td><span class="ui">Assistant queue</span> / <span class="ui">Working now</span></td><td>AI の順番待ち / AI がいま作業中</td></tr>
 <tr><td><span class="ui">Me</span> / <span class="ui">Assistant</span></td><td>担当：自分 / AI</td></tr>
 <tr><td><span class="ui">Needs your answer</span></td><td>あなたの回答が必要</td></tr>
 <tr><td><span class="ui">Working on it</span></td><td>AI が作業中</td></tr>
@@ -310,7 +311,7 @@ details[open] summary{margin-bottom:6px}
 
 <h2 id="faq">よくある質問</h2>
 <details><summary>だれが私のタスクを見られますか？</summary><p>非公開のボード用リポジトリにアクセスできるアカウントだけです。アプリはブラウザの中で動き、GitHub と直接やりとりします。サインイン用の Worker は GitHub のサインインコードをトークンに交換するだけで、何も保存しません。</p></details>
-<details><summary>AI がタスクを拾ってくれません</summary><p>次を確認してください：<span class="ui">Who</span> が <span class="ui">Assistant</span> になっている／状態が <span class="ui">To do</span>／<span class="ui">After …</span> で待っている手順が残っていない／AI の定期実行が動いている。作業中のタスクには <span class="ui">Working on it</span> と出ます。</p></details>
+<details><summary>AI がタスクを拾ってくれません</summary><p>次を確認してください：<span class="ui">Who</span> が <span class="ui">Assistant</span> になっている／状態が <span class="ui">To do</span>／<span class="ui">After …</span> で待っている手順が残っていない／AI の定期実行が動いている。AI が作業中のタスクには <span class="ui">Working now</span> と出ます。順番待ちのタスクは <span class="ui">To do</span> の一番下の <span class="ui">Assistant queue</span> にまとめてあり、タップで開きます。</p></details>
 <details><summary>スマホで使えますか？</summary><p>使えます。スマホのブラウザでアプリのアドレスを開き、ホーム画面に追加してください。</p></details>
 <details><summary>特定のパソコンでだけ見えるボードとは？</summary><p>会社のパソコンなど、決まったパソコンの中だけで動かしたいボードを作れます。そのパソコンで補助プログラムが動いている間だけ、タブが表示されます。</p></details>
 <details><summary>一度決めたことを変えたい</summary><p>そのタスクかプロジェクトにメモで伝えてください。新しい決定として記録され、古い決定を置き換えます。それに関係する作業も見直されます。</p></details>

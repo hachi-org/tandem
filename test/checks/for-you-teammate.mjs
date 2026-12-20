@@ -18,6 +18,7 @@ export default {
       expect(!/Which layout/.test(await p.innerText('#asks')), 'owner question did not fold');
     }],
     ['Their areas come first in To do, with a chip', async p => {
+      await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300); 
       const ids = await p.$$eval('#groups .group:has([data-g="todo"]) .row', r => r.map(x => x.dataset.id));
       expect(ids.indexOf('t-todo2') > -1 && ids.indexOf('t-todo2') < ids.indexOf('t-todo1'), 'order: ' + ids.join(','));
       expect(/Architecture/.test(await p.innerText('.row[data-id="t-todo2"]')), 'no Architecture chip');
