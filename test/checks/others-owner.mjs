@@ -16,6 +16,7 @@ export default {
   open: { board: 'hachi', main: { meta: { ...all.meta, people, stores: ['hachi'] }, tasks: part('personal'), notes: {} }, repos: { [HACHI]: hachi } },
   steps: [
     ["Blau's card greyed and locked, Lucas's own not", async p => {
+      await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300); 
       expect(await p.$eval('.row[data-id="x-blau"]', r => r.classList.contains('other')), 'Blau card not greyed');
       expect(!(await p.$eval('.row[data-id="t-todo1"]', r => r.classList.contains('other'))), 'own card greyed');
       await p.click('.row[data-id="x-blau"]');

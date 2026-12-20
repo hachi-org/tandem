@@ -5,6 +5,7 @@ export default {
   open: { board: 'hachi' },
   steps: [
     ['Rows have no tick', async p => {
+      await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300); 
       expect(await p.locator('[data-tick], .row .tick').count() === 0, 'a tick is still on the rows');
     }],
     ['Tapping a row opens the sheet with three statuses', async p => {
