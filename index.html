@@ -144,7 +144,7 @@ body.lock{overflow:hidden}
 @media(prefers-reduced-motion:no-preference){.opt.on.splash{animation:slosh .6s cubic-bezier(.3,.7,.3,1)}@keyframes slosh{0%{transform:scale(.95)}35%{transform:scale(1.02,.97)}60%{transform:scale(.995,1.01)}100%{transform:none}}}
 @media(prefers-reduced-motion:reduce){.opt::before,.ask.leaving{transition:none}}
 .opt.on span{color:color-mix(in srgb,var(--on-tint) 75%,transparent)}.opt.on i{color:var(--on-tint);background:color-mix(in srgb,var(--on-tint) 18%,transparent)}.opt.on .ck{border-color:var(--on-tint);background:var(--on-tint)}
-.other{display:flex;gap:6px;margin-top:6px}.other input{flex:1;height:36px;border-radius:18px;border:1px solid var(--edge);background:var(--glass2);padding:0 14px;font:16px var(--f);color:var(--ink);outline:none}
+div.other:not(.row){display:flex;gap:6px;margin-top:6px}   /* the Other answer row; .other on a card or row only greys it */.other input{flex:1;height:36px;border-radius:18px;border:1px solid var(--edge);background:var(--glass2);padding:0 14px;font:16px var(--f);color:var(--ink);outline:none}
 .ask .sub{width:100%;margin-top:8px}
 .sheet .compose textarea{min-height:44px}
 .att{width:36px;padding:0;font-size:18px;line-height:1}
@@ -362,6 +362,7 @@ const JA=DEMO&&DEMO.lang==='ja'?{
   'Previous':'前へ','Next':'次へ','Project result':'プロジェクトの結果','Result':'結果','Feedback on this project…':'このプロジェクトへのフィードバック…',
   'Demo':'デモ','Solo':'1人版','Team':'チーム版','View as Aki':'アキさん視点','View as Lucas':'自分の視点','Leave':'終了',
   'Feedback':'フィードバック','Cancel':'キャンセル',
+  'Open history':'履歴を開く','Who picks it up':'担当を選ぶ','Speak':'音声入力',
   'Waiting on you':'回答待ち','To do':'やること','In progress':'進行中','Blocked':'停止中','Someday':'いつか','Done':'完了',
   'Me':'自分','Urgent':'急ぎ','Normal':'普通','Other':'その他','two-way':'あとから変更可','one-way':'あとから変更不可',
   'Do it now':'今やる','Later':'あとで','Drop':'やめる',
@@ -472,7 +473,7 @@ function render0(){
   const replies=q.filter(n=>n.by!=='me').slice(0,3);
   $('#qcount').textContent=pending.length?J(pending.length+' waiting','対応待ち '+pending.length+'件'):J('All answered','すべて対応済み');
   // Questions from EVERY board sit at the top (a decision on the other tab must not hide); tabs show counts.
-  const open0=t=>askOf(t)&&(!t.decision||t.status==='someday')&&t.status!=='done';
+  const open0=t=>askOf(t)&&(!t.decision||t.status==='someday')&&t.status!=='done'&&!(DEMO&&!isOwner()&&(t.board||'personal')==='personal');   // the demo teammate can't read Personal
   const onlyTab=LS.getItem('tandem.only')==='1',elsewhere=tasks.some(t=>open0(t)&&!ofBoard(t));
   $('#only input').checked=onlyTab;
   const open=t=>open0(t)&&(!onlyTab||ofBoard(t));

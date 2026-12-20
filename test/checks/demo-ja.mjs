@@ -1,6 +1,8 @@
 // The Japanese demo (demo-ja/index.html): the same made-up Hachi board, with every word on screen in Japanese.
 // Each step reads what is visible (text, placeholders, labels) and fails on any English word not in ALLOW.
 const expect = (c, msg) => { if (!c) throw new Error(msg); };
+// answering re-renders after a moment; in the full parallel run a fixed 900 ms was sometimes too short
+const gone = (p, txt) => p.waitForFunction(t => !document.querySelector('#asks').innerText.includes(t), txt, { timeout: 5000 }).catch(() => {});
 const ALLOW = new Set(['Tandem', 'Hachi', 'Dash', 'PR', 'Claude', 'Gemini', 'Firestore', 'Node', 'UI', 'UX', 'English', 'M1', 'M2', 'M3']);
 async function english(p) {
   const words = await p.evaluate(() => {
@@ -47,7 +49,7 @@ export default {
       await p.click('#sClose'); await p.waitForTimeout(300);
     }],
     ['Answering マージする works in memory', async (p, env) => {
-      await p.click('[data-task="q-merge"][data-opt="マージする"]'); await p.waitForTimeout(900);
+      await p.click('[data-task="q-merge"][data-opt="マージする"]'); await gone(p, 'PR #251をマージ');
       expect(!/PR #251をマージ/.test(await p.innerText('#asks')), 'merge question still open');
       expect(/回答しました/.test(await p.innerText('#toast')), 'toast: ' + await p.innerText('#toast'));
       expect(env.saves.length === 0 && env.reqs.length === 0, 'demo saved to GitHub');
@@ -69,7 +71,7 @@ export default {
       expect(/京都の宿/.test(a), 'personal question missing: ' + a.slice(0, 160));
       expect(/領収書を23枚/.test(await p.innerText('#queue')), 'assistant note missing');
       await noEnglish(p, 'the Personal tab');
-      await p.click('[data-task="m-stay"][data-opt="町家の宿"]'); await p.waitForTimeout(900);
+      await p.click('[data-task="m-stay"][data-opt="町家の宿"]'); await gone(p, '京都の宿');
       expect(!/京都の宿/.test(await p.innerText('#asks')), 'personal question still open');
       await p.click('#seg [data-b="hachi"]'); await p.waitForTimeout(300);
     }],
