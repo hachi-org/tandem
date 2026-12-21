@@ -17,7 +17,8 @@ export default {
         expect(tag.x - box.x < 24, `${id}: code starts ${Math.round(tag.x - box.x)}px in`);
         expect(ch.x > tag.x + 100, `${id}: arrow not on the right`);
       }
-      await p.locator('.ph[data-pg="p-short"]').screenshot({ path: new URL('../../shots/proj-head-short.png', import.meta.url).pathname });
+      await p.emulateMedia({ colorScheme: 'dark' }); await p.locator('.ph[data-pg="p-short"]').evaluate(e => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 120)); await p.waitForTimeout(300);
+      await p.screenshot({ path: new URL('../../shots/proj-head-short.png', import.meta.url).pathname });
     }],
   ],
 };
