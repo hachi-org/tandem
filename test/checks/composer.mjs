@@ -14,18 +14,28 @@ export default {
   title: 'New task composer',
   open: { board: 'personal', main: all },
   steps: [
-    ['Empty composer: one row of controls, send dimmed, nothing covered', async p => {
+    ['Before a tap: one line with + / text / Any / mic, nothing covered', async p => {
       await p.emulateMedia({ colorScheme: 'dark' }); await p.waitForTimeout(300);
-      for (const s of ['#add textarea#addin', '#add [data-attach=new]', '#add #whoL', '#add button[type=submit]'])
+      for (const s of ['#add textarea#addin', '#add [data-attach=new]', '#add #whoL'])
         expect(await p.locator(s).isVisible(), 'missing ' + s);
+      expect(!(await p.locator('#add button[type=submit]').isVisible()), 'send shown while closed and empty');
       expect(await p.locator('#who option').count() === 7, 'options: ' + await p.locator('#who option').count());
-      expect(/Any assistant/.test(await p.locator('#whoL').innerText()), 'default is not Any assistant');
-      expect(!(await p.locator('#add').evaluate(e => e.classList.contains('ready'))), 'send lit when empty');
+      expect((await p.locator('#whoL span').innerText()).trim() === 'Any', 'chip: ' + await p.locator('#whoL span').innerText());
+      const bx = await p.locator("#add").boundingBox(), att = await p.locator('#add [data-attach=new]').boundingBox(), tx = await p.locator('#addin').boundingBox();
+      expect(bx.height <= 60 && Math.abs((att.y + att.height / 2) - (tx.y + tx.height / 2)) < 4, `not one line: bar ${bx.height}px`);
       await p.locator('#add').screenshot({ path: S + 'composer-empty.png' });
       await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(300);
       const els = await p.locator('.wrap > *:visible').all(); const last = await els[els.length - 1].boundingBox(), bar = await p.locator('#add').boundingBox();
       expect(last.y + last.height <= bar.y - 4, `content ends ${last.y + last.height}, bar at ${bar.y}`);
       await p.screenshot({ path: S + 'composer-page.png' });
+    }],
+    ['A tap opens it to two rows with the send button; a tap elsewhere closes it again', async p => {
+      await p.locator('#addin').click(); await p.waitForTimeout(200);
+      expect(await p.locator('#add button[type=submit]').isVisible() && (await p.locator('#add').boundingBox()).height > 80, 'did not open');
+      await p.locator('#add').screenshot({ path: S + 'composer-open.png' });
+      await p.mouse.click(200, 300); await p.waitForTimeout(200);
+      expect((await p.locator('#add').boundingBox()).height <= 60, 'did not close');
+      await p.locator('#addin').click(); await p.waitForTimeout(200);
     }],
     ['Pictures sit on top, text grows, Enter on a phone is a new line', async p => {
       await p.route(/\/contents\/uploads\//, r => r.fulfill({ status: 201, contentType: 'application/json', body: '{"content":{"sha":"x"}}' }));

@@ -95,6 +95,7 @@ textarea:focus,input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 15%
 .cmp .who{position:relative;display:inline-flex;align-items:center;height:40px;padding:0 30px 0 14px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);font:500 14px var(--f);color:var(--ink)}
 .cmp .who::after{content:'⌄';position:absolute;right:12px;top:8px;color:var(--ink2)}
 .cmp .who select{appearance:none;-webkit-appearance:none;border:0;background:transparent;font:inherit;color:inherit;outline:none;padding:0;position:absolute;inset:0;padding-left:14px;opacity:0}
+.bar.cmp.slim{flex-direction:row;align-items:center;gap:8px;padding:8px}.cmp.slim .crow{display:contents}.cmp.slim .att{order:1}.cmp.slim textarea{order:2;flex:1;min-width:0;min-height:40px;height:40px!important;padding:9px 4px;white-space:nowrap;overflow:hidden}.cmp.slim .who{order:3}.cmp.slim .mic{order:4}.cmp.slim .sp,.cmp.slim .send{display:none}
 .cmp .stg.big{gap:8px;padding:2px 2px 4px}.cmp .stg.big .stgi{width:64px;height:64px;border-radius:14px}
 .cmp .stg.big .stgi::after{width:22px;height:22px;top:4px;right:4px;border-radius:50%;font-size:14px;line-height:22px}
 .bar input{flex:1;height:36px;border:0;background:transparent;padding:0 12px;font:16px var(--f);color:var(--ink);outline:none;border-radius:999px}
@@ -144,7 +145,7 @@ body.lock{overflow:hidden}
 @media(prefers-reduced-motion:no-preference){.opt.on.splash{animation:slosh .6s cubic-bezier(.3,.7,.3,1)}@keyframes slosh{0%{transform:scale(.95)}35%{transform:scale(1.02,.97)}60%{transform:scale(.995,1.01)}100%{transform:none}}}
 @media(prefers-reduced-motion:reduce){.opt::before,.ask.leaving{transition:none}}
 .opt.on span{color:color-mix(in srgb,var(--on-tint) 75%,transparent)}.opt.on i{color:var(--on-tint);background:color-mix(in srgb,var(--on-tint) 18%,transparent)}.opt.on .ck{border-color:var(--on-tint);background:var(--on-tint)}
-div.other:not(.row){display:flex;gap:6px;margin-top:6px}   /* the Other answer row; .other on a card or row only greys it */.other input{flex:1;height:36px;border-radius:18px;border:1px solid var(--edge);background:var(--glass2);padding:0 14px;font:16px var(--f);color:var(--ink);outline:none}
+div.other:not(.row){display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.compose,.rs .fb{flex-wrap:wrap}.other>.stg,.compose>.stg,.rs .fb>.stg{order:-1;flex-basis:100%;gap:8px}.other>.stg .stgi,.compose>.stg .stgi,.rs .fb>.stg .stgi{width:56px;height:56px;border-radius:12px}   /* the Other answer row; .other on a card or row only greys it */.other input{flex:1;height:36px;border-radius:18px;border:1px solid var(--edge);background:var(--glass2);padding:0 14px;font:16px var(--f);color:var(--ink);outline:none}
 .ask .sub{width:100%;margin-top:8px}
 .sheet .compose textarea{min-height:44px}
 .att{width:36px;padding:0;font-size:18px;line-height:1}
@@ -467,7 +468,7 @@ const ofBoard=t=>(t.board||'personal')===board;
 
 function render(){
   const a=document.activeElement,fk=a&&a.dataset&&a.dataset.other,cs=fk?[a.selectionStart,a.selectionEnd]:null;
-  render0();restoreBoxes();whoFill();cmpFit();
+  render0();restoreBoxes();whoFill();cmpSlim(true);cmpFit();
   if(fk){const el=document.querySelector(`input[data-other="${CSS.escape(fk)}"]`);if(el&&el!==document.activeElement){el.focus({preventScroll:true});try{el.setSelectionRange(...cs)}catch(e){}}}}
 function render0(){
   histRender();   // an open history follows new notes
@@ -726,9 +727,8 @@ const qTitle=(t,a,withTitle)=>!withTitle?'':a.q!==t.title?`<div class="from">${c
 const areaChips=t=>areaOf(t).map(a=>`<span class="chip area">${esc(areaName(a))}</span>`).join('');
 function decideTogether(list,BN){
   return list.sort((a,b)=>(a.steering<b.steering?-1:1)).map(t=>`<section class="ask glass steer${canAnswer(t)?'':' other'}" data-tid="${esc(t.id)}">${flagBtn(t)}<div class="from">${esc(BN[t.board||'personal']||t.board)}</div>${askBlock(t,true)}${canAnswer(t)?`<div class="acts"><button class="btn ghost lq" data-ret="${esc(t.id)}">${J('Return to owner','差し戻す')}</button></div>`:''}</section>`).join('')}
-function flag(id,on){change((on?'flag ':'unflag ')+id,d=>{const t=d.tasks[id];if(!t)return;if(on)t.steering=ts();else delete t.steering;t.updatedAt=ts()},boardOf(id));toast(on?J('Moved to Decide together','相談事項に移しました'):J('Back in your questions','あなた宛ての質問に戻しました'))}
-function giveBack(id){const n=nid('n');change('return '+id,d=>{const t=d.tasks[id];if(!t)return;delete t.steering;t.updatedAt=ts();const to=t.askedBy==='gemini'?'gemini':t.askedBy==='claude'?'claude':'';
-  d.notes[n]={text:J('Returned from Decide together: decide this one yourself, or ask again.','相談事項から差し戻されました。ご自身で判断するか、改めて質問してください。'),taskId:id,board:t.board||'personal',by:'me',to,state:'queued',createdAt:ts(),...(ME?{who:ME}:{})}},boardOf(id));toast(J('Returned to owner','差し戻しました'))}
+function flag(id,on){act((on?'flag ':'unflag ')+id,'flag',{id,on,at:ts()},boardOf(id));toast(on?J('Moved to Decide together','相談事項に移しました'):J('Back in your questions','あなた宛ての質問に戻しました'))}
+function giveBack(id){act('return '+id,'giveBack',{id,n:nid('n'),at:ts(),me:ME,text:J('Returned from Decide together: decide this one yourself, or ask again.','相談事項から差し戻されました。ご自身で判断するか、改めて質問してください。')},boardOf(id));toast(J('Returned to owner','差し戻しました'))}
 function row(t){
   const qn=notes.filter(n=>n.taskId===t.id&&n.by==='me'&&n.state==='queued').length;
   const again=new Date(Math.max(sdNext(t),Date.now())).toLocaleDateString(LOC,{month:'short',day:'numeric'}),sn=(t.someday||{}).snoozes,pc=visSplit(t)[0].length;
@@ -794,29 +794,54 @@ async function pull(force,only){
   if(!stores().some(s=>st[s.key].ok))throw new Error('read 404');
   if(ch.some(Boolean)){if(st.main.ok===false&&board==='personal')board='hachi';apply(merge())}stamp()}
 function stamp(){$('#sync').textContent=(DEMO?J('Synced with the demo board, nothing leaves this page · ','デモ用ボード（データは外部に送信されません） · '):board==='work'?'Synced with work GitHub (this Mac) · ':'Synced with GitHub · ')+new Date().toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})}
-// every change: fetch latest, apply, commit; on a conflict (someone else saved first) redo on the new copy
+// every change: apply to the copy we have and commit (usually current, so no read first); on a conflict (someone else saved first) read the latest and redo
 let chain=Promise.resolve();
-function change(msg,fn,b=board){
+function change(msg,fn,b=board,o){
   pending.push(fn);apply(server);   // show it at once
-  const done=d=>{const k=pending.indexOf(fn);if(k>=0)pending.splice(k,1);apply(d||server)};
+  const done=d=>{const k=pending.indexOf(fn);if(k>=0)pending.splice(k,1);if(o)outDrop(o);apply(d||server)};
   const g=gen;
   chain=chain.then(async()=>{const k=storeOf(b),s=st[k];for(let i=0;i<4;i++){
-      await pull(true,k);if(g!==gen||!s.server)break;const d=structuredClone(s.server);fn(d);   // only this repo: a conflict here never re-sends the other
+      if(i||!s.server||!s.sha)await pull(true,k);if(g!==gen||!s.server)break;const d=structuredClone(s.server);fn(d);   // only this repo: a conflict here never re-sends the other
       const r=await gh('PUT',{message:`tandem: ${msg} (app)`,content:b64e(JSON.stringify(d,null,1)+'\n'),sha:s.sha,branch:'main'},{},k);
       if(r.ok){const j=await r.json();s.oldSha.add(s.sha);s.sha=j.content.sha;s.etag=null;s.server=d;return done(merge())}
       if(r.status!==409&&r.status!==422)break}
-    done();toast(J('Not saved, try again','保存できませんでした。もう一度お試しください'))}).catch(e=>{done();if(e.code!=='auth')toast(J('Not saved, try again','保存できませんでした。もう一度お試しください'))});
+    done();toast(J('Not saved, try again','保存できませんでした。もう一度お試しください'))}).catch(e=>{   // no connection, or the page is closing: it stays on the phone and is sent again (in 10 s, or on the next open)
+      if(o&&e instanceof TypeError&&outbox.includes(o)&&g===gen){setTimeout(()=>{const k=pending.indexOf(fn);if(k>=0)pending.splice(k,1);if(outbox.includes(o)&&g===gen)change(msg,fn,b,o);else apply(server)},10000);return}
+      done();if(e.code!=='auth')toast(J('Not saved, try again','保存できませんでした。もう一度お試しください'))});
   return chain}
 const ts=()=>now();
+// every change as plain data, so it can wait on the phone (outbox) and be sent again after a reload; each is safe to run twice
+const OPS={
+  flag:(d,{id,on,at})=>{const t=d.tasks[id];if(!t)return;if(on)t.steering=at;else delete t.steering;t.updatedAt=at},
+  giveBack:(d,{id,n,at,me,text})=>{const t=d.tasks[id];if(!t||d.notes[n])return;delete t.steering;t.updatedAt=at;const to=t.askedBy==='gemini'?'gemini':t.askedBy==='claude'?'claude':'';
+    d.notes[n]={text,taskId:id,board:t.board||'personal',by:'me',to,state:'queued',createdAt:at,...(me?{who:me}:{})}},
+  save:(d,{id,patch,at})=>{if(d.tasks[id]){Object.assign(d.tasks[id],patch,{updatedAt:at});for(const k in patch)if(patch[k]==='')delete d.tasks[id][k]}},
+  put:(d,{c,id,v})=>{if(!d[c][id])d[c][id]=structuredClone(v)},
+  del:(d,{c,id})=>{delete d[c][id]},
+  someday:(d,{taskId,choice,at,now})=>{const t=d.tasks[taskId];if(!t||t.status!=='someday')return;const sd=t.someday||{};if(sd.answeredAt===at)return;sd.answeredAt=at;
+    if(choice==='Do it now'){t.status='todo';t.pri=2;t.owner=sd.owner||'ai';sd.lastAnswer='now'}
+    else if(choice==='Drop'){t.status='done';t.dropped=true;t.doneAt=at;sd.lastAnswer='drop'}
+    else{const n=(sd.snoozes||0)+1;sd.snoozes=n;sd.lastAnswer='later';t.pri=Math.min(9,(t.pri||3)+1);
+      sd.nextAsk=new Date(now+Math.min(180,7*2**n)*DAY).toISOString()}
+    t.someday=sd;t.updatedAt=at;delete t.decision;delete t.claim},
+  answer:(d,{taskId,choice,id,at,me,images})=>{const t=d.tasks[taskId];if(!t||d.notes[id])return;const by=t.askedBy==='gemini'?'gemini':t.askedBy==='claude'?'claude':'';
+    const sg=!!t.steering;delete t.steering;t.decision=choice;t.status='todo';t.owner=by||'ai';t.updatedAt=at;if(me)t.decidedBy=me;if(me&&(t.board||'personal')==='hachi')t.requestedBy=me;   // whoever answers owns the follow-up: their own assistant takes it
+    d.notes[id]={text:choice,taskId,board:t.board||'personal',by:'me',to:by,decision:true,...(t.ask&&t.ask.q?{q:t.ask.q}:{}),...(t.ask&&Array.isArray(t.ask.options)?{opts:t.ask.options.map(o=>o.label)}:{}),...(sg?{steering:true}:{}),state:'queued',createdAt:at,...(me?{who:me}:{}),...(images&&images.length?{images}:{})}}};
+const OUT='tandem.outbox';let outbox=[];try{outbox=JSON.parse(LS.getItem(OUT)||'[]')}catch(e){}
+const outSave=()=>{try{LS.setItem(OUT,JSON.stringify(outbox))}catch(e){}};
+const outDrop=o=>{const k=outbox.indexOf(o);if(k>=0){outbox.splice(k,1);outSave()}};
+function act(msg,k,a,b=board){const o={msg,k,a,b,w:board==='work'};outbox.push(o);outSave();return change(msg,d=>OPS[k](d,a),b,o)}
+// after a reload: send again what hadn't reached GitHub (only on the same kind of board it was made on)
+function outResend(){for(const o of outbox.slice())if(o.w===(board==='work')&&OPS[o.k])change(o.msg,d=>OPS[o.k](d,o.a),o.b,o)}
 const nid=p=>p+'-'+Date.now()+Math.random().toString(36).slice(2,3);
 function save(id,patch){const t=tasks.find(x=>x.id===id);if(!t)return;if(!Object.keys(patch).some(k=>t[k]!==patch[k]))return;
-  return change('update '+id,d=>{if(d.tasks[id]){Object.assign(d.tasks[id],patch,{updatedAt:ts()});for(const k in patch)if(patch[k]==='')delete d.tasks[id][k]}},boardOf(id))}
+  return act('update '+id,'save',{id,patch,at:ts()},boardOf(id))}
 // a new card is a request: the requester's own assistant takes it (requestedBy = their login); set the card to Me to keep it yourself
-function addTask(title,who,model){const id=nid('t');change('add task',d=>{d.tasks[id]={title,board,status:'todo',owner:who||'ai',...(who?{fit:who}:{}),...(who&&model?{model}:{}),pri:2,notes:'',createdAt:ts(),updatedAt:ts(),createdBy:'me',requestedBy:ME||OWNER}});toast(J('Added','追加しました'));return id}
+function addTask(title,who,model){const id=nid('t'),at=ts();act('add task','put',{c:'tasks',id,v:{title,board,status:'todo',owner:who||'ai',...(who?{fit:who}:{}),...(who&&model?{model}:{}),pri:2,notes:'',createdAt:at,updatedAt:at,createdBy:'me',requestedBy:ME||OWNER}});toast(J('Added','追加しました'));return id}
 // notes go to the assistant; whichever of Claude or Gemini is free picks them up
 function uatContext(){return{uat:true,screen:(document.querySelector('#view .on')||{}).dataset?.vw||'list',board,open:openId||resId||'',size:innerWidth+'x'+innerHeight,ua:navigator.userAgent.slice(0,120)}}
 function uatSend(paths){const v=$('#uatIn').value.trim();if(!v&&!(paths&&paths.length))return toast('Write what you noticed first');$('#uatIn').value='';$('#uat').classList.remove('show');addNote(v||'Screenshot',(openId||resId||''),paths||[],uatContext());toast('Feedback sent, thank you')}
-function addNote(text,taskId,images,extra){const id=nid('n'),b=taskId&&tasks.some(x=>x.id===taskId)?boardOf(taskId):board;change('note',d=>{d.notes[id]={text,taskId:taskId||'',board:b,by:'me',to:'',state:'queued',createdAt:ts(),...(ME?{who:ME}:{}),...(images&&images.length?{images}:{}),...(extra||{})}},b);if(!extra)toast(J('Sent','送信しました'))}
+function addNote(text,taskId,images,extra){const id=nid('n'),b=taskId&&tasks.some(x=>x.id===taskId)?boardOf(taskId):board;act('note','put',{c:'notes',id,v:{text,taskId:taskId||'',board:b,by:'me',to:'',state:'queued',createdAt:ts(),...(ME?{who:ME}:{}),...(images&&images.length?{images}:{}),...(extra||{})}},b);if(!extra)toast(J('Sent','送信しました'))}
 // images: shrunk on the phone, stored in the private repo under uploads/, shown through the API with the user's token
 const RAW=(p,k='main')=>`https://api.github.com/repos/${STORES.find(s=>s.key===k).repo}/contents/${p.split('/').map(encodeURIComponent).join('/')}`;
 // a file lives in the repo of the card it belongs to (CLI file_store): visuals/<task>, projects/<slug>, a note's uploads
@@ -858,17 +883,9 @@ document.addEventListener('paste',e=>{const tg=attachTarget(document.activeEleme
 document.addEventListener('dragover',e=>{if(attachTarget(e.target)!==null)e.preventDefault()});
 document.addEventListener('drop',e=>{const tg=attachTarget(e.target);if(tg===null)return;const fs=[...(e.dataTransfer?.files||[])].filter(f=>f.type.startsWith('image/'));if(!fs.length)return;e.preventDefault();attachFor=tg;upload(fs)});
 // an answer goes back to whoever asked, since they know what each option does
-function somedayAnswer(taskId,choice){change('someday '+taskId,d=>{const t=d.tasks[taskId];if(!t||t.status!=='someday')return;
-  const sd=t.someday||{},at=ts();sd.answeredAt=at;
-  if(choice==='Do it now'){t.status='todo';t.pri=2;t.owner=sd.owner||'ai';sd.lastAnswer='now'}
-  else if(choice==='Drop'){t.status='done';t.dropped=true;t.doneAt=at;sd.lastAnswer='drop'}
-  else{const n=(sd.snoozes||0)+1;sd.snoozes=n;sd.lastAnswer='later';t.pri=Math.min(9,(t.pri||3)+1);
-    sd.nextAsk=new Date(Date.now()+Math.min(180,7*2**n)*DAY).toISOString()}
-  t.someday=sd;t.updatedAt=at;delete t.decision;delete t.claim},boardOf(taskId));
+function somedayAnswer(taskId,choice){act('someday '+taskId,'someday',{taskId,choice,at:ts(),now:Date.now()},boardOf(taskId));
   toast(choice==='Later'?J('Asks again later, less often','しばらくしてから改めて確認します'):choice==='Drop'?J('Dropped','やめました'):J('Back on the to-do list','やることに戻しました'))}
-function decide(taskId,choice,images){if(drafts['other:'+taskId]||staged['other:'+taskId]){delete drafts['other:'+taskId];delete staged['other:'+taskId];keepSave()}const cur=tasks.find(x=>x.id===taskId);if(cur&&cur.status==='someday')return somedayAnswer(taskId,choice);const id=nid('n');delete picks[taskId];change('answer '+taskId,d=>{const t=d.tasks[taskId];if(!t)return;const by=t.askedBy==='gemini'?'gemini':t.askedBy==='claude'?'claude':'';
-  const sg=!!t.steering;delete t.steering;t.decision=choice;t.status='todo';t.owner=by||'ai';t.updatedAt=ts();if(ME)t.decidedBy=ME;if(ME&&(t.board||'personal')==='hachi')t.requestedBy=ME;   // whoever answers owns the follow-up: their own assistant takes it
-  d.notes[id]={text:choice,taskId,board:t.board||'personal',by:'me',to:by,decision:true,...(t.ask&&t.ask.q?{q:t.ask.q}:{}),...(t.ask&&Array.isArray(t.ask.options)?{opts:t.ask.options.map(o=>o.label)}:{}),...(sg?{steering:true}:{}),state:'queued',createdAt:ts(),...(ME?{who:ME}:{}),...(images&&images.length?{images}:{})}},boardOf(taskId));toast(J('Answered: '+choice,'「'+choice+'」で回答しました'))}
+function decide(taskId,choice,images){if(drafts['other:'+taskId]||staged['other:'+taskId]){delete drafts['other:'+taskId];delete staged['other:'+taskId];keepSave()}const cur=tasks.find(x=>x.id===taskId);if(cur&&cur.status==='someday')return somedayAnswer(taskId,choice);delete picks[taskId];act('answer '+taskId,'answer',{taskId,choice,id:nid('n'),at:ts(),me:ME,images:images||[]},boardOf(taskId));toast(J('Answered: '+choice,'「'+choice+'」で回答しました'))}
 // Answer taps update in place (no re-render), so the fill can run; render() later shows the same state.
 function splash(b,on){b.classList.toggle('on',on);b.classList.remove('splash');if(on){void b.offsetWidth;b.classList.add('splash')}}
 function syncPicks(id){const s=picks[id]||[];
@@ -876,8 +893,8 @@ function syncPicks(id){const s=picks[id]||[];
     if(on!==o.classList.contains('on'))splash(o,on);o.setAttribute('aria-pressed',on)});
   document.querySelectorAll('[data-submit]').forEach(x=>{if(x.dataset.submit!==id)return;x.disabled=!s.length;x.textContent=J('Submit','決定')+(s.length?' ('+s.length+')':'')})}
 function drain(card){card.style.height=card.offsetHeight+'px';void card.offsetHeight;card.classList.add('leaving');card.style.height='0px'}
-function delTask(id){change('delete '+id,d=>{delete d.tasks[id]},boardOf(id))}
-function delNote(id){const n=notes.find(x=>x.id===id)||{};change('remove note',d=>{delete d.notes[id]},n.board||boardOf(n.taskId))}
+function delTask(id){act('delete '+id,'del',{c:'tasks',id},boardOf(id))}
+function delNote(id){const n=notes.find(x=>x.id===id)||{};act('remove note','del',{c:'notes',id},n.board||boardOf(n.taskId))}
 function showSignin(why,invite){$('#signin').classList.add('show');document.body.classList.add('out');$('#sync').textContent='Signed out';
   if(why){$('#sWhy').textContent=why;$('#sWhy').hidden=false}
   if(invite&&/^[A-Za-z0-9-]+$/.test(invite)){$('#sInvite').href='https://github.com/orgs/'+invite+'/invitation';$('#sInvite').hidden=false;
@@ -1048,6 +1065,10 @@ $('#add').addEventListener('submit',e=>{e.preventDefault();const v=$('#addin').v
 const fine=matchMedia('(pointer:fine)').matches;
 function cmpFit(){const t=$('#addin');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px';$('#add').classList.toggle('ready',!!t.value.trim()||!!(staged.new||[]).length);document.documentElement.style.setProperty('--barh',$('#add').offsetHeight+'px')}
 $('#addin').addEventListener('input',cmpFit);
+// slim (one line) while closed and empty; opens on a tap inside, closes on a tap elsewhere (never mid-tap on its own buttons)
+function cmpSlim(on){const f=$('#add');if(on&&($('#addin').value.trim()||(staged.new||[]).length||f.contains(document.activeElement)))on=false;if(f.classList.contains('slim')!==on){f.classList.toggle('slim',on);cmpFit()}}
+$('#add').addEventListener('focusin',()=>cmpSlim(false));
+document.addEventListener('pointerdown',e=>{if(!$('#add').contains(e.target))setTimeout(()=>cmpSlim(true),0)},true);
 $('#addin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&fine){e.preventDefault();$('#add').requestSubmit()}});
 new ResizeObserver(cmpFit).observe($('#add'));
 // who picks it up: only for someone with more than one assistant (their own usage report lists them); remembered on the device
@@ -1057,7 +1078,7 @@ function whoFill(){const me=(capBy()||{})[ME]||{},as=Object.keys(me).filter(k=>k
   const n=groups.reduce((s,[,ms])=>s+1+ms.length,0);
   $('#whoL').hidden=n<2;if(n<2)return;
   const any=J('Any assistant','どのアシスタントでも'),def=J('Default','標準');
-  const html=`<option value="">${esc(any)}</option>`+groups.map(([a,ms])=>ms.length
+  const html=`<option value="" data-l="${esc(J('Any','どれでも'))}">${esc(any)}</option>`+groups.map(([a,ms])=>ms.length
       ?`<optgroup label="${esc(nm(a))}"><option value="${esc(a)}" data-l="${esc(nm(a))}">${esc(nm(a))} · ${esc(def)}</option>${ms.map(m=>`<option value="${esc(a+':'+m.id)}" data-l="${esc(nm(a)+' · '+(m.label||m.id))}">${esc(m.label||m.id)}</option>`).join('')}</optgroup>`
       :`<option value="${esc(a)}" data-l="${esc(nm(a))}">${esc(nm(a))}</option>`).join('');
   if($('#who').dataset.sig!==html){$('#who').innerHTML=html;$('#who').dataset.sig=html}
@@ -1121,7 +1142,7 @@ render();
   if(h.get('error')){const why=h.get('error'),inv=h.get('invite');history.replaceState(null,'',location.pathname);if(!tok())return showSignin(why,inv);toast(why)}
   if(!tok()){showSignin();if(sessionStorage.getItem(FBK))$('#sMsg').textContent='Sign in with GitHub to send your feedback from the test page.';return}
   token().then(at=>at&&fetch('https://api.github.com/user',{headers:{authorization:'Bearer '+at,accept:'application/vnd.github+json'}})).then(r=>r&&r.ok&&r.json()).then(j=>{if(j&&j.login&&j.login!==ME){ME=j.login;LS.setItem('tandem.me',ME);if(!DEMO&&PERSONAL!==ME+'/tasks')return location.reload();render();if(openId)fillSheet()}}).catch(()=>{});
-  try{await pull(true)}catch(e){if(e.code!=='auth')$('#sync').textContent="Can't reach GitHub right now. Retrying…"}
+  try{await pull(true);outResend()}catch(e){if(e.code!=='auth')$('#sync').textContent="Can't reach GitHub right now. Retrying…"}
   fbOffer();
   setInterval(()=>{if(!document.hidden&&tok()&&!pending.length&&!typing())pull().catch(()=>{})},15000);   // never while you type
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tok()){pull().catch(()=>{});probeWork()}});

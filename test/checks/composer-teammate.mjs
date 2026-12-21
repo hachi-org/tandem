@@ -12,6 +12,7 @@ export default {
     ['No chip, the rest is there', async p => {
       await p.waitForTimeout(500);
       if (!(await p.locator('#whoL').isHidden())) throw new Error('chip shown for one assistant');
+      await p.locator('#addin').click(); await p.waitForTimeout(200);   // send shows once the bar is open
       if (!(await p.locator('#add button[type=submit]').isVisible())) throw new Error('no send button');
     }],
   ],
