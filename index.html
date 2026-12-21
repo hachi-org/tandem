@@ -414,6 +414,7 @@ let view='list';
 let openWait={};   // Waiting on <person> groups the reader opened
 let views={};   // view per board: list (Board) or projects
 try{board=LS.getItem('tasks.board')||'personal';view=LS.getItem('tasks.view')||'list';views=JSON.parse(LS.getItem('tasks.views')||'{}')||{}}catch(e){}
+{const q=new URLSearchParams(location.search),qb=q.get('board');if(qb==='hachi'||qb==='personal'){board=qb;try{LS.setItem('tasks.board',qb)}catch(e){}q.delete('board');history.replaceState(null,'',location.pathname+(String(q)?'?'+q:'')+location.hash)}}   // ?board=hachi from a Dash link opens that board once, then the choice is kept like a tap
 let wantWork=board==='work',workOn=false,gen=0;if(wantWork)board='personal';   // Work opens only once its helper answers
 
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2600)}
