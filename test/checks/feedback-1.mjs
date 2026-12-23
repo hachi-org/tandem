@@ -64,22 +64,22 @@ export default {
     }],
     ['Other answer: pasted photo waits; typed text survives a refresh and a reload', async (p, env) => {
       await p.route(/\/contents\/uploads\//, r => r.fulfill({ status: 201, contentType: 'application/json', body: '{"content":{"sha":"x"}}' }));
-      const inp = p.locator('input[data-other="t-qp"]');
+      const inp = p.locator('textarea[data-other="t-qp"]');
       await inp.fill('half typed'); await inp.focus();
       await p.evaluate(async () => {
         const c = document.createElement('canvas'); c.width = c.height = 20; c.getContext('2d').fillRect(0, 0, 20, 20);
         const blob = await new Promise(r => c.toBlob(r, 'image/png'));
         const dt = new DataTransfer(); dt.items.add(new File([blob], 'shot.png', { type: 'image/png' }));
-        document.querySelector('input[data-other="t-qp"]').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true }));
+        document.querySelector('textarea[data-other="t-qp"]').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true }));
       });
       await p.waitForTimeout(1500);
       expect(!env.board().tasks['t-qp'].decision, 'answered on paste');
       await p.evaluate(() => render()); await p.waitForTimeout(200);          // what a background refresh does
-      expect(await p.locator('input[data-other="t-qp"]').inputValue() === 'half typed', 'text lost on refresh');
+      expect(await p.locator('textarea[data-other="t-qp"]').inputValue() === 'half typed', 'text lost on refresh');
       expect(await p.evaluate(() => document.activeElement && document.activeElement.dataset.other) === 't-qp', 'focus lost on refresh');
       await p.locator('.ask[data-tid="t-qp"]').screenshot({ path: new URL('../../shots/other-staged.png', import.meta.url).pathname });
       await p.reload(); await p.waitForTimeout(800);
-      expect(await p.locator('input[data-other="t-qp"]').inputValue() === 'half typed', 'text lost on reload');
+      expect(await p.locator('textarea[data-other="t-qp"]').inputValue() === 'half typed', 'text lost on reload');
       expect(await p.locator('.ask[data-tid="t-qp"] .stg .stgi').count() === 1, 'photo lost on reload');
       await p.locator('[data-othersend="t-qp"]').click(); await p.waitForTimeout(2000);
       const b = env.board(), n = Object.values(b.notes).find(n => n.taskId === 't-qp' && (n.images || []).length);
