@@ -145,7 +145,7 @@ body.lock{overflow:hidden}
 @media(prefers-reduced-motion:no-preference){.opt.on.splash{animation:slosh .6s cubic-bezier(.3,.7,.3,1)}@keyframes slosh{0%{transform:scale(.95)}35%{transform:scale(1.02,.97)}60%{transform:scale(.995,1.01)}100%{transform:none}}}
 @media(prefers-reduced-motion:reduce){.opt::before,.ask.leaving{transition:none}}
 .opt.on span{color:color-mix(in srgb,var(--on-tint) 75%,transparent)}.opt.on i{color:var(--on-tint);background:color-mix(in srgb,var(--on-tint) 18%,transparent)}.opt.on .ck{border-color:var(--on-tint);background:var(--on-tint)}
-div.other:not(.row){display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.compose,.rs .fb{flex-wrap:wrap}.other>.stg,.compose>.stg,.rs .fb>.stg{order:-1;flex-basis:100%;gap:8px}.other>.stg .stgi,.compose>.stg .stgi,.rs .fb>.stg .stgi{width:56px;height:56px;border-radius:12px}   /* the Other answer row; .other on a card or row only greys it */.other input{flex:1;height:36px;border-radius:18px;border:1px solid var(--edge);background:var(--glass2);padding:0 14px;font:16px var(--f);color:var(--ink);outline:none}
+div.other:not(.row){display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.compose,.rs .fb{flex-wrap:wrap}.other>.stg,.compose>.stg,.rs .fb>.stg{order:-1;flex-basis:100%;gap:8px}.other>.stg .stgi,.compose>.stg .stgi,.rs .fb>.stg .stgi{width:56px;height:56px;border-radius:12px}   /* the Other answer row; .other on a card or row only greys it */.other textarea{flex:1;min-height:36px;max-height:160px;resize:none;overflow:hidden;border-radius:18px;border:1px solid var(--edge);background:var(--glass2);padding:8px 14px;font:16px/1.25 var(--f);color:var(--ink);outline:none}
 .ask .sub{width:100%;margin-top:8px}
 .sheet .compose textarea{min-height:44px}
 .att{width:36px;padding:0;font-size:18px;line-height:1}
@@ -470,7 +470,7 @@ const ofBoard=t=>(t.board||'personal')===board;
 function render(){
   const a=document.activeElement,fk=a&&a.dataset&&a.dataset.other,cs=fk?[a.selectionStart,a.selectionEnd]:null;
   render0();restoreBoxes();whoFill();cmpSlim(true);cmpFit();
-  if(fk){const el=document.querySelector(`input[data-other="${CSS.escape(fk)}"]`);if(el&&el!==document.activeElement){el.focus({preventScroll:true});try{el.setSelectionRange(...cs)}catch(e){}}}}
+  if(fk){const el=document.querySelector(`textarea[data-other="${CSS.escape(fk)}"]`);if(el&&el!==document.activeElement){el.focus({preventScroll:true});try{el.setSelectionRange(...cs)}catch(e){}}}}
 function render0(){
   histRender();   // an open history follows new notes
   $('#seg [data-b="personal"]').hidden=st.main.ok===false||!!(DEMO&&!isOwner());   // a teammate who can only read the Hachi repo
@@ -710,7 +710,7 @@ function askBlock(t,withTitle){
   return`${qTitle(t,a,withTitle)}${forLine}<div class="q">${esc(a.q)}</div>${meta?`<div class="chips meta">${meta}</div>`:''}${runStats(t)?`<div class="run-sum">${esc(runStats(t).site?runStats(t).site+' · ':'')}${runTxt(runStats(t))}</div>`:''}${m.why!=null?doneBody(m,hj):`${m.ctx?`<div class="ctx">${esc(m.ctx)}</div>`:''}${stepsBlock(m)}`}${relBlock(t,a)}${withTitle?vis(t,'t:'+t.id):''}<div class="opts">${a.options.map((o,i)=>{const on=sel.includes(o.label),im=o.image&&String(o.image);
     const body=`<b>${esc(a.plain?L(o.label):o.label)}${i===0&&a.options.length>1&&!a.plain&&!t.doneAsk?`<i>${J('Recommended','おすすめ')}</i>`:''}${a.multi?'<span class="ck"></span>':''}</b>${o.desc?`<span>${esc(o.desc)}</span>`:''}`;
     return`<button class="opt lq ${i===0&&a.options.length>1&&!a.plain&&!t.doneAsk?'rec':''} ${on?'on':''} ${im?'hasimg':''}" data-opt="${esc(o.label)}" data-task="${esc(t.id)}" ${a.multi?`aria-pressed="${on}"`:''}>${im?`<div>${body}</div><span class="othumb" role="button" aria-label="${J('Open picture for '+esc(o.label),esc(o.label)+'の画像を開く')}" data-view="o:${esc(t.id)}" data-i="${i}" data-cap="${esc(o.label)}" data-p="${esc(im)}"><img data-src="${esc(im)}" alt=""></span>`:body}</button>`}).join('')}</div>
-  ${a.plain?'':`<div class="other"><button class="btn ghost lq att" data-attach="other:${esc(t.id)}" aria-label="${J('Answer with an image','画像で回答')}">＋</button><span class="stg" data-stg="other:${esc(t.id)}" hidden></span><input data-other="${esc(t.id)}" placeholder="${J('Other answer…','その他の回答を入力…')}" enterkeyhint="send"><button class="btn ghost lq" data-othersend="${esc(t.id)}">${L('Send')}</button></div>`}${a.multi?`<button class="btn lq sub" data-submit="${esc(t.id)}" ${sel.length?'':'disabled'}>${J('Submit','決定')}${sel.length?' ('+sel.length+')':''}</button>`:''}`}
+  ${a.plain?'':`<div class="other"><button class="btn ghost lq att" data-attach="other:${esc(t.id)}" aria-label="${J('Answer with an image','画像で回答')}">＋</button><span class="stg" data-stg="other:${esc(t.id)}" hidden></span><textarea data-other="${esc(t.id)}" rows="1" placeholder="${J('Other answer…','その他の回答を入力…')}"></textarea><button class="btn ghost lq" data-othersend="${esc(t.id)}">${L('Send')}</button></div>`}${a.multi?`<button class="btn lq sub" data-submit="${esc(t.id)}" ${sel.length?'':'disabled'}>${J('Submit','決定')}${sel.length?' ('+sel.length+')':''}</button>`:''}`}
 function flagBtn(t){if(t.status==='someday'||!canAnswer(t))return'';const on=!!t.steering,lb=on?J('Unflag','相談事項から外す'):J('Flag to decide together','相談事項にする');
   return`<button class="flag ${on?'on':''}" data-flag="${esc(t.id)}" aria-pressed="${on}" aria-label="${lb}" title="${lb}">⚑</button>`}
 // ---- For you (Flow v2 M6.5, D6): questions asked for you, then open tasks in your areas, then the rest -----
@@ -863,7 +863,7 @@ document.addEventListener('input',e=>{const k=boxKey(e.target);if(!k)return;cons
 const typing=()=>{const a=document.activeElement;return!!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='checkbox'&&a.value)};
 const stgHTML=k=>(staged[k]||[]).map((p,i)=>`<button class="stgi" data-unstage="${esc(k)}" data-i="${i}" aria-label="${J('Remove image','画像を外す')}">${local[p]?`<img src="${local[p]}" alt="">`:`<img data-src="${esc(p)}" alt="">`}</button>`).join('');
 function fillStg(k){document.querySelectorAll(`[data-stg="${CSS.escape(k)}"]`).forEach(el=>{el.innerHTML=stgHTML(k);el.hidden=!(staged[k]||[]).length});loadImgs();cmpFit()}
-function restoreBoxes(){document.querySelectorAll('input[data-other],#addin,#sQ,#rsIn').forEach(el=>{const k=boxKey(el);if(k&&drafts[k]&&!el.value)el.value=drafts[k]});
+function restoreBoxes(){document.querySelectorAll('textarea[data-other],#addin,#sQ,#rsIn').forEach(el=>{const k=boxKey(el);if(k&&drafts[k]&&!el.value)el.value=drafts[k]});
   document.querySelectorAll('[data-stg]').forEach(el=>{const k=el.dataset.stg==='task'?(openId?'task:'+openId:''):el.dataset.stg==='fb'?(resId?'fb:'+resId:''):el.dataset.stg;el.dataset.stgk=k;el.innerHTML=stgHTML(k);el.hidden=!(staged[k]||[]).length})}
 // what a box sends: its pictures, then both are cleared
 function take(k){const im=staged[k]||[];delete staged[k];delete drafts[k];keepSave();fillStg(k);return im.length?im:null}
@@ -965,7 +965,7 @@ document.addEventListener('click',e=>{
     setTimeout(()=>{if(slow&&card)drain(card);setTimeout(()=>{hold--;decide(id,b.dataset.opt)},slow?380:0)},slow?420:150);return}
   if(b.dataset.submit){e.stopPropagation();const s=picks[b.dataset.submit];if(s&&s.length)decide(b.dataset.submit,s.join(', '));return}
   if(b.dataset.unstage){e.stopPropagation();const k=b.dataset.unstage;(staged[k]||[]).splice(+b.dataset.i,1);if(!(staged[k]||[]).length)delete staged[k];keepSave();document.querySelectorAll('[data-stg]').forEach(el=>{if(el.dataset.stgk===k||el.dataset.stg===k){el.innerHTML=stgHTML(k);el.hidden=!(staged[k]||[]).length}});loadImgs();cmpFit();return}
-  if(b.dataset.othersend){e.stopPropagation();const id=b.dataset.othersend,inp=b.parentNode.querySelector('input'),v=inp.value.trim(),k='other:'+id;if(v||(staged[k]||[]).length){const im=take(k);inp.value='';decide(id,v||J('See the image','画像を参照'),im)}return}
+  if(b.dataset.othersend){e.stopPropagation();const id=b.dataset.othersend,inp=b.parentNode.querySelector('textarea'),v=inp.value.trim(),k='other:'+id;if(v||(staged[k]||[]).length){const im=take(k);inp.value='';decide(id,v||J('See the image','画像を参照'),im)}return}
   if(b.dataset.attach!==undefined){attachFor=b.dataset.attach;$('#file').value='';$('#file').click();return}
   if(b.id==='uatOpen'){$('#uat').classList.add('show');$('#uatIn').focus();return}
   if(b.id==='uatX'){$('#uat').classList.remove('show');return}
@@ -984,8 +984,12 @@ const pressEl=e=>e.target.closest&&e.target.closest('button,.row,.gh,.prow,.ph')
 document.addEventListener('pointerdown',e=>{const el=pressEl(e);if(!el||el.disabled)return;if(!el.classList.contains('lq')&&!el.classList.contains('tick'))el.classList.add('lq');const r=el.getBoundingClientRect();el.style.setProperty('--x',(e.clientX-r.left)+'px');el.style.setProperty('--y',(e.clientY-r.top)+'px');el.classList.add('pressed');
   const up=()=>{setTimeout(()=>el.classList.remove('pressed'),60);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointerup',up);addEventListener('pointercancel',up)},{passive:true});
 document.addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('[role=button]:not(button)');if(r&&r===e.target&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.other){const id=e.target.dataset.other,v=e.target.value.trim(),k='other:'+id;if(v||(staged[k]||[]).length){const im=take(k);e.target.value='';decide(id,v||J('See the image','画像を参照'),im)}}});
-document.addEventListener('input',e=>{if(e.target.matches('.compose textarea')){e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight+2,160)+'px'}});
+// Enter makes a new line in every text box (so confirming a Japanese conversion never sends); Cmd+Enter (Ctrl+Enter on Windows) sends
+function sendKey(e){return e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!e.isComposing&&e.keyCode!==229}
+document.addEventListener('keydown',e=>{if(!sendKey(e))return;const el=e.target;
+  const btn=el.dataset&&el.dataset.other?el.parentNode.querySelector('[data-othersend]'):el.id==='sQ'?$('#sQsend'):el.id==='rsIn'?$('#rsSend'):el.id==='uatIn'?$('#uatSend'):null;
+  if(btn){e.preventDefault();btn.click()}});
+document.addEventListener('input',e=>{if(e.target.matches('.compose textarea,.other textarea')){e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight+2,160)+'px'}});
 $('#file').addEventListener('change',e=>{const fs=[...e.target.files].slice(0,4);if(fs.length)upload(fs)});
 // viewer: thumbnails stay small in the layout; tap opens the picture full screen (tap it to zoom, swipe or ‹ › for the next)
 let lbList=[],lbI=0;
@@ -1062,15 +1066,14 @@ $('#manSet').addEventListener('click',()=>{const o=$('#mset').hidden;$('#mset').
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#man').classList.contains('show')){e.stopImmediatePropagation();closeManual()}},true);
 $('#only input').addEventListener('change',e=>{LS.setItem('tandem.only',e.target.checked?'1':'0');render()});
 $('#add').addEventListener('submit',e=>{e.preventDefault();const v=$('#addin').value.trim();if(!v&&!(staged.new||[]).length)return;const im=take('new');$('#addin').value='';const [who,model]=($('#whoL').hidden?'':$('#who').value).split(':');const id=addTask(v||J('See the image','画像を参照'),who||'',model||'');if(im)addNote(v||'Image',id,im);cmpFit()});
-// composer: grows with the text; Enter adds on a keyboard, makes a new line on a phone; the send button lights up when there is something to add
-const fine=matchMedia('(pointer:fine)').matches;
+// composer: grows with the text; Enter makes a new line, Cmd/Ctrl+Enter adds; the send button lights up when there is something to add
 function cmpFit(){const t=$('#addin');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px';$('#add').classList.toggle('ready',!!t.value.trim()||!!(staged.new||[]).length);document.documentElement.style.setProperty('--barh',$('#add').offsetHeight+'px')}
 $('#addin').addEventListener('input',cmpFit);
 // slim (one line) while closed and empty; opens on a tap inside, closes on a tap elsewhere (never mid-tap on its own buttons)
 function cmpSlim(on){const f=$('#add');if(on&&($('#addin').value.trim()||(staged.new||[]).length||f.contains(document.activeElement)))on=false;if(f.classList.contains('slim')!==on){f.classList.toggle('slim',on);cmpFit()}}
 $('#add').addEventListener('focusin',()=>cmpSlim(false));
 document.addEventListener('pointerdown',e=>{if(!$('#add').contains(e.target))setTimeout(()=>cmpSlim(true),0)},true);
-$('#addin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&fine){e.preventDefault();$('#add').requestSubmit()}});
+$('#addin').addEventListener('keydown',e=>{if(sendKey(e)){e.preventDefault();$('#add').requestSubmit()}});
 new ResizeObserver(cmpFit).observe($('#add'));
 // who picks it up: only for someone with more than one assistant (their own usage report lists them); remembered on the device
 function whoFill(){const me=(capBy()||{})[ME]||{},as=Object.keys(me).filter(k=>k!=='at'&&me[k]&&typeof me[k]==='object');

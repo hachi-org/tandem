@@ -33,7 +33,7 @@ export default {
       await p.evaluate(() => localStorage.setItem('tandem.drafts', JSON.stringify({ d: {}, s: { 'other:q-b': ['uploads/a.png', 'uploads/b.png'] } })));
       await p.reload(); await p.waitForTimeout(1200);
       const box = p.locator('div.other').filter({ has: p.locator('[data-other="q-b"]') }).first();
-      const im = await box.locator('.stgi').first().boundingBox(), inp = await box.locator('input').boundingBox();
+      const im = await box.locator('.stgi').first().boundingBox(), inp = await box.locator('textarea').boundingBox();
       expect(im && im.y + im.height <= inp.y + 1 && im.width >= 50, 'pictures not above: ' + JSON.stringify({ im, inp }));
       expect(inp.width > 200, 'text box squeezed: ' + inp.width);
       await box.screenshot({ path: S + 'answer-pics-top.png' });
