@@ -242,6 +242,27 @@ button.capr{cursor:pointer;min-height:24px}.capd{padding-left:12px}.capo{border-
 a.chip{text-decoration:none}
 .next{padding:8px 14px 12px;font-size:13px;color:var(--ink2)}.next b{color:var(--ink);font-weight:600}
 .ph .res{float:right;margin:-2px 0 0 10px;height:28px;padding:0 12px;font-size:13px}
+/* swipe deck: 10+ samples judged one at a time, Interesting / Skip, votes kept on the phone until sent */
+.swcard{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px}.swcard span{font-size:13px;color:var(--ink3)}
+.sw{position:fixed;inset:0;z-index:31;display:none;background:color-mix(in srgb,var(--wbg) 82%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.sw.show{display:flex;justify-content:center}
+.sw .pane{width:min(520px,100%);height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 16px calc(12px + env(safe-area-inset-bottom))}
+.sw .top{display:flex;align-items:center;gap:10px;padding:12px 0 8px}.sw .top b{flex:1;font:600 17px/1.3 var(--f);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sw .top span{font:500 14px var(--f);color:var(--ink2);font-variant-numeric:tabular-nums}
+.swbar{height:4px;border-radius:2px;background:var(--rim);overflow:hidden}.swbar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+.swhint{margin:10px 0 0;font-size:14px;line-height:1.4;color:var(--ink2)}
+.swstage{position:relative;flex:1;margin:14px 0;min-height:200px}
+.swc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;border-radius:24px;border:1px solid var(--edge);background:light-dark(#fff,#1c1c1e);box-shadow:0 10px 30px var(--rim);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.swc.nxt{transform:scale(.95) translateY(10px);opacity:.6;pointer-events:none}
+.swc.cur{cursor:grab;transition:transform .22s cubic-bezier(.3,.7,.2,1),opacity .22s}.swc.cur.drag{transition:none;cursor:grabbing}
+.swc p{margin:0;font:600 21px/1.45 var(--f);text-align:center;overflow-wrap:anywhere}.swc .pic{position:relative;flex:1;min-height:0;width:100%}.swc .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}.swc .pic+p{flex:none;font-size:16px;padding-bottom:14px}
+.swc em{position:absolute;top:18px;padding:4px 12px;border:3px solid;border-radius:10px;font:800 20px/1.2 var(--f);font-style:normal;opacity:0;pointer-events:none}.swc em.y{left:18px;color:var(--done);transform:rotate(-12deg)}.swc em.n{right:18px;color:var(--ink3);transform:rotate(12deg)}
+.swc .g{position:absolute;bottom:14px;font-size:12px;color:var(--ink3)}
+.swacts{display:grid;grid-template-columns:1fr auto 1fr;gap:10px}.swacts button{height:56px;border-radius:999px;border:1px solid var(--edge);background:var(--glass2);color:var(--ink);font:600 16px var(--f);cursor:pointer;padding:0 18px}
+.swacts #swYes{background:var(--tint);color:var(--on-tint);border-color:transparent}.swacts button:disabled{opacity:.35}
+.swres{flex:1;overflow:auto;margin:14px 0 0;padding-bottom:8px}.swres h3{margin:18px 0 8px;font:600 15px var(--f)}.swres ol{margin:0;padding-left:22px;font-size:14px;line-height:1.5;color:var(--ink2)}
+.swres .gr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:8px 0;font-size:14px}.swres .gr i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--rim);overflow:hidden}.swres .gr i b{display:block;height:100%;background:var(--ink)}
+.swres .sum{font:600 22px/1.3 var(--f);margin:6px 0 4px}.swres .acts{display:flex;gap:10px;margin-top:20px}.swres .acts .btn{height:48px;flex:1}
+@media(prefers-reduced-motion:reduce){.swc.cur,.swbar i{transition:none}}
 .rs{position:fixed;inset:0;z-index:28;display:none;background:color-mix(in srgb,var(--wbg) 70%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .rs.show{display:flex;justify-content:center}
 .rs .pane{width:min(640px,100%);height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
@@ -306,6 +327,7 @@ a.chip{text-decoration:none}
   <div id="sLock"></div>
   <input class="title" id="sTitle" maxlength="200" aria-label="Title">
   <div id="sVis"></div>
+  <div id="sSwipe"></div>
   <div id="sRun"></div>
   <div id="sAsk"></div>
   <div class="lab">Status <span id="sNow"></span></div><div class="pills" id="sStatus"></div>
@@ -325,6 +347,14 @@ a.chip{text-decoration:none}
   <div class="top"><b id="rsT">Result</b><button class="btn ghost lq" id="rsX">Close</button></div>
   <div class="doc" id="rsDoc"></div>
   <div class="fb glass"><button class="btn ghost lq att" data-attach="fb" aria-label="Add image">＋</button><span class="stg" data-stg="fb" hidden></span><textarea id="rsIn" rows="1" placeholder="Feedback on this project…"></textarea><button class="btn lq" id="rsSend">Send</button></div>
+</div></div>
+<div class="sw" id="sw" role="dialog" aria-modal="true" aria-label="Swipe samples"><div class="pane">
+  <div class="top"><b id="swT"></b><span id="swN"></span><button class="btn ghost lq" id="swX">Close</button></div>
+  <div class="swbar" aria-hidden="true"><i id="swBar"></i></div>
+  <p class="swhint" id="swH" hidden></p>
+  <div class="swstage" id="swStage"></div>
+  <div class="swacts" id="swActs"><button id="swNo">Skip</button><button id="swUndo" aria-label="Undo">Undo</button><button id="swYes">Interesting</button></div>
+  <div class="swres" id="swRes" hidden></div>
 </div></div>
 <div class="rs" id="hist" role="dialog" aria-modal="true" aria-label="History"><div class="pane">
   <div class="top"><b id="hsT">History</b><button class="btn ghost lq" id="hsX">Close</button></div>
@@ -910,7 +940,7 @@ function fillSheet(){
   $('#sLock').innerHTML=lk?`<div class="lockbar glass"><span>${(turnOf(t)?J('For '+esc(turnOf(t).map(pname).join(', ')),esc(turnOf(t).map(pname).join('、'))+'への質問'):J(esc(pname(reqOf(t)))+"'s card",esc(pname(reqOf(t)))+'のカード'))}</span><em>${J('Hold to act on it','長押しで対応')}</em></div>`:'';
   if(document.activeElement!==$('#sTitle'))$('#sTitle').value=t.title||'';
   if(document.activeElement!==$('#sNotes'))$('#sNotes').value=t.notes||'';
-  $('#sVis').innerHTML=vis(t,'t:'+t.id);$('#sRun').innerHTML=runBlock(t);
+  $('#sVis').innerHTML=vis(t,'t:'+t.id);$('#sSwipe').innerHTML=swCard(t);$('#sRun').innerHTML=runBlock(t);
   if(!$('#sAsk').contains(document.activeElement))$('#sAsk').innerHTML=askOf(t)?`<div class="ask">${askBlock(t,false)}</div>`:'';
   const st=t.status||'todo',lane=['waiting','done'].includes(st)?st:'todo';   // the sheet offers the three lanes; In progress, Blocked and Someday sit in To do
   $('#sNow').innerHTML={doing:`<span class="chip">${J('Working on it','作業中')}</span>`,blocked:`<span class="chip">${L('Blocked')}</span>`,someday:`<span class="chip">${L('Someday')}</span>`}[st]||'';
@@ -1063,6 +1093,55 @@ function openManual(){const f=$('#manF');if(!f.getAttribute('src'))f.src=MANUAL;
 function closeManual(){$('#man').classList.remove('show');if(!openId)document.body.classList.remove('lock');$('#helpBtn').focus()}
 $('#helpBtn').addEventListener('click',openManual);
 $('#manSet').addEventListener('click',()=>{const o=$('#mset').hidden;$('#mset').hidden=!o;$('#manSet').setAttribute('aria-expanded',o)});$('#manX').addEventListener('click',closeManual);
+// swipe deck (Tandem Test M4): a card with 10+ samples carries t.swipe = {id, title, hint, kind, samples:[{id, text|image, group}]};
+// every vote is kept on the phone at once, and Send writes one note with the votes and the counts per group
+const swKey=t=>'tandem.swipe.'+t.id+'.'+t.swipe.id;
+const swGet=t=>{try{return JSON.parse(LS.getItem(swKey(t))||'null')||{votes:[]}}catch(e){return{votes:[]}}};
+const swPut=(t,d)=>{try{LS.setItem(swKey(t),JSON.stringify(d))}catch(e){}};
+function swCard(t){const d=t.swipe;if(!d||!Array.isArray(d.samples)||!d.samples.length)return'';const n=d.samples.length,k=swGet(t),v=Math.min(k.votes.length,n);
+  const st=k.sent?J('Answers sent','送信済み'):v?J(`${v} of ${n} judged`,`${n}件中${v}件済み`):esc(d.title||'');
+  return`<div class="swcard"><button class="btn lq" data-swipe="${esc(t.id)}">${J(`Swipe ${n} samples`,`${n}件をスワイプ`)}</button><span>${st}</span></div>`}
+let swT=null,swAnim=0;   // swAnim: the fly-out timer; a tap during it finishes it first, so no vote is lost
+const swFlush=()=>{if(swAnim){clearTimeout(swAnim);swAnim=0;swDraw()}};
+const swTask=()=>tasks.find(x=>x.id===swT);
+function swOpen(id){swT=id;const t=swTask();if(!t||!t.swipe)return;$('#sw').classList.add('show');document.body.classList.add('lock');swDraw()}
+function swClose(){clearTimeout(swAnim);swAnim=0;swT=null;$('#sw').classList.remove('show');if(!openId)document.body.classList.remove('lock');if(openId)fillSheet()}
+function swGroups(d,votes){const by=new Map(votes.map(x=>[x.id,x.v])),gs=new Map();
+  for(const x of d.samples){const g=x.group||'';if(!gs.has(g))gs.set(g,{name:g,liked:0,judged:0});const r=gs.get(g);if(by.has(x.id)){r.judged++;if(by.get(x.id)>0)r.liked++}}
+  return[...gs.values()].filter(g=>g.name)}
+function swFace(x,cls){const im=x.image?`<div class="pic"><img data-swsrc="${esc(x.image)}" alt="${esc(x.text||'')}"></div>`:'';
+  return`<div class="swc ${cls}"${cls==='cur'?` role="group" aria-label="${esc(x.text||J('Picture','画像'))}"`:''}>${cls==='cur'?`<em class="y">${J('Interesting','気になる')}</em><em class="n">${J('Skip','スキップ')}</em>`:''}${im}${x.text?`<p>${esc(x.text)}</p>`:''}${x.group&&cls==='cur'?`<span class="g">${esc(x.group)}</span>`:''}</div>`}
+function swDraw(){const t=swTask();if(!t||!t.swipe)return swClose();const d=t.swipe,ss=d.samples,k=swGet(t),i=Math.min(k.votes.length,ss.length),done=i>=ss.length;
+  $('#swT').textContent=d.title||J('Swipe','スワイプ');$('#swN').textContent=`${Math.min(i+1,ss.length)} / ${ss.length}`;if(done)$('#swN').textContent=`${ss.length} / ${ss.length}`;
+  $('#swBar').style.width=(100*i/ss.length)+'%';$('#swH').textContent=d.hint||'';$('#swH').hidden=!d.hint||done;
+  $('#swStage').hidden=$('#swActs').hidden=done;$('#swRes').hidden=!done;$('#swUndo').disabled=!i;
+  if(done)return swResult(t,k);
+  $('#swStage').innerHTML=(ss[i+1]?swFace(ss[i+1],'nxt'):'')+swFace(ss[i],'cur');
+  for(const im of $('#swStage').querySelectorAll('img[data-swsrc]'))imgUrl(im.dataset.swsrc).then(u=>{im.src=u}).catch(()=>{im.alt=J('Could not load this picture','画像を読み込めませんでした')});
+  swDrag($('#swStage .swc.cur'))}
+function swResult(t,k){const d=t.swipe,by=new Map(k.votes.map(x=>[x.id,x.v])),liked=d.samples.filter(x=>by.get(x.id)>0),skip=d.samples.filter(x=>by.get(x.id)<0),gs=swGroups(d,k.votes);
+  const name=x=>esc(x.text||x.image.split('/').pop())+(x.group?` <span style="color:var(--ink3)">· ${esc(x.group)}</span>`:'');
+  $('#swRes').innerHTML=`<div class="sum">${J(`${liked.length} of ${d.samples.length} interesting`,`${d.samples.length}件中${liked.length}件が気になる`)}</div>`
+   +gs.map(g=>`<div class="gr"><span>${esc(g.name)}</span><span>${g.liked} / ${g.judged}</span><i><b style="width:${g.judged?100*g.liked/g.judged:0}%"></b></i></div>`).join('')
+   +`<h3>${J('Interesting','気になる')} (${liked.length})</h3><ol>${liked.map(x=>`<li>${name(x)}</li>`).join('')}</ol>`
+   +`<h3>${J('Skipped','スキップ')} (${skip.length})</h3><ol>${skip.map(x=>`<li>${name(x)}</li>`).join('')}</ol>`
+   +`<div class="acts"><button class="btn ghost lq" id="swBack">${J('Undo last','ひとつ戻す')}</button><button class="btn lq" id="swSend">${k.sent?J('Send again','もう一度送る'):J(`Send ${d.samples.length} answers`,`${d.samples.length}件の回答を送る`)}</button></div>`;
+  $('#swBack').onclick=swUndo;$('#swSend').onclick=swSend}
+function swVote(v){swFlush();const t=swTask();if(!t)return;const k=swGet(t),x=t.swipe.samples[k.votes.length];if(!x)return;
+  k.votes.push({id:x.id,v});delete k.sent;swPut(t,k);const c=$('#swStage .swc.cur');
+  if(c&&!matchMedia('(prefers-reduced-motion:reduce)').matches){c.classList.remove('drag');c.style.transform=`translateX(${v>0?120:-120}%) rotate(${v>0?14:-14}deg)`;c.style.opacity='0';swAnim=setTimeout(()=>{swAnim=0;swDraw()},200)}else swDraw()}
+function swUndo(){swFlush();const t=swTask();if(!t)return;const k=swGet(t);if(!k.votes.length)return;k.votes.pop();delete k.sent;swPut(t,k);swDraw()}
+function swSend(){const t=swTask();if(!t)return;const d=t.swipe,k=swGet(t),gs=swGroups(d,k.votes),liked=k.votes.filter(x=>x.v>0).length,ja=boardOf(t.id)==='hachi';
+  const gl=gs.map(g=>`${g.name} ${g.liked}/${g.judged}`).join(ja?'、':', ');
+  const text=ja?`スワイプ結果「${d.title||''}」: ${d.samples.length}件中${liked}件が気になる${gl?`（${gl}）`:''}`:`Swipe result "${d.title||''}": ${liked} of ${d.samples.length} interesting${gl?` (${gl})`:''}`;
+  addNote(text,t.id,[],{swipe:true,deck:d.id,votes:k.votes.map(x=>({id:x.id,v:x.v})),groups:gs});k.sent=ts();swPut(t,k);toast(J('Answers sent','回答を送信しました'));swClose()}
+function swDrag(c){if(!c)return;let x0=0,y0=0,dx=0,on=false;const ey=c.querySelector('em.y'),en=c.querySelector('em.n');
+  c.onpointerdown=e=>{on=true;x0=e.clientX;y0=e.clientY;dx=0;c.classList.add('drag');c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(!on)return;dx=e.clientX-x0;const dy=(e.clientY-y0)*.2;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/20}deg)`;ey.style.opacity=Math.max(0,Math.min(1,dx/90));en.style.opacity=Math.max(0,Math.min(1,-dx/90))};
+  c.onpointerup=c.onpointercancel=()=>{if(!on)return;on=false;c.classList.remove('drag');if(Math.abs(dx)>90)return swVote(dx>0?1:-1);c.style.transform='';ey.style.opacity=en.style.opacity=0}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-swipe]');if(b){e.preventDefault();swOpen(b.dataset.swipe)}});
+$('#swX').onclick=swClose;$('#swYes').onclick=()=>swVote(1);$('#swNo').onclick=()=>swVote(-1);$('#swUndo').onclick=swUndo;
+document.addEventListener('keydown',e=>{if(!swT)return;if(e.key==='Escape'){e.stopImmediatePropagation();swClose()}else if(/INPUT|TEXTAREA/.test(e.target.tagName))return;else if(e.key==='ArrowRight'){e.preventDefault();swVote(1)}else if(e.key==='ArrowLeft'){e.preventDefault();swVote(-1)}else if(e.key==='Backspace'||e.key==='z'){e.preventDefault();swUndo()}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#man').classList.contains('show')){e.stopImmediatePropagation();closeManual()}},true);
 $('#only input').addEventListener('change',e=>{LS.setItem('tandem.only',e.target.checked?'1':'0');render()});
 $('#add').addEventListener('submit',e=>{e.preventDefault();const v=$('#addin').value.trim();if(!v&&!(staged.new||[]).length)return;const im=take('new');$('#addin').value='';const [who,model]=($('#whoL').hidden?'':$('#who').value).split(':');const id=addTask(v||J('See the image','画像を参照'),who||'',model||'');if(im)addNote(v||'Image',id,im);cmpFit()});
