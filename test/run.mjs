@@ -40,7 +40,11 @@ async function openApp(browser, { board = 'hachi', me = 'lucasmasuno', signedOut
     const bm = u.hostname === 'api.github.com' && u.pathname.match(/^\/repos\/([^/]+\/[^/]+)\/contents\/data\/(uat-)?board\.json$/);
     if (bm) {
       const s = store[bm[1]]; if (!s) return json({ message: 'Not Found' }, 404);
-      if (r.method() === 'GET') return json({ sha: s.sha, content: Buffer.from(s.data).toString('base64') });
+      if (r.method() === 'GET') {   // like GitHub: over 1 MB the JSON answer has no content; the raw media type still serves it
+        if (/vnd\.github\.raw/.test(r.headers()['accept'] || '')) return route.fulfill({ status: 200, contentType: 'text/plain', body: s.data });
+        const big = Buffer.byteLength(s.data) > 1048576;
+        return json({ sha: s.sha, encoding: big ? 'none' : 'base64', content: big ? '' : Buffer.from(s.data).toString('base64') });
+      }
       if (r.method() === 'PUT') {
         const b = r.postDataJSON(); puts.push(bm[1]);
         if (conflicts[bm[1]]) { conflicts[bm[1]]--; s.sha = 'sha-' + (++n); return json({ message: 'conflict' }, 409); }   // someone else saved first
