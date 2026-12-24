@@ -14,8 +14,8 @@ const outDir = path.join(here, 'out');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 // repos: extra board repos, { 'owner/repo': board JSON (object) }; any other repo answers 404. main: false = 404 for the main repo too, or a board object instead of fixture/board.json.
-// conflict: 'owner/repo' whose next save answers 409 once. failUploads: how many picture uploads answer 500 first.
-async function openApp(browser, { board = 'hachi', me = 'lucasmasuno', signedOut = false, hash = '', query = '', width = 390, height = 844, file = 'index.html', repos = {}, main = true, conflict = null, failUploads = 0 } = {}) {
+// conflict: 'owner/repo' whose next save answers 409 once. ready: selector to wait for instead of the app's Synced (other pages). failUploads: how many picture uploads answer 500 first.
+async function openApp(browser, { board = 'hachi', me = 'lucasmasuno', signedOut = false, hash = '', query = '', width = 390, height = 844, file = 'index.html', repos = {}, main = true, conflict = null, failUploads = 0, ready = null } = {}) {
   const ctx = await browser.newContext({
     viewport: { width, height }, deviceScaleFactor: 2, isMobile: width < 768, hasTouch: width < 768,
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
@@ -68,7 +68,8 @@ async function openApp(browser, { board = 'hachi', me = 'lucasmasuno', signedOut
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.goto(appAt(file) + query + hash);
-  if (!signedOut) await page.waitForFunction(() => /Synced|同期済み|デモ用ボード/.test(document.querySelector('#sync')?.textContent || ''));
+  if (ready) await page.waitForSelector(ready, { state: 'visible' });   // pages other than the app say when they are ready
+  else if (!signedOut) await page.waitForFunction(() => /Synced|同期済み|デモ用ボード/.test(document.querySelector('#sync')?.textContent || ''));
   else await page.waitForSelector('#signin', { state: 'visible' });
   return { ctx, page, errors, saves, files, puts, reqs, uploads, board: (r = MAIN) => store[r] && JSON.parse(store[r].data) };
 }

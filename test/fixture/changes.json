@@ -1,0 +1,102 @@
+{
+ "generatedAt": "2026-12-24T06:10:00Z",
+ "since": "2026-12-20",
+ "prs": [
+  {
+   "repo": "hachi-admin/hachi-core",
+   "number": 100,
+   "title": "サンプル: 検索の土台を足す（断片・つながり・索引2つ、スイッチ off）",
+   "url": "https://github.com/hachi-admin/hachi-core/pull/100",
+   "branch": "claude/x0",
+   "who": "claude",
+   "createdAt": "2026-12-23T22:58:00Z",
+   "mergedAt": "2026-12-24T02:52:00Z",
+   "code": "SMP1",
+   "project": ""
+  },
+  {
+   "repo": "hachi-admin/hachi-public",
+   "number": 101,
+   "title": "サンプル: Dash の設定画面に骨格の選択を足す",
+   "url": "https://github.com/hachi-admin/hachi-public/pull/101",
+   "branch": "claude/x1",
+   "who": "claude",
+   "createdAt": "2026-12-23T23:28:00Z",
+   "mergedAt": "2026-12-23T23:34:00Z",
+   "code": "SMP2",
+   "project": ""
+  },
+  {
+   "repo": "hachi-admin/hachi-core",
+   "number": 102,
+   "title": "サンプル: 使っていない通知の経路を外し、主要な通知を1つの窓口にまとめる長い題名の例です。二行で切れることを確かめます",
+   "url": "https://github.com/hachi-admin/hachi-core/pull/102",
+   "branch": "gemini/x2",
+   "who": "gemini",
+   "createdAt": "2026-12-23T15:16:00Z",
+   "mergedAt": "2026-12-23T20:16:00Z",
+   "code": "SMP1",
+   "project": ""
+  },
+  {
+   "repo": "hachi-org/tandem",
+   "number": 103,
+   "title": "サンプル: 質問カードの余白を整える",
+   "url": "https://github.com/hachi-org/tandem/pull/103",
+   "branch": "claude/x3",
+   "who": "claude",
+   "createdAt": "2026-12-23T15:46:00Z",
+   "mergedAt": "2026-12-23T16:58:00Z",
+   "code": "",
+   "project": ""
+  },
+  {
+   "repo": "hachi-org/tandem-hachi",
+   "number": 104,
+   "title": "Sample: decision method v1",
+   "url": "https://github.com/hachi-org/tandem-hachi/pull/104",
+   "branch": "me/x4",
+   "who": "me",
+   "createdAt": "2026-12-23T07:58:00Z",
+   "mergedAt": "2026-12-23T07:58:00Z",
+   "code": "",
+   "project": ""
+  },
+  {
+   "repo": "hachi-admin/hachi-public",
+   "number": 105,
+   "title": "サンプル: 使っていない画面を外す",
+   "url": "https://github.com/hachi-admin/hachi-public/pull/105",
+   "branch": "gemini/x5",
+   "who": "gemini",
+   "createdAt": "2026-12-22T19:04:00Z",
+   "mergedAt": "2026-12-22T22:58:00Z",
+   "code": "SMP3",
+   "project": ""
+  },
+  {
+   "repo": "hachi-admin/hachi-core",
+   "number": 106,
+   "title": "サンプル: 確認を1日2回にまとめる",
+   "url": "https://github.com/hachi-admin/hachi-core/pull/106",
+   "branch": "claude/x6",
+   "who": "claude",
+   "createdAt": "2026-12-21T07:28:00Z",
+   "mergedAt": "2026-12-22T13:58:00Z",
+   "code": "SMP3",
+   "project": ""
+  },
+  {
+   "repo": "hachi-org/tandem",
+   "number": 107,
+   "title": "サンプル: 年表ページのテストを足す",
+   "url": "https://github.com/hachi-org/tandem/pull/107",
+   "branch": "gemini/x7",
+   "who": "gemini",
+   "createdAt": "2026-12-22T02:40:00Z",
+   "mergedAt": "2026-12-22T04:58:00Z",
+   "code": "SMP2",
+   "project": ""
+  }
+ ]
+}
