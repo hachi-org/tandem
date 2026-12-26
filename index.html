@@ -230,6 +230,9 @@ button.capr{cursor:pointer;min-height:24px}.capd{padding-left:12px}.capo{border-
 .ph{padding:12px 14px 10px;cursor:pointer;user-select:none}
 .ph .pt{display:flex;align-items:baseline;gap:8px;font:600 16px/1.3 var(--f)}.ph .pt .chev{margin-left:auto;font:500 12px var(--f);color:var(--ink3);white-space:nowrap}.ph .pt .ctag{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;color:var(--ink3)}
 .ph .sub{font-size:12px;color:var(--ink2);margin-top:3px}
+.pfold{display:flex;align-items:center;gap:4px 10px;width:100%;min-height:56px;margin:0 0 12px;padding:10px 16px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.pfold .fn{flex:1;min-width:0;font-weight:600;font-size:16px}.pfold .fs{font-size:13px;color:var(--ink2);text-align:right}.pfold .fs b{font-weight:600;color:var(--ink)}
+.infold{margin:0 0 20px;padding-left:12px}
 .pbar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:8px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .pbar i{display:block;height:100%}
 .ms{padding:2px 0 6px}.ms+.ms{border-top:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
@@ -591,6 +594,10 @@ function capacity(){
       return`<div class="capr capd"><span><b>${esc(engOf(w).name)}</b> · ${J(`${l}% left`,`残り${l}%`)}${rs?J(` · resets ${hm(rs)}`,` · ${hm(rs)}に回復`):''}</span>${meter(u.weekLeft)}</div>`}).join('')}
   for(const l of others){const c=capSum(by[l]);h+=`<div class="capr capo"><span>${esc(pname(l))}: ${roomTxt(c.n,c.soon)}</span>${meter(c.w)}</div>`}
   return`<section class="cap glass">${h}</section>`}
+// a waiting card counts as yours when you own it or it asks an open question; the rest wait on an assistant
+const onYou=t=>t.status==='waiting'&&(t.owner==='me'||!!(askOf(t)&&!t.decision));
+// which project folders are open; remembered on this device
+const openFolders=()=>{try{const a=JSON.parse(LS.getItem('tasks.folders')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 function projects(){
   const byId=Object.fromEntries(tasks.map(t=>[t.id,t]));
   const done=i=>!byId[i]||byId[i].status==='done';
@@ -601,15 +608,15 @@ function projects(){
   // open projects by priority, then closed ones newest first; closed more than 7 days ago fold into one Closed row
   const all=tasks.filter(t=>ofBoard(t)&&t.kind==='project').sort((a,b)=>(a.status==='done')-(b.status==='done')||(a.status==='done'?doneTime(b)-doneTime(a):(a.pri||2)-(b.pri||2)));
   const ps=all.filter(p=>!oldDone(p)),closed=all.filter(oldDone),cshut=collapsed['closed-proj'];
-  const card=p=>{
+  const card=(p,inFolder)=>{
     const kids=tasks.filter(t=>t.project===p.id);
-    const cnt=k=>kids.filter(t=>(t.status||'todo')===k).length;
+    const cnt=k=>kids.filter(t=>(t.status||'todo')===k).length,yours=kids.filter(onYou).length;
     const parked=[...(p.needs||[]),...(p.after||[])].filter(i=>!done(i));
     const after=parked.map(i=>esc(short(byId[i]||{title:i}))).join(J(', ','、'));
     const sub=parked.length?J(`Starts after ${after}`,`「${after}」の完了後に開始`):
-      J(`${cnt('done')} of ${kids.length} done`,`${kids.length}件中${cnt('done')}件完了`)+(cnt('doing')?J(` · ${cnt('doing')} in progress`,` · 進行中${cnt('doing')}件`):'')+(cnt('waiting')?J(` · ${cnt('waiting')} waiting on you`,` · 回答待ち${cnt('waiting')}件`):'')+(p.status==='done'&&doneTime(p)?J(` · closed ${ago(p.doneAt||p.updatedAt)}`,` · ${ago(p.doneAt||p.updatedAt)}に完了`):'');
+      J(`${cnt('done')} of ${kids.length} done`,`${kids.length}件中${cnt('done')}件完了`)+(cnt('doing')?J(` · ${cnt('doing')} in progress`,` · 進行中${cnt('doing')}件`):'')+(yours?J(` · ${yours} waiting on you`,` · 回答待ち${yours}件`):'')+(p.status==='done'&&doneTime(p)?J(` · closed ${ago(p.doneAt||p.updatedAt)}`,` · ${ago(p.doneAt||p.updatedAt)}に完了`):'');
     const bar=kids.length?`<div class="pbar">${['done','doing','waiting','blocked'].map(k=>cnt(k)?`<i style="width:${cnt(k)/kids.length*100}%;background:${SC[k]}"></i>`:'').join('')}</div>`:'';
-    const shut=collapsed['p:'+p.id]??(p.status==='done'||parked.length>0||(kids.length>0&&cnt('done')===kids.length));
+    const shut=collapsed['p:'+p.id]??(inFolder===true||p.status==='done'||parked.length>0||(kids.length>0&&cnt('done')===kids.length));
     let body='';
     if(!shut){
       const ms={};for(const t of kids)(ms[t.milestone||'Other']=ms[t.milestone||'Other']||[]).push(t);
@@ -630,7 +637,18 @@ function projects(){
       if(nx)body+=`<div class="next">${J('Next up','次の作業')}: <b>${esc(short(nx))}</b>${reach(nx.id).size?J(` · unblocks ${reach(nx.id).size}`,` · 後続${reach(nx.id).size}件`):''}</div>`;
     }
     return`<section class="proj glass"><div class="ph" data-pg="${esc(p.id)}" role="button" tabindex="0" aria-expanded="${!shut}">${p.slug?`<button class="btn ghost lq res" data-res="${esc(p.id)}">${L('Result')}</button>`:''}<div class="pt">${codeTag(p)}${esc(pTitle(p))}${p.phase?` <span class="chip">${esc(L(p.phase))}</span>`:''}<span class="chev">${shut?'›':'⌄'}</span></div><div class="sub">${sub}</div>${bar}</div>${body}</section>`};
-  return capacity()+ps.map(card).join('')+(closed.length?`<button class="more glass" data-g="closed-proj" aria-expanded="${!cshut}">${J('Closed','完了済み')} · ${closed.length}<span>${cshut?'›':'⌄'}</span></button>${cshut?'':closed.map(card).join('')}`:'');
+  // folders: a project card's `folder` files it ("1 Name": the number sets the order and stays hidden). No folder on any open project = the plain list.
+  const open=ps.filter(p=>p.status!=='done'),filed=open.some(p=>p.folder);
+  if(filed){
+    const names=[...new Set(open.map(p=>p.folder||''))].sort((a,b)=>!a-!b||natural(a,b)),shown=openFolders();
+    const waitsOn=p=>tasks.some(t=>t.project===p.id&&onYou(t));
+    const head=(k,label,count,w)=>`<button class="pfold glass" data-fd="${esc(k)}" aria-expanded="${shown.includes(k)}"><span class="fn">${esc(label)}</span><span class="fs">${J(count+' project'+(count===1?'':'s'),count+'件')}${w?` · <b>${J(w+' waiting on you','回答待ち '+w+'件')}</b>`:''}</span><span class="chev">${shown.includes(k)?'⌄':'›'}</span></button>`;
+    const fin=all.filter(p=>p.status==='done');
+    return capacity()+names.map(n=>{const l=open.filter(p=>(p.folder||'')===n),k=board+':'+n;
+      return head(k,n.replace(/^\d+\s+/,'')||J('Other','そのほか'),l.length,l.filter(waitsOn).length)+(shown.includes(k)?`<div class="infold">${l.map(p=>card(p,true)).join('')}</div>`:'')}).join('')+
+      (fin.length?head(board+'::done',J('Finished','完了'),fin.length,0)+(shown.includes(board+'::done')?`<div class="infold">${fin.map(p=>card(p,true)).join('')}</div>`:''):'');
+  }
+  return capacity()+ps.map(p=>card(p)).join('')+(closed.length?`<button class="more glass" data-g="closed-proj" aria-expanded="${!cshut}">${J('Closed','完了済み')} · ${closed.length}<span>${cshut?'›':'⌄'}</span></button>${cshut?'':closed.map(p=>card(p)).join('')}`:'');
 }
 // ---- a project's result page: projects/<slug>/RESULT.md, rebuilt by project-sync; feedback goes back as a note ----
 let resId=null;
@@ -990,6 +1008,7 @@ document.addEventListener('click',e=>{
   if(b.id==='rsX')return closeResult();
   if(b.id==='rsSend'){const v=$('#rsIn').value.trim(),k='fb:'+resId;if(resId&&(v||(staged[k]||[]).length)){const im=take(k);$('#rsIn').value='';addNote(v||'Feedback: see the image',resId,im,{feedback:true});toast(J('Feedback sent','フィードバックを送りました'))}return}
   if(b.dataset.pg){collapsed['p:'+b.dataset.pg]=b.getAttribute('aria-expanded')==='true';return render()}   // tap flips the header's own open state
+  if(b.dataset.fd!==undefined){const k=b.dataset.fd,o=openFolders();try{LS.setItem('tasks.folders',JSON.stringify(o.includes(k)?o.filter(x=>x!==k):[...o,k]))}catch(x){}return render()}
   if(b.dataset.pid)return openSheet(b.dataset.pid);
   if(b.dataset.b){if(pending.length&&(b.dataset.b==='work')!==(board==='work'))return toast(J('Still saving, try again in a moment','保存中です。少ししてからもう一度お試しください'));return setBoard(b.dataset.b)}
   if(b.dataset.g){collapsed[b.dataset.g]=!collapsed[b.dataset.g];return render()}
