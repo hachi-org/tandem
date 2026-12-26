@@ -835,8 +835,8 @@ async function pullOne(k,force){
   if(r.status===404||r.status===403){const was=s.ok;Object.assign(s,{ok:false,server:null,sha:null,etag:null});return was!==false}
   if(!r.ok)throw new Error('read '+r.status);
   const j=await r.json();if(g!==gen||s.oldSha.has(j.sha))return false;if(s.sha&&s.sha!==j.sha)s.oldSha.add(s.sha);
-  // over 1 MB GitHub leaves the content out of this answer (encoding "none"): read the same file raw instead
-  let text;if(j.encoding==='base64')text=b64d(j.content);else{const rr=await gh('GET',null,{accept:'application/vnd.github.raw'},k);if(g!==gen)return false;if(!rr.ok)throw new Error('read '+rr.status);text=await rr.text()}
+  // over 1 MB GitHub leaves the content out of this answer (empty; the work Mac helper may send no encoding, so go by the content): read the same file raw instead
+  let text;if(j.content)text=b64d(j.content);else{const rr=await gh('GET',null,{accept:'application/vnd.github.raw'},k);if(g!==gen)return false;if(!rr.ok)throw new Error('read '+rr.status);text=await rr.text()}
   Object.assign(s,{etag:r.headers.get('etag'),sha:j.sha,ok:true,server:JSON.parse(text)});return true}
 // merged board, like the CLI's load(): meta from main (else the first readable repo); a repo not yet switched on is
 // read under main, so during the move main's copy wins and edits there don't look undone
