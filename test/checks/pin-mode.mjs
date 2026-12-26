@@ -7,7 +7,7 @@ all.tasks['t-pins'] = { title: 'App check: settings screen', board: 'personal', 
   visuals: [{ path: 'visuals/t-pins/pin-shot.png', caption: 'Test: settings, phone', test: true }, { path: 'visuals/t-pins/plain-shot.png', caption: 'Mockup' }] };
 const notes = env => Object.values(env.board().notes).filter(n => n.taskId === 't-pins');
 const open = async (p, i) => {
-  if (await p.getAttribute('[data-g="todo-queue"]', 'aria-expanded') === 'false') { await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300); }   // assistant tasks wait in the Assistant queue fold
+  if (await p.locator('[data-g="todo-queue"][aria-expanded="false"]').count()) { await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300); }   // the More fold, when there is one
   await p.locator('.row[data-id="t-pins"]').dispatchEvent('click'); await p.waitForTimeout(400);
   await p.locator(`#sVis [data-view][data-i="${i}"]`).click();
   await until(() => p.evaluate(() => document.querySelector('#lbImg').naturalWidth > 0), 'picture did not load');

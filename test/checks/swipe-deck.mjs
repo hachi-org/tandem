@@ -12,7 +12,7 @@ all.tasks['t-swipe'] = { title: 'Title check: which would you open?', board: 'pe
 all.tasks['t-swipe-img'] = { title: 'Thumbnail check', board: 'personal', status: 'todo', owner: 'ai', pri: 2, createdAt: at, updatedAt: at,
   swipe: { id: 'dtest2', title: 'Thumbnails', kind: 'image', samples: Array.from({ length: 10 }, (_, i) => ({ id: 'p' + (i + 1), image: `visuals/t-swipe-img/${['run-01', 'run-02', 'run-03', 'plain-shot', 'pin-shot'][i % 5]}.png`, text: 'Style ' + 'ABCDE'[i % 5] })) } };
 const open = async (p, id) => {
-  if (await p.getAttribute('[data-g="todo-queue"]', 'aria-expanded') === 'false') { await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300); }
+  if (await p.locator('[data-g="todo-queue"][aria-expanded="false"]').count()) { await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300); }   // the More fold, when there is one
   await p.locator(`.row[data-id="${id}"]`).dispatchEvent('click'); await p.waitForTimeout(400);
 };
 const draft = (p, k = 'tandem.swipe.t-swipe.dtest1') => p.evaluate(k => JSON.parse(localStorage.getItem(k) || '{"votes":[]}'), k);

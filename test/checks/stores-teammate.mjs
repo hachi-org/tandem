@@ -12,7 +12,7 @@ export default {
   open: { board: 'personal', me: 'blau-catsup', main: false, repos: { [HACHI]: hachi } },
   steps: [
     ['Only the Hachi tab, Hachi cards showing', async p => {
-      await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300);   // assistant tasks wait in the Assistant queue fold
+      if (await p.locator('[data-g="todo-queue"]').count()) { await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300); }   // the More fold, when there is one
       expect(!(await p.isVisible('#seg button[data-b="personal"]')), 'Personal tab shows');
       expect(await p.$eval('#seg button[data-b="hachi"]', b => b.classList.contains('on')), 'Hachi tab not selected');
       expect(await p.isVisible('.row[data-id="t-todo1"]'), 'Hachi task missing');
