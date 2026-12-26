@@ -1,10 +1,11 @@
-// The Hachi Board signed in as the teammate: their questions first, the owner's folded, their areas first in To do.
+// The Hachi Board signed in as the teammate: their questions first, the owner's folded, their areas first in Up next.
 // Owner lucasmasuno decides business/ui/ux; blau-catsup decides architecture/system (meta.people).
 import forYouBoard from '../for-you-board.mjs';
 const expect = (c, msg) => { if (!c) throw new Error(msg); };
+const data = forYouBoard(); data.tasks['t-low'].role = data.tasks['t-todo2'].role;
 export default {
   title: 'Board: teammate view',
-  open: { board: 'hachi', me: 'blau-catsup', main: false, repos: { 'hachi-org/tandem-hachi': forYouBoard() } },   // a teammate reads the Hachi repo
+  open: { board: 'hachi', me: 'blau-catsup', main: false, repos: { 'hachi-org/tandem-hachi': data } },   // a teammate reads the Hachi repo
   steps: [
     ['Teammate sees their question, the owner\'s folded', async p => {
       const t = await p.innerText('#asks');
@@ -17,11 +18,12 @@ export default {
       await p.click('#asks [data-wait]'); await p.waitForTimeout(300);
       expect(!/Which layout/.test(await p.innerText('#asks')), 'owner question did not fold');
     }],
-    ['Their areas come first in To do, with a chip', async p => {
-      await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300); 
+    ['Their areas come first in Up next, with a chip', async p => {
+      if (await p.locator('[data-g="todo-queue"]').count()) { await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300); } 
       const ids = await p.$$eval('#groups .group:has([data-g="todo"]) .row', r => r.map(x => x.dataset.id));
-      expect(ids.indexOf('t-todo2') > -1 && ids.indexOf('t-todo2') < ids.indexOf('t-todo1'), 'order: ' + ids.join(','));
-      expect(/Architecture/.test(await p.innerText('.row[data-id="t-todo2"]')), 'no Architecture chip');
+      expect(ids.indexOf('t-low') > -1 && ids.indexOf('t-low') < ids.indexOf('t-todo1'), 'order: ' + ids.join(','));
+      expect(ids.includes('t-todo2') && await p.locator('#groups .group:has([data-g="waiting"]) .row[data-id="t-todo2"]').count() === 0, "the owner's own task shows as the teammate's turn");
+      expect(/Architecture/.test(await p.innerText('.row[data-id="t-low"]')), 'no Architecture chip');
     }],
     ['Teammate answers in one tap; the follow-up is theirs', async (p, env) => {
       await p.click('#asks [data-task="q-b"][data-opt]');

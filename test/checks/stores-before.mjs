@@ -12,7 +12,7 @@ export default {
   open: { board: 'hachi', repos: { [HACHI]: copy } },
   steps: [
     ['Main copy shows over the Hachi copy', async p => {
-      await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300);   // assistant tasks wait in the Assistant queue fold
+      if (await p.locator('[data-g="todo-queue"]').count()) { await p.click('[data-g="todo-queue"]'); await p.waitForTimeout(300); }   // the More fold, when there is one
       const t = await p.innerText('.row[data-id="t-todo1"]');
       expect(/Sample urgent task/.test(t) && !/Stale/.test(t), 'shown: ' + t);
     }],

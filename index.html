@@ -230,9 +230,10 @@ button.capr{cursor:pointer;min-height:24px}.capd{padding-left:12px}.capo{border-
 .ph{padding:12px 14px 10px;cursor:pointer;user-select:none}
 .ph .pt{display:flex;align-items:baseline;gap:8px;font:600 16px/1.3 var(--f)}.ph .pt .chev{margin-left:auto;font:500 12px var(--f);color:var(--ink3);white-space:nowrap}.ph .pt .ctag{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;color:var(--ink3)}
 .ph .sub{font-size:12px;color:var(--ink2);margin-top:3px}
-.pfold{display:flex;align-items:center;gap:4px 10px;width:100%;min-height:56px;margin:0 0 12px;padding:10px 16px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
-.pfold .fn{flex:1;min-width:0;font-weight:600;font-size:16px}.pfold .fs{font-size:13px;color:var(--ink2);text-align:right}.pfold .fs b{font-weight:600;color:var(--ink)}
-.infold{margin:0 0 20px;padding-left:12px}
+.goal{font:600 14px/1.3 var(--f);color:var(--ink2);margin:18px 6px 7px}.goals{margin:0 0 12px;overflow:hidden}
+.pr{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px;cursor:pointer;user-select:none}.goals>*+*{border-top:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
+.pr.kid{padding-left:32px}.pr .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pr .ctag{flex:none;width:38px;font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink3)}.pr .pl{flex:none;font-size:13px;color:var(--ink2)}.pr .chip{flex:none;margin:0}
+.prow .chip.dep{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pbar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:8px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .pbar i{display:block;height:100%}
 .ms{padding:2px 0 6px}.ms+.ms{border-top:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
@@ -406,7 +407,7 @@ const JA=DEMO&&DEMO.lang==='ja'?{
   'Demo':'デモ','Solo':'1人版','Team':'チーム版','View as Aki':'アキさん視点','View as Lucas':'自分の視点','Leave':'終了',
   'Feedback':'フィードバック','Cancel':'キャンセル',
   'Open history':'履歴を開く','Who picks it up':'担当を選ぶ','Speak':'音声入力',
-  'Waiting on you':'回答待ち','To do':'やること','In progress':'進行中','Blocked':'停止中','Someday':'いつか','Done':'完了',
+  'Your turn':'あなたの番','Working now':'いま作業中','Up next':'次にやること','Waiting on you':'回答待ち','To do':'やること','In progress':'進行中','Blocked':'停止中','Someday':'いつか','Done':'完了',
   'Me':'自分','Urgent':'急ぎ','Normal':'普通','Other':'その他','two-way':'あとから変更可','one-way':'あとから変更不可',
   'Do it now':'今やる','Later':'あとで','Drop':'やめる',
   'outline':'構想','build':'開発中','review':'確認中','ship':'リリース'}:null;
@@ -545,24 +546,26 @@ function render0(){
   if(pv)return;
   // groups
   const list=tasks.filter(ofBoard);
-  $('#groups').innerHTML=STATUS.map(([k,name,c])=>{
-    if(k==='someday'||k==='doing')return''; // To do also holds work in progress (top, tagged) and Someday (bottom, tagged)
-    const sd=t=>t.status==='doing'?-1:t.status==='someday'?1:0,mine=isOwner()?[]:myAreas(),ar=t=>areaOf(t).some(a=>mine.includes(a))?0:1;
-    let items=list.filter(t=>(t.status||'todo')===k||(k==='todo'&&(t.status==='someday'||t.status==='doing')));
-    items.sort(k==='done'?(a,b)=>doneTime(b)-doneTime(a):(a,b)=>sd(a)-sd(b)||ar(a)-ar(b)||(a.pri||2)-(b.pri||2)||(a.updatedAt<b.updatedAt?1:-1));
-    let old=[],folded=[],fold='';if(k==='done'){old=items.filter(oldDone);items=items.filter(t=>!oldDone(t))}   // Done keeps the last 7 days; older ones fold into one row
-    if(k==='todo'){   // To do: your own tasks and what an assistant is on now; Project cards live in Projects, queued assistant work folds into one row
-      const by=d=>(a,b)=>(a.pri||d)-(b.pri||d)||(a.updatedAt<b.updatedAt?1:-1),all=items.filter(t=>t.kind!=='project');
-      const fresh=t=>t.createdBy==='me'&&(t.status||'todo')==='todo'&&Date.now()-Date.parse(t.createdAt||0)<864e5,own=t=>t.owner==='me'||fresh(t);   // what you just added from New task stays in view for a day, whoever does it
-      items=all.filter(t=>own(t)?t.status!=='someday':isActive(t)).sort((a,b)=>own(b)-own(a)||ar(a)-ar(b)||by(2)(a,b));
-      const queued=all.filter(t=>!own(t)&&(t.status||'todo')==='todo'&&!isLive(t)).sort(by(2)),some=all.filter(t=>t.status==='someday').sort(by(3));
-      folded=[...queued,...some];const qshut=collapsed['todo-queue'];
-      const parts=[queued.length?J(queued.length+' queued','待ち '+queued.length):'',some.length?J(some.length+' Someday','いつか '+some.length):''].filter(Boolean).join(' · ');
-      fold=folded.length?`<div class="gh fold lq" data-g="todo-queue" role="button" tabindex="0" aria-expanded="${!qshut}"><span><b>${J('Assistant queue','アシスタントの順番待ち')}</b> · ${parts}</span><span class="n">${qshut?'›':'⌄'}</span></div>${qshut?'':folded.map(row).join('')}`:''}
-    if(!items.length&&!old.length&&k!=='todo')return'';
-    const shut=collapsed[k],oshut=collapsed['closed-done'];
-    const older=fold||(old.length?`<div class="gh fold" data-g="closed-done" role="button" tabindex="0" aria-expanded="${!oshut}">${J('Older','それ以前')} · ${old.length}<span class="n">${oshut?'›':'⌄'}</span></div>${oshut?'':old.map(row).join('')}`:'');
-    return `<section class="group glass"><div class="gh" data-g="${k}" role="button" tabindex="0" aria-expanded="${!shut}"><i style="background:${c}"></i>${L(name)}<span class="n">${items.length||!(old.length||folded.length)?items.length:old.length?J(old.length+' older','以前 '+old.length):J(folded.length+' queued','待ち '+folded.length)} ${shut?'›':'⌄'}</span></div>${shut?'':(items.length?items.map(t=>ar(t)?row(t):row(t).replace('<div class="tx">',`<div class="tx"><div class="chips">${areaChips(t)}</div>`)).join(''):old.length?'':folded.length?`<div class="empty">${J('Nothing on your list right now. Add a task below.','いまあなたのやることはありません。下の入力欄から追加できます。')}</div>`:`<div class="empty">${J('Nothing to do. Add a task below.','やることはありません。下の入力欄から追加できます。')}</div>`)+older}</section>`}).join('');
+  // by next step: Your turn, Working now, Up next (what an assistant can start), then Done. What can't start yet, waits on someone else or is
+  // for Someday folds under Up next. Project cards live in Projects.
+  const mine=isOwner()?[]:myAreas(),ar=t=>areaOf(t).some(a=>mine.includes(a))?0:1,byId=Object.fromEntries(tasks.map(t=>[t.id,t]));
+  const by=d=>(a,b)=>ar(a)-ar(b)||(a.pri||d)-(b.pri||d)||(a.updatedAt<b.updatedAt?1:-1),st_=t=>t.status||'todo';
+  const fresh=t=>t.createdBy==='me'&&st_(t)==='todo'&&Date.now()-Date.parse(t.createdAt||0)<864e5;   // what you just added stays on top for a day
+  const parked=t=>[...(t.needs||[]),...(t.after||[])].some(i=>byId[i]&&byId[i].status!=='done');
+  const all=list.filter(t=>t.kind!=='project'&&t.status!=='done').sort(by(2)),B={waiting:[],doing:[],todo:[],rest:[],some:[]};
+  for(const t of all)(st_(t)==='someday'?B.some:onYou(t)?B.waiting:isActive(t)&&st_(t)!=='waiting'?B.doing:
+    st_(t)==='todo'&&t.owner!=='me'&&(fresh(t)||!parked(t))?B.todo:B.rest).push(t);
+  B.todo.sort((a,b)=>fresh(b)-fresh(a));const nNext=Math.max(5,B.todo.filter(fresh).length),over=B.todo.splice(nNext);
+  const fin=list.filter(t=>t.status==='done').sort((a,b)=>doneTime(b)-doneTime(a)),old=fin.filter(oldDone);B.done=fin.filter(t=>!oldDone(t));   // Done keeps the last 7 days
+  const rw=(t,now)=>ar(t)?row(t,now===true):row(t,now===true).replace('<div class="tx">',`<div class="tx"><div class="chips">${areaChips(t)}</div>`);
+  const folded=[...over,...B.rest,...B.some],qshut=collapsed['todo-queue'],oshut=collapsed['closed-done'];
+  const parts=[over.length?J(over.length+' ready','着手可 '+over.length):'',B.rest.length?J(B.rest.length+' waiting','待ち '+B.rest.length):'',B.some.length?J(B.some.length+' Someday','いつか '+B.some.length):''].filter(Boolean).join(' · ');
+  const foldRow=(g,shut,label,l)=>l.length?`<div class="gh fold lq" data-g="${g}" role="button" tabindex="0" aria-expanded="${!shut}"><span>${label}</span><span class="n">${shut?'›':'⌄'}</span></div>${shut?'':l.map(t=>rw(t)).join('')}`:'';
+  $('#groups').innerHTML=[['waiting','Your turn','var(--wait)'],['doing','Working now','var(--ink)'],['todo','Up next','color-mix(in srgb,var(--ink) 35%,transparent)'],['done','Done','var(--done)']].map(([k,name,c])=>{
+    const items=B[k],shut=collapsed[k];if(!items.length&&k!=='todo'&&!(k==='done'&&old.length))return'';
+    const more=k==='todo'?foldRow('todo-queue',qshut,`<b>${J('More','ほか')}</b> · ${parts}`,folded):k==='done'?foldRow('closed-done',oshut,`${J('Older','それ以前')} · ${old.length}`,old):'';
+    const empty=k==='todo'&&!items.length?`<div class="empty">${J('Nothing ready to start. Add a task below.','すぐ始められるものはありません。下の入力欄から追加できます。')}</div>`:'';
+    return`<section class="group glass"><div class="gh" data-g="${k}" role="button" tabindex="0" aria-expanded="${!shut}"><i style="background:${c}"></i>${L(name)}<span class="n">${items.length||k!=='done'?items.length:J(old.length+' older','以前 '+old.length)} ${shut?'›':'⌄'}</span></div>${shut?'':items.map(t=>rw(t,k==='doing')).join('')+empty+more}</section>`}).join('');
 }
 // ---- projects: project card -> milestones -> tasks; what waits on what; usage left -------------------
 const SC={done:'var(--done)',doing:'var(--ink)',waiting:'var(--wait)',blocked:'var(--block)',todo:'color-mix(in srgb,var(--ink) 22%,transparent)'};
@@ -594,10 +597,9 @@ function capacity(){
       return`<div class="capr capd"><span><b>${esc(engOf(w).name)}</b> · ${J(`${l}% left`,`残り${l}%`)}${rs?J(` · resets ${hm(rs)}`,` · ${hm(rs)}に回復`):''}</span>${meter(u.weekLeft)}</div>`}).join('')}
   for(const l of others){const c=capSum(by[l]);h+=`<div class="capr capo"><span>${esc(pname(l))}: ${roomTxt(c.n,c.soon)}</span>${meter(c.w)}</div>`}
   return`<section class="cap glass">${h}</section>`}
-// a waiting card counts as yours when you own it or it asks an open question; the rest wait on an assistant
-const onYou=t=>t.status==='waiting'&&(t.owner==='me'||!!(askOf(t)&&!t.decision));
-// which project folders are open; remembered on this device
-const openFolders=()=>{try{const a=JSON.parse(LS.getItem('tasks.folders')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+// your turn: a card marked for a person, or one with an open question, and that person is you (on Hachi each card belongs to someone);
+// opening someone else's card for a moment (unlocked) doesn't move it. Other waiting cards wait on an assistant
+const onYou=t=>((t.board||'personal')!=='hachi'||ownerOfTurn(t).includes(ME||HOME))&&(t.owner==='me'?['todo','waiting'].includes(t.status||'todo'):t.status==='waiting'&&!!(askOf(t)&&!t.decision));
 function projects(){
   const byId=Object.fromEntries(tasks.map(t=>[t.id,t]));
   const done=i=>!byId[i]||byId[i].status==='done';
@@ -608,7 +610,7 @@ function projects(){
   // open projects by priority, then closed ones newest first; closed more than 7 days ago fold into one Closed row
   const all=tasks.filter(t=>ofBoard(t)&&t.kind==='project').sort((a,b)=>(a.status==='done')-(b.status==='done')||(a.status==='done'?doneTime(b)-doneTime(a):(a.pri||2)-(b.pri||2)));
   const ps=all.filter(p=>!oldDone(p)),closed=all.filter(oldDone),cshut=collapsed['closed-proj'];
-  const card=(p,inFolder)=>{
+  const card=(p,inGoal)=>{
     const kids=tasks.filter(t=>t.project===p.id);
     const cnt=k=>kids.filter(t=>(t.status||'todo')===k).length,yours=kids.filter(onYou).length;
     const parked=[...(p.needs||[]),...(p.after||[])].filter(i=>!done(i));
@@ -616,7 +618,7 @@ function projects(){
     const sub=parked.length?J(`Starts after ${after}`,`「${after}」の完了後に開始`):
       J(`${cnt('done')} of ${kids.length} done`,`${kids.length}件中${cnt('done')}件完了`)+(cnt('doing')?J(` · ${cnt('doing')} in progress`,` · 進行中${cnt('doing')}件`):'')+(yours?J(` · ${yours} waiting on you`,` · 回答待ち${yours}件`):'')+(p.status==='done'&&doneTime(p)?J(` · closed ${ago(p.doneAt||p.updatedAt)}`,` · ${ago(p.doneAt||p.updatedAt)}に完了`):'');
     const bar=kids.length?`<div class="pbar">${['done','doing','waiting','blocked'].map(k=>cnt(k)?`<i style="width:${cnt(k)/kids.length*100}%;background:${SC[k]}"></i>`:'').join('')}</div>`:'';
-    const shut=collapsed['p:'+p.id]??(inFolder===true||p.status==='done'||parked.length>0||(kids.length>0&&cnt('done')===kids.length));
+    const shut=collapsed['p:'+p.id]??(p.status==='done'||parked.length>0||(kids.length>0&&cnt('done')===kids.length));
     let body='';
     if(!shut){
       const ms={};for(const t of kids)(ms[t.milestone||'Other']=ms[t.milestone||'Other']||[]).push(t);
@@ -627,7 +629,7 @@ function projects(){
         return`<div class="ms"><div class="mh">${esc(L(m))}<span>${rows.filter(t=>t.status==='done').length}/${rows.length}</span></div>${rows.map(t=>{
           const w=waits(t),n=reach(t.id).size,pr=(t.link||'').match(/\/pull\/(\d+)$/);
           const chips=[live(t)?`<span class="chip now">${J('Working now','いま作業中')}</span>`:'',
-            t.status==='waiting'?`<span class="chip q">${J('Your answer','回答待ち')}</span>`:'',runChip(t),
+            t.status==='waiting'?(onYou(t)?`<span class="chip q">${J('Your turn','あなたの番')}</span>`:`<span class="chip">${J('Waiting','待ち')}</span>`):'',runChip(t),
             ...w.slice(0,2).map(i=>{const a=esc(short(byId[i]||{title:i}).slice(0,28));return`<span class="chip dep">${J('After '+a,a+'の完了待ち')}</span>`}),
             t.status!=='done'&&n?`<span class="chip">${J('Unblocks '+n,'後続'+n+'件')}</span>`:'',
             pr?`<a class="chip" href="${esc(t.link)}" target="_blank" rel="noopener">PR #${pr[1]}</a>`:'',
@@ -636,17 +638,22 @@ function projects(){
       const nx=kids.filter(t=>(t.status==='todo'||t.status==='doing')&&!waits(t).length&&!live(t)).sort((a,b)=>reach(b.id).size-reach(a.id).size||(a.pri||2)-(b.pri||2))[0];
       if(nx)body+=`<div class="next">${J('Next up','次の作業')}: <b>${esc(short(nx))}</b>${reach(nx.id).size?J(` · unblocks ${reach(nx.id).size}`,` · 後続${reach(nx.id).size}件`):''}</div>`;
     }
-    return`<section class="proj glass"><div class="ph" data-pg="${esc(p.id)}" role="button" tabindex="0" aria-expanded="${!shut}">${p.slug?`<button class="btn ghost lq res" data-res="${esc(p.id)}">${L('Result')}</button>`:''}<div class="pt">${codeTag(p)}${esc(pTitle(p))}${p.phase?` <span class="chip">${esc(L(p.phase))}</span>`:''}<span class="chev">${shut?'›':'⌄'}</span></div><div class="sub">${sub}</div>${bar}</div>${body}</section>`};
-  // folders: a project card's `folder` files it ("1 Name": the number sets the order and stays hidden). No folder on any open project = the plain list.
-  const open=ps.filter(p=>p.status!=='done'),filed=open.some(p=>p.folder);
-  if(filed){
-    const names=[...new Set(open.map(p=>p.folder||''))].sort((a,b)=>!a-!b||natural(a,b)),shown=openFolders();
-    const waitsOn=p=>tasks.some(t=>t.project===p.id&&onYou(t));
-    const head=(k,label,count,w)=>`<button class="pfold glass" data-fd="${esc(k)}" aria-expanded="${shown.includes(k)}"><span class="fn">${esc(label)}</span><span class="fs">${J(count+' project'+(count===1?'':'s'),count+'件')}${w?` · <b>${J(w+' waiting on you','回答待ち '+w+'件')}</b>`:''}</span><span class="chev">${shown.includes(k)?'⌄':'›'}</span></button>`;
-    const fin=all.filter(p=>p.status==='done');
-    return capacity()+names.map(n=>{const l=open.filter(p=>(p.folder||'')===n),k=board+':'+n;
-      return head(k,n.replace(/^\d+\s+/,'')||J('Other','そのほか'),l.length,l.filter(waitsOn).length)+(shown.includes(k)?`<div class="infold">${l.map(p=>card(p,true)).join('')}</div>`:'')}).join('')+
-      (fin.length?head(board+'::done',J('Finished','完了'),fin.length,0)+(shown.includes(board+'::done')?`<div class="infold">${fin.map(p=>card(p,true)).join('')}</div>`:''):'');
+    return`<section class="proj${inGoal?'':' glass'}"${inGoal?' style="margin:0"':''}><div class="ph" data-pg="${esc(p.id)}" role="button" tabindex="0" aria-expanded="${!shut}">${p.slug?`<button class="btn ghost lq res" data-res="${esc(p.id)}">${L('Result')}</button>`:''}<div class="pt">${codeTag(p)}${esc(pTitle(p))}${p.phase?` <span class="chip">${esc(L(p.phase))}</span>`:''}<span class="chev">${shut?'›':'⌄'}</span></div><div class="sub">${sub}</div>${bar}</div>${body}</section>`};
+  // by goal: a project card's `goal` ("1 Name": the number sets the order and stays hidden) puts it under that heading, `parent`
+  // (a project id) under its main project, `short` is its name in the row. One row each; a tap opens it in place. No goals = the plain list.
+  const open=all.filter(p=>p.status!=='done');
+  if(open.some(p=>p.goal)){
+    const goalOf=p=>{const up=p.parent&&open.find(x=>x.id===p.parent&&x!==p);return(up?up.goal:p.goal)||''};
+    const line=(p,kid)=>{
+      if(collapsed['p:'+p.id]===false)return card(p,true);
+      const kids=tasks.filter(t=>t.project===p.id),left=kids.filter(t=>t.status!=='done').length;
+      const tag=kids.some(onYou)?`<span class="chip q">${J('Your turn','あなたの番')}</span>`:kids.some(isActive)?`<span class="chip now">${J('Working now','いま作業中')}</span>`:
+        `<span class="pl">${p.status==='someday'?J('Someday','いつか'):left?J(left+' left','残り'+left):kids.length?J('All done','すべて完了'):''}</span>`;
+      return`<div class="pr lq${kid?' kid':''}" data-pg="${esc(p.id)}" role="button" tabindex="0" aria-expanded="false">${p.code?`<span class="ctag">${esc(p.code)}</span>`:''}<span class="pn">${esc(p.short||pTitle(p))}</span>${tag}</div>`};
+    const names=[...new Set(open.map(goalOf))].sort((a,b)=>!a-!b||natural(a,b)),fin=all.filter(p=>p.status==='done');
+    return capacity()+names.map(n=>{const l=open.filter(p=>goalOf(p)===n),sub=p=>l.some(x=>x.id===p.parent&&x!==p&&!l.some(y=>y.id===x.parent));
+      return`<h3 class="goal">${esc(n.replace(/^\d+\s+/,''))||J('Other','そのほか')}</h3><section class="goals glass">${l.filter(p=>!sub(p)).map(p=>line(p)+l.filter(k=>sub(k)&&k.parent===p.id).map(k=>line(k,true)).join('')).join('')}</section>`}).join('')+
+      (fin.length?`<button class="more glass" data-g="closed-proj" aria-expanded="${!cshut}">${J('Finished','完了')} · ${fin.length}<span>${cshut?'›':'⌄'}</span></button>${cshut?'':fin.map(p=>card(p)).join('')}`:'');
   }
   return capacity()+ps.map(p=>card(p)).join('')+(closed.length?`<button class="more glass" data-g="closed-proj" aria-expanded="${!cshut}">${J('Closed','完了済み')} · ${closed.length}<span>${cshut?'›':'⌄'}</span></button>${cshut?'':closed.map(p=>card(p)).join('')}`:'');
 }
@@ -785,10 +792,10 @@ function decideTogether(list,BN){
   return list.sort((a,b)=>(a.steering<b.steering?-1:1)).map(t=>`<section class="ask glass steer${canAnswer(t)?'':' other'}" data-tid="${esc(t.id)}">${flagBtn(t)}<div class="from">${esc(BN[t.board||'personal']||t.board)}</div>${askBlock(t,true)}${canAnswer(t)?`<div class="acts"><button class="btn ghost lq" data-ret="${esc(t.id)}">${J('Return to owner','差し戻す')}</button></div>`:''}</section>`).join('')}
 function flag(id,on){act((on?'flag ':'unflag ')+id,'flag',{id,on,at:ts()},boardOf(id));toast(on?J('Moved to Decide together','相談事項に移しました'):J('Back in your questions','あなた宛ての質問に戻しました'))}
 function giveBack(id){act('return '+id,'giveBack',{id,n:nid('n'),at:ts(),me:ME,text:J('Returned from Decide together: decide this one yourself, or ask again.','相談事項から差し戻されました。ご自身で判断するか、改めて質問してください。')},boardOf(id));toast(J('Returned to owner','差し戻しました'))}
-function row(t){
+function row(t,inNow){   // inNow: it sits under Working now already, so no tag
   const qn=notes.filter(n=>n.taskId===t.id&&n.by==='me'&&n.state==='queued').length;
   const again=new Date(Math.max(sdNext(t),Date.now())).toLocaleDateString(LOC,{month:'short',day:'numeric'}),sn=(t.someday||{}).snoozes,pc=visSplit(t)[0].length;
-  const chips=[runChip(t),t.status!=='done'&&t.owner!=='me'&&isActive(t)?`<span class="chip now">${J('Working now','いま作業中')}</span>`:t.status==='doing'?`<span class="chip">${J('Working on it','作業中')}</span>`:'',askOf(t)&&!t.decision&&t.status!=='done'?(canAnswer(t)?`<span class="chip q">${J('Needs your answer','回答が必要')}</span>`:`<span class="chip">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</span>`):'',t.owner==='me'&&t.status!=='waiting'?`<span class="chip">${J('You','自分')}</span>`:'',t.pri===1?`<span class="chip p1">${L('Urgent')}</span>`:t.status==='someday'?`<span class="chip">${L('Someday')}</span><span class="chip">${J('Asks again '+again,again+'に再確認')}${sn?J(` · put off ${sn}×`,` · ${sn}回見送り`):''}</span>`:t.pri>=3?`<span class="chip">${J('Low','低')}</span>`:'',qn?`<span class="chip q">${J(qn+' note'+(qn>1?'s':'')+' queued','対応待ちメモ '+qn+'件')}</span>`:'',pc?`<span class="chip">${J(pc+' picture'+(pc>1?'s':''),'画像'+pc+'枚')}</span>`:'',t.link&&/^https:\/\//.test(t.link)?'<span class="chip">GitHub</span>':''].join('');
+  const chips=[runChip(t),inNow?'':t.status!=='done'&&t.owner!=='me'&&isActive(t)?`<span class="chip now">${J('Working now','いま作業中')}</span>`:t.status==='doing'?`<span class="chip">${J('Working on it','作業中')}</span>`:'',askOf(t)&&!t.decision&&t.status!=='done'?(canAnswer(t)?`<span class="chip q">${J('Needs your answer','回答が必要')}</span>`:`<span class="chip">${J('Waiting on '+esc(waitingOn(t)),esc(waitingOn(t))+'の回答待ち')}</span>`):'',t.owner==='me'&&t.status!=='waiting'?`<span class="chip">${J('You','自分')}</span>`:'',t.pri===1?`<span class="chip p1">${L('Urgent')}</span>`:t.status==='someday'?`<span class="chip">${L('Someday')}</span><span class="chip">${J('Asks again '+again,again+'に再確認')}${sn?J(` · put off ${sn}×`,` · ${sn}回見送り`):''}</span>`:t.pri>=3?`<span class="chip">${J('Low','低')}</span>`:'',qn?`<span class="chip q">${J(qn+' note'+(qn>1?'s':'')+' queued','対応待ちメモ '+qn+'件')}</span>`:'',pc?`<span class="chip">${J(pc+' picture'+(pc>1?'s':''),'画像'+pc+'枚')}</span>`:'',t.link&&/^https:\/\//.test(t.link)?'<span class="chip">GitHub</span>':''].join('');
   const oth=!mineCard(t);
   return `<div class="row lq ${t.status==='done'?'isdone':''}${oth?' other':''}" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="${J('Open '+esc(t.title),esc(t.title)+'を開く')}"><div class="tx"><div class="ti">${codeTag(t)}${esc(t.title)}</div>${chips?`<div class="chips">${chips}</div>`:''}</div></div>`;
 }
@@ -1008,7 +1015,6 @@ document.addEventListener('click',e=>{
   if(b.id==='rsX')return closeResult();
   if(b.id==='rsSend'){const v=$('#rsIn').value.trim(),k='fb:'+resId;if(resId&&(v||(staged[k]||[]).length)){const im=take(k);$('#rsIn').value='';addNote(v||'Feedback: see the image',resId,im,{feedback:true});toast(J('Feedback sent','フィードバックを送りました'))}return}
   if(b.dataset.pg){collapsed['p:'+b.dataset.pg]=b.getAttribute('aria-expanded')==='true';return render()}   // tap flips the header's own open state
-  if(b.dataset.fd!==undefined){const k=b.dataset.fd,o=openFolders();try{LS.setItem('tasks.folders',JSON.stringify(o.includes(k)?o.filter(x=>x!==k):[...o,k]))}catch(x){}return render()}
   if(b.dataset.pid)return openSheet(b.dataset.pid);
   if(b.dataset.b){if(pending.length&&(b.dataset.b==='work')!==(board==='work'))return toast(J('Still saving, try again in a moment','保存中です。少ししてからもう一度お試しください'));return setBoard(b.dataset.b)}
   if(b.dataset.g){collapsed[b.dataset.g]=!collapsed[b.dataset.g];return render()}
