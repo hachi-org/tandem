@@ -36,7 +36,7 @@
  "tasks": {
   "p-spend": {
    "kind": "project",
-   "title": "[Spend] Project: Dash shows what every agent really costs",
+   "title": "Project: Dash shows what every agent really costs",
    "status": "doing",
    "owner": "ai",
    "phase": "build",
@@ -44,27 +44,31 @@
    "notes": "Goal: one honest monthly cost per agent in Dash, and the ¥5,000 cap counts every model, not only Gemini.",
    "board": "hachi",
    "createdAt": "2026-12-14T01:41:22.000Z",
-   "updatedAt": "2026-12-15T05:41:22.000Z"
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "goal": "1 Keep costs clear",
+   "code": "CST1",
+   "short": "Real cost of each agent",
+   "slug": "agent-costs"
   },
   "p-notes": {
    "kind": "project",
-   "title": "[Notes] Project: bulk-edit held notes from one screen",
+   "title": "Project: bulk-edit held notes from one screen",
    "status": "todo",
    "owner": "ai",
    "phase": "outline",
-   "after": [
-    "p-spend"
-   ],
-   "notes": "Starts after the Spend project. Outline first: who holds notes, what they change in bulk.",
+   "notes": "Outline first: who holds notes, and what they change in bulk.",
    "board": "hachi",
    "createdAt": "2026-12-14T01:41:22.000Z",
    "updatedAt": "2026-12-15T05:41:22.000Z",
-   "pri": 2
+   "pri": 2,
+   "goal": "2 Notes that get used",
+   "code": "NTE1",
+   "short": "Bulk-edit held notes"
   },
   "s1": {
    "project": "p-spend",
    "milestone": "M1",
-   "title": "[Spend M1.1] List every place a model call is made",
+   "title": "[M1.1] List every place a model call is made",
    "status": "done",
    "owner": "claude",
    "doneAt": "2026-12-13T05:41:22.000Z",
@@ -77,7 +81,7 @@
   "s2": {
    "project": "p-spend",
    "milestone": "M1",
-   "title": "[Spend M1.2] Approve the outline",
+   "title": "[M1.2] Approve the outline",
    "status": "done",
    "owner": "claude",
    "doneAt": "2026-12-13T11:41:22.000Z",
@@ -102,7 +106,7 @@
   "s3": {
    "project": "p-spend",
    "milestone": "M2",
-   "title": "[Spend M2.1] Record Claude calls in the same ledger as Gemini",
+   "title": "[M2.1] Record Claude calls in the same ledger as Gemini",
    "status": "done",
    "owner": "claude",
    "doneAt": "2026-12-15T01:41:22.000Z",
@@ -115,7 +119,7 @@
   "q-merge": {
    "project": "p-spend",
    "milestone": "M2",
-   "title": "[Spend M2.2] Merge: Claude calls count toward the monthly cap",
+   "title": "[M2.2] Merge: Claude calls count toward the monthly cap",
    "status": "waiting",
    "owner": "claude",
    "askedBy": "claude",
@@ -151,7 +155,7 @@
   "s5": {
    "project": "p-spend",
    "milestone": "M2",
-   "title": "[Spend M2.3] Per-agent cost page uses real prices",
+   "title": "[M2.3] Per-agent cost page uses real prices",
    "status": "doing",
    "owner": "claude",
    "claim": {
@@ -169,7 +173,7 @@
   "s6": {
    "project": "p-spend",
    "milestone": "M3",
-   "title": "[Spend M3.1] Weekly cost line in the Monday summary",
+   "title": "[M3.1] Weekly cost line in the Monday summary",
    "status": "todo",
    "owner": "gemini",
    "needs": [
@@ -181,7 +185,7 @@
    "pri": 2
   },
   "q-look": {
-   "title": "[Notes M1.1] Pick how held notes are listed",
+   "title": "[M1.1] Pick how held notes are listed",
    "status": "waiting",
    "owner": "gemini",
    "askedBy": "gemini",
@@ -335,7 +339,7 @@
    "pri": 2
   },
   "d1": {
-   "title": "[Dash] Faster first load on the agents page",
+   "title": "[M1.1] Faster first load on the agents page",
    "status": "done",
    "owner": "claude",
    "doneAt": "2026-12-14T05:41:22.000Z",
@@ -343,7 +347,9 @@
    "board": "hachi",
    "createdAt": "2026-12-14T01:41:22.000Z",
    "updatedAt": "2026-12-15T05:41:22.000Z",
-   "pri": 2
+   "pri": 2,
+   "project": "p-fast",
+   "milestone": "M1"
   },
   "d2": {
    "title": "Renew the domain",
@@ -396,7 +402,11 @@
    "board": "personal",
    "createdAt": "2026-12-14T01:41:22.000Z",
    "updatedAt": "2026-12-15T05:41:22.000Z",
-   "pri": 2
+   "pri": 2,
+   "claim": {
+    "by": "claude",
+    "until": "2028-01-19T07:42:28.000Z"
+   }
   },
   "m-gym": {
    "title": "Cancel the gym membership",
@@ -439,6 +449,133 @@
    "createdAt": "2026-12-14T01:41:22.000Z",
    "updatedAt": "2026-12-15T05:41:22.000Z",
    "pri": 2
+  },
+  "p-alert": {
+   "board": "hachi",
+   "createdAt": "2026-12-14T02:41:22.000Z",
+   "updatedAt": "2026-12-15T03:41:22.000Z",
+   "pri": 2,
+   "kind": "project",
+   "title": "Project: A warning before the monthly cap is reached",
+   "status": "doing",
+   "owner": "ai",
+   "phase": "build",
+   "goal": "1 Keep costs clear",
+   "parent": "p-spend",
+   "code": "ALR1",
+   "short": "Cost alerts"
+  },
+  "a1": {
+   "board": "hachi",
+   "createdAt": "2026-12-14T02:42:22.000Z",
+   "updatedAt": "2026-12-15T07:11:22.000Z",
+   "pri": 2,
+   "project": "p-alert",
+   "milestone": "M1",
+   "title": "[M1.1] Send a warning at 80% of the cap",
+   "status": "doing",
+   "owner": "gemini",
+   "claim": {
+    "by": "gemini",
+    "until": "2028-01-19T07:42:28.000Z"
+   }
+  },
+  "a2": {
+   "board": "hachi",
+   "createdAt": "2026-12-14T02:43:22.000Z",
+   "updatedAt": "2026-12-14T02:43:22.000Z",
+   "pri": 2,
+   "project": "p-alert",
+   "milestone": "M1",
+   "title": "[M1.2] Show the warning on the phone too",
+   "status": "todo",
+   "owner": "ai",
+   "needs": [
+    "a1"
+   ]
+  },
+  "p-fast": {
+   "board": "hachi",
+   "createdAt": "2026-12-08T02:41:22.000Z",
+   "updatedAt": "2026-12-14T05:41:22.000Z",
+   "pri": 2,
+   "kind": "project",
+   "title": "Project: Agents page opens in under a second",
+   "status": "done",
+   "owner": "ai",
+   "doneAt": "2026-12-14T05:41:22.000Z",
+   "goal": "3 Dash",
+   "code": "SPD1"
+  },
+  "sw1": {
+   "board": "hachi",
+   "createdAt": "2026-12-15T04:41:22.000Z",
+   "updatedAt": "2026-12-15T04:41:22.000Z",
+   "pri": 2,
+   "project": "p-notes",
+   "milestone": "M1",
+   "title": "[M1.2] Which note titles would you open?",
+   "status": "todo",
+   "owner": "me",
+   "notes": "Ten sample titles. Swipe right for Interesting, left for Skip.",
+   "swipe": {
+    "id": "demo1",
+    "title": "Note titles",
+    "hint": "Would you open this note?",
+    "kind": "text",
+    "samples": [
+     {
+      "id": "s1",
+      "text": "Why did costs jump on Tuesday?",
+      "group": "Question"
+     },
+     {
+      "id": "s2",
+      "text": "Half the calls, same answers",
+      "group": "Result"
+     },
+     {
+      "id": "s3",
+      "text": "Which agent is worth its price?",
+      "group": "Question"
+     },
+     {
+      "id": "s4",
+      "text": "12 users hit the free limit",
+      "group": "Result"
+     },
+     {
+      "id": "s5",
+      "text": "Do we still need the night run?",
+      "group": "Question"
+     },
+     {
+      "id": "s6",
+      "text": "First load is now 0.9 seconds",
+      "group": "Result"
+     },
+     {
+      "id": "s7",
+      "text": "What should the cap cover?",
+      "group": "Question"
+     },
+     {
+      "id": "s8",
+      "text": "Backups checked: all 30 days work",
+      "group": "Result"
+     },
+     {
+      "id": "s9",
+      "text": "Who reads the Monday summary?",
+      "group": "Question"
+     },
+     {
+      "id": "s10",
+      "text": "Three plans compared in one table",
+      "group": "Result"
+     }
+    ]
+   }
   }
  },
  "notes": {

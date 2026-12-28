@@ -148,7 +148,7 @@ details[open] summary{margin-bottom:6px}
 <li><b>タブ</b>でボードを切り替えます（例：<span class="ui">Personal</span>）。数字はそのボードで待っている質問の数です。</li>
 <li><span class="ui">Board</span>＝タスクの一覧、<span class="ui">Projects</span>＝プロジェクトの一覧。</li>
 <li><b>あなたへの質問</b>はいつもいちばん上に出ます。</li>
-<li><span class="ui">New task</span> に書いて <span class="ui">Add</span>。見ているボードに追加されます。</li></ol></div></div>
+<li><span class="ui">New task</span> に頼みたいことを書きます。見ているボードに追加されます。</li></ol></div></div>
 
 <div class="shot"><img src="img/question.jpg" alt="質問カード。質問、おすすめの選択肢、自由に答える欄、旗のボタン" loading="lazy">
 <div><h3>質問に答える</h3><ol class="m">
@@ -156,53 +156,79 @@ details[open] summary{margin-bottom:6px}
 <li>選択肢をタップすれば回答完了。<span class="ui">Recommended</span> は AI のおすすめです。</li>
 <li>合うものがなければ <span class="ui">Other answer…</span> に書いて <span class="ui">Send</span>。<span class="ui">＋</span> で画像も送れます。</li>
 <li>すぐ決められないときは<b>旗</b>をタップ（次の項目）。</li></ol>
-<p class="note">小さなラベルの意味：担当分野（ux など）、大きさ（S・M・L）、<span class="ui">two-way</span>＝あとで変えやすい、<span class="ui">one-way</span>＝あとから戻しにくい。</p></div></div>
+<p class="note">小さなラベルの意味：担当分野（ux など）、大きさ（S・M・L）、<span class="ui">Hard to undo</span>＝あとから戻しにくい。</p></div></div>
 
 <div class="shot"><img src="img/together.jpg" alt="旗を立てた質問。Decide together の下に移り、Return to owner ボタンがある" loading="lazy">
 <div><h3>迷ったら「一緒に決める」</h3><ol class="m">
 <li>旗をタップすると、質問が <span class="ui">Decide together</span>（一緒に決める）に移ります。タップで答えるのではなく、話し合って決めたいときに使います。</li>
 <li>そこでも答えられます。<span class="ui">Return to owner</span> で元に戻せます。</li></ol></div></div>
 
-<div class="shot"><img src="img/assistant.jpg" alt="Assistant カード。自分のメッセージ、AI の返事、入力欄" loading="lazy">
-<div><h3>AI に話しかける</h3><ol class="m">
+<div class="shot"><img src="img/newtask.jpg" alt="開いた New task の入力欄。文章、画像の追加、担当の選択、送信ボタン" loading="lazy">
+<div><h3>AI に頼む</h3><ol class="m">
+<li>頼みごと・質問・アイデアを、ふだんの言葉で書きます。</li>
+<li><span class="ui">＋</span> で画像を付けられます。</li>
+<li>担当を選びます。<span class="ui">Any</span> のままなら、空いている AI が拾います。</li>
+<li>矢印をタップして送信。数分以内に AI が拾います。</li></ol>
+<p class="note">マイクの印をタップすると、声でも入力できます。改行は Enter、パソコンでの送信は ⌘＋Enter（Windows は Ctrl＋Enter）です。</p></div></div>
+
+<div class="shot"><img src="img/assistant.jpg" alt="Assistant カード。履歴を開く見出し、自分のメッセージ、AI の返事" loading="lazy">
+<div><h3>AI の返事を見る</h3><ol class="m">
+<li><span class="ui">Assistant</span> の見出しをタップすると、これまでの返事と、あなたの回答の<b>履歴</b>が開きます。</li>
 <li>あなたのメッセージ。AI が読むまで <span class="ui">waiting</span> と表示されます。</li>
-<li>AI の返事が同じ場所に届きます。</li>
-<li>ここに頼みごと・アイデア・「これをタスクにして」などを書いて <span class="ui">Send</span>。</li></ol></div></div>
+<li>AI の返事が同じ場所に届きます。</li></ol>
+<p class="note">返事に続けて伝えたいときは、そのタスクを開いてメモを書きます。</p></div></div>
 
-<div class="shot"><img src="img/list.jpg" alt="タスク一覧。状態ごとのグループ、丸いチェック、AI が作業中の印" loading="lazy">
+<div class="shot"><img src="img/list.jpg" alt="タスク一覧。Your turn、Working now、Up next と、その下の More" loading="lazy">
 <div><h3>タスク一覧</h3><ol class="m">
-<li>タスクは状態ごとにまとまっています。見出しをタップで開閉。</li>
-<li>丸をタップすると、開かずに完了にできます。</li>
-<li><span class="ui">Working on it</span>＝AI が作業中。<span class="ui">Urgent</span>＝急ぎ。</li></ol>
-<p class="note">状態の色：<span class="dot" style="background:var(--wait)"></span>あなた待ち　<span class="dot" style="background:var(--block)"></span>止まっている　<span class="dot" style="background:var(--done)"></span>完了</p></div></div>
+<li><span class="ui">Your turn</span>＝あなたの番。回答や作業を待っています。</li>
+<li><span class="ui">Working now</span>＝AI がいま作業中。</li>
+<li><span class="ui">Up next</span>＝AI が次に始められるもの。先頭の5件が出ます。</li>
+<li><span class="ui">More</span>＝残り。ほかの手順を待っているものや <span class="ui">Someday</span>（いつか）です。タップで開きます。</li></ol>
+<p class="note">いちばん下の <span class="ui">Done</span> には、この7日間に終わったものが入ります。それより前は <span class="ui">Older</span> にあります。<span class="ui">Urgent</span>＝急ぎ。</p></div></div>
 
-<div class="shot"><img src="img/task.jpg" alt="開いたタスク。Status、Who、Priority、Details、メモ欄" loading="lazy">
+<div class="shot"><img src="img/task.jpg" alt="開いたタスク。Status、メモ欄、More の中の Who と Priority" loading="lazy">
 <div><h3>タスクを開く</h3><ol class="m">
-<li><span class="ui">Status</span>（状態）：あなた待ち・やること・作業中・止まっている・いつか・完了。</li>
-<li><span class="ui">Who</span>（担当）：<span class="ui">Assistant</span> にすると AI に渡せます。数分以内に拾われます。</li>
-<li><span class="ui">Priority</span>（優先度）：急ぎ・普通・いつか。</li>
-<li>このタスクについてのメモ。AI への補足もここに。</li></ol></div></div>
+<li><span class="ui">Status</span>（状態）。自分で終えたら <span class="ui">Done</span> をタップします。</li>
+<li>このタスクについてのメモ。AI への補足や返事はここに書きます。画像も付けられます。</li>
+<li><span class="ui">More</span> を開くと <span class="ui">Who</span>（担当）を変えられます。<span class="ui">Assistant</span> にすると AI に渡せます。</li>
+<li><span class="ui">Priority</span>（優先度）：急ぎ・普通・いつか。</li></ol>
+<p class="note">変更はその場で保存されます。電波が届かないときはスマホに残り、つながると自動で送られます。</p></div></div>
 
-<div class="shot"><img src="img/projects.jpg" alt="プロジェクトカード。進み具合のバー、Result ボタン、あなたの回答待ちの手順、ほかの手順を待っている手順" loading="lazy">
-<div><h3>プロジェクト</h3><ol class="m">
+<div class="shot"><img src="img/goals.jpg" alt="プロジェクト一覧。目標ごとの見出しの下に、プロジェクトが1行ずつ並ぶ" loading="lazy">
+<div><h3>プロジェクト一覧</h3><ol class="m">
+<li>プロジェクトは<b>目標</b>ごとに並びます。</li>
+<li>1行が1つのプロジェクト。左の短い記号（例：REP1）は、質問やタスクにも付く目印です。タップするとその場で開きます。</li>
+<li>少し右に下がった行は、上のプロジェクトの一部です。</li></ol>
+<p class="note">右の印：<span class="ui">Your turn</span>＝あなたの番、<span class="ui">Working now</span>＝AI が作業中、<span class="ui">2 left</span>＝残り2件。終わったものは <span class="ui">Finished</span> にまとまります。</p></div></div>
+
+<div class="shot"><img src="img/projects.jpg" alt="開いたプロジェクト。進み具合のバー、Result ボタン、あなたの番の手順、ほかの手順を待っている手順" loading="lazy">
+<div><h3>プロジェクトを開く</h3><ol class="m">
 <li>進み具合のバー：<span class="dot" style="background:var(--done)"></span>完了 <span class="dot" style="background:var(--ink)"></span>作業中 <span class="dot" style="background:var(--wait)"></span>あなた待ち。</li>
 <li><span class="ui">Result</span> で結果のまとめを開きます（下）。</li>
-<li><span class="ui">Your answer</span>＝あなたの回答待ちの手順。</li>
+<li><span class="ui">Your turn</span>＝あなたの回答待ちの手順。</li>
 <li><span class="ui">After …</span>＝先にほかの手順が終わるのを待っています。</li></ol>
 <p class="note">新しいプロジェクトは、変えにくいことから順に決めます：目的 → 画面のラフ → 大事にすること → 見た目 → 小さな最初の版 → 細部。各段階はあなたへの質問1つで確定します。</p></div></div>
 
+<div class="shot"><img src="img/swipe.jpg" alt="見本を1件ずつ見るスワイプ画面。Skip、Undo、Interesting のボタン" loading="lazy">
+<div><h3>見本をスワイプで選ぶ</h3><ol class="m">
+<li>いま何件目か。途中で閉じても、続きから始められます。</li>
+<li><span class="ui">Skip</span>＝選ばない（左にスワイプ）。</li>
+<li><span class="ui">Undo</span>＝1つ前に戻る。</li>
+<li><span class="ui">Interesting</span>＝気になる（右にスワイプ）。</li></ol>
+<p class="note">見本が10件以上あるときに使います。タスクを開いて <span class="ui">Swipe 10 samples</span> をタップすると始まり、最後にまとめて送ります。</p></div></div>
+
 <div class="shot"><img src="img/result.jpg" alt="プロジェクトの結果ページ。決めたこと、変わったこと、まだのこと、フィードバック欄" loading="lazy">
 <div><h3>結果のまとめ</h3>
-<p>決めたこと・変わったこと・まだのことが一枚にまとまっています。いちばん下にフィードバックを書くと、そのプロジェクトの新しい仕事になります。</p></div></div>
+<p>決めたこと・変わったこと・まだのことが一枚にまとまっています。項目ごとにカードで分かれ、古い内容はたたまれています。画像はタップで大きく表示できます。いちばん下にフィードバックを書くと、そのプロジェクトの新しい仕事になります。</p></div></div>
 
 <details><summary>画面の英語表記と意味</summary>
 <div class="scroll"><table><thead><tr><th>画面の表示</th><th>意味</th></tr></thead><tbody>
-<tr><td><span class="ui">Waiting on you</span></td><td>あなた待ち（回答や確認が必要）</td></tr>
-<tr><td><span class="ui">To do</span> / <span class="ui">In progress</span></td><td>やること / 作業中</td></tr>
-<tr><td><span class="ui">Blocked</span> / <span class="ui">Someday</span> / <span class="ui">Done</span></td><td>止まっている / いつか / 完了</td></tr>
 <tr><td><span class="ui">Your turn</span> / <span class="ui">Working now</span></td><td>あなたの番 / AI がいま作業中</td></tr>
 <tr><td><span class="ui">Up next</span> / <span class="ui">More</span></td><td>次に始められるもの / 残り（待ち・いつか を含む）</td></tr>
-<tr><td><span class="ui">Me</span> / <span class="ui">Assistant</span></td><td>担当：自分 / AI</td></tr>
+<tr><td><span class="ui">Done</span> / <span class="ui">Older</span> / <span class="ui">Finished</span></td><td>7日以内に完了 / それ以前 / 終わったプロジェクト</td></tr>
+<tr><td><span class="ui">Waiting on you</span> / <span class="ui">To do</span> / <span class="ui">Done</span></td><td>タスクの状態：あなた待ち / やること / 完了</td></tr>
+<tr><td><span class="ui">Blocked</span> / <span class="ui">Someday</span></td><td>止まっている / いつか</td></tr>
+<tr><td><span class="ui">Me</span> / <span class="ui">Assistant</span> / <span class="ui">Any</span></td><td>担当：自分 / AI / どの AI でも</td></tr>
 <tr><td><span class="ui">Needs your answer</span></td><td>あなたの回答が必要</td></tr>
 <tr><td><span class="ui">Working on it</span></td><td>AI が作業中</td></tr>
 <tr><td><span class="ui">Decide together</span></td><td>一緒に決める（旗を立てた質問）</td></tr>
@@ -312,7 +338,7 @@ details[open] summary{margin-bottom:6px}
 
 <h2 id="faq">よくある質問</h2>
 <details><summary>だれが私のタスクを見られますか？</summary><p>非公開のボード用リポジトリにアクセスできるアカウントだけです。アプリはブラウザの中で動き、GitHub と直接やりとりします。サインイン用の Worker は GitHub のサインインコードをトークンに交換するだけで、何も保存しません。</p></details>
-<details><summary>AI がタスクを拾ってくれません</summary><p>次を確認してください：<span class="ui">Who</span> が <span class="ui">Assistant</span> になっている／状態が <span class="ui">To do</span>／<span class="ui">After …</span> で待っている手順が残っていない／AI の定期実行が動いている。AI が作業中のタスクには <span class="ui">Working now</span> と出ます。順番待ちのタスクは <span class="ui">To do</span> の一番下の <span class="ui">Assistant queue</span> にまとめてあり、タップで開きます。</p></details>
+<details><summary>AI がタスクを拾ってくれません</summary><p>次を確認してください：<span class="ui">Who</span> が <span class="ui">Assistant</span> になっている／状態が <span class="ui">To do</span>／<span class="ui">After …</span> で待っている手順が残っていない／AI の定期実行が動いている。AI が作業中のタスクには <span class="ui">Working now</span> と出ます。順番待ちのタスクは <span class="ui">Up next</span> の <span class="ui">More</span> にまとめてあり、タップで開きます。</p></details>
 <details><summary>スマホで使えますか？</summary><p>使えます。スマホのブラウザでアプリのアドレスを開き、ホーム画面に追加してください。</p></details>
 <details><summary>特定のパソコンでだけ見えるボードとは？</summary><p>会社のパソコンなど、決まったパソコンの中だけで動かしたいボードを作れます。そのパソコンで補助プログラムが動いている間だけ、タブが表示されます。</p></details>
 <details><summary>一度決めたことを変えたい</summary><p>そのタスクかプロジェクトにメモで伝えてください。新しい決定として記録され、古い決定を置き換えます。それに関係する作業も見直されます。</p></details>

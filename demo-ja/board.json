@@ -36,7 +36,7 @@
  "tasks": {
   "p-spend": {
    "kind": "project",
-   "title": "[コスト] プロジェクト: エージェントごとの実コストをDashで見える化",
+   "title": "プロジェクト: エージェントごとの実コストをDashで見える化",
    "status": "doing",
    "owner": "ai",
    "phase": "build",
@@ -44,27 +44,31 @@
    "notes": "目標：エージェントごとの月額コストをDashで正しく表示し、¥5,000の上限をGeminiだけでなく全モデルで管理する。",
    "board": "hachi",
    "createdAt": "2026-12-14T01:41:22.000Z",
-   "updatedAt": "2026-12-15T05:41:22.000Z"
+   "updatedAt": "2026-12-15T05:41:22.000Z",
+   "goal": "1 コストを見える化する",
+   "code": "CST1",
+   "short": "エージェントごとの実コスト",
+   "slug": "agent-costs"
   },
   "p-notes": {
    "kind": "project",
-   "title": "[メモ] プロジェクト: 保留中のメモを1画面で一括編集",
+   "title": "プロジェクト: 保留中のメモを1画面で一括編集",
    "status": "todo",
    "owner": "ai",
    "phase": "outline",
-   "after": [
-    "p-spend"
-   ],
-   "notes": "コストのプロジェクト完了後に開始します。まずは構想から：誰がメモを保留しているか、一括で何を変えたいか。",
+   "notes": "まずは構想から：誰がメモを保留しているか、一括で何を変えたいか。",
    "board": "hachi",
    "createdAt": "2026-12-14T01:41:22.000Z",
    "updatedAt": "2026-12-15T05:41:22.000Z",
-   "pri": 2
+   "pri": 2,
+   "goal": "2 メモを使いやすくする",
+   "code": "NTE1",
+   "short": "保留メモの一括編集"
   },
   "s1": {
    "project": "p-spend",
    "milestone": "M1",
-   "title": "[コスト M1.1] モデルを呼び出している箇所を洗い出す",
+   "title": "[M1.1] モデルを呼び出している箇所を洗い出す",
    "status": "done",
    "owner": "claude",
    "doneAt": "2026-12-13T05:41:22.000Z",
@@ -77,7 +81,7 @@
   "s2": {
    "project": "p-spend",
    "milestone": "M1",
-   "title": "[コスト M1.2] 構想を承認する",
+   "title": "[M1.2] 構想を承認する",
    "status": "done",
    "owner": "claude",
    "doneAt": "2026-12-13T11:41:22.000Z",
@@ -102,7 +106,7 @@
   "s3": {
    "project": "p-spend",
    "milestone": "M2",
-   "title": "[コスト M2.1] Claudeの呼び出しもGeminiと同じ台帳に記録する",
+   "title": "[M2.1] Claudeの呼び出しもGeminiと同じ台帳に記録する",
    "status": "done",
    "owner": "claude",
    "doneAt": "2026-12-15T01:41:22.000Z",
@@ -115,7 +119,7 @@
   "q-merge": {
    "project": "p-spend",
    "milestone": "M2",
-   "title": "[コスト M2.2] マージ：Claudeの呼び出しも月の上限に含める",
+   "title": "[M2.2] マージ：Claudeの呼び出しも月の上限に含める",
    "status": "waiting",
    "owner": "claude",
    "askedBy": "claude",
@@ -151,7 +155,7 @@
   "s5": {
    "project": "p-spend",
    "milestone": "M2",
-   "title": "[コスト M2.3] エージェント別コストのページに実際の料金を反映する",
+   "title": "[M2.3] エージェント別コストのページに実際の料金を反映する",
    "status": "doing",
    "owner": "claude",
    "claim": {
@@ -169,7 +173,7 @@
   "s6": {
    "project": "p-spend",
    "milestone": "M3",
-   "title": "[コスト M3.1] 月曜のまとめに週間コストを追加する",
+   "title": "[M3.1] 月曜のまとめに週間コストを追加する",
    "status": "todo",
    "owner": "gemini",
    "needs": [
@@ -181,7 +185,7 @@
    "pri": 2
   },
   "q-look": {
-   "title": "[メモ M1.1] 保留中メモの一覧デザインを決める",
+   "title": "[M1.1] 保留中メモの一覧デザインを決める",
    "status": "waiting",
    "owner": "gemini",
    "askedBy": "gemini",
@@ -335,7 +339,7 @@
    "pri": 2
   },
   "d1": {
-   "title": "[Dash] エージェントページの初回表示を高速化する",
+   "title": "[M1.1] エージェントページの初回表示を高速化する",
    "status": "done",
    "owner": "claude",
    "doneAt": "2026-12-14T05:41:22.000Z",
@@ -343,7 +347,9 @@
    "board": "hachi",
    "createdAt": "2026-12-14T01:41:22.000Z",
    "updatedAt": "2026-12-15T05:41:22.000Z",
-   "pri": 2
+   "pri": 2,
+   "project": "p-fast",
+   "milestone": "M1"
   },
   "d2": {
    "title": "ドメインを更新する",
@@ -396,7 +402,11 @@
    "board": "personal",
    "createdAt": "2026-12-14T01:41:22.000Z",
    "updatedAt": "2026-12-15T05:41:22.000Z",
-   "pri": 2
+   "pri": 2,
+   "claim": {
+    "by": "claude",
+    "until": "2028-01-19T07:42:28.000Z"
+   }
   },
   "m-gym": {
    "title": "ジムを退会する",
@@ -439,6 +449,133 @@
    "createdAt": "2026-12-14T01:41:22.000Z",
    "updatedAt": "2026-12-15T05:41:22.000Z",
    "pri": 2
+  },
+  "p-alert": {
+   "board": "hachi",
+   "createdAt": "2026-12-14T02:41:22.000Z",
+   "updatedAt": "2026-12-15T03:41:22.000Z",
+   "pri": 2,
+   "kind": "project",
+   "title": "プロジェクト: 月の上限に達する前に知らせる",
+   "status": "doing",
+   "owner": "ai",
+   "phase": "build",
+   "goal": "1 コストを見える化する",
+   "parent": "p-spend",
+   "code": "ALR1",
+   "short": "コストの通知"
+  },
+  "a1": {
+   "board": "hachi",
+   "createdAt": "2026-12-14T02:42:22.000Z",
+   "updatedAt": "2026-12-15T07:11:22.000Z",
+   "pri": 2,
+   "project": "p-alert",
+   "milestone": "M1",
+   "title": "[M1.1] 上限の80%で通知を送る",
+   "status": "doing",
+   "owner": "gemini",
+   "claim": {
+    "by": "gemini",
+    "until": "2028-01-19T07:42:28.000Z"
+   }
+  },
+  "a2": {
+   "board": "hachi",
+   "createdAt": "2026-12-14T02:43:22.000Z",
+   "updatedAt": "2026-12-14T02:43:22.000Z",
+   "pri": 2,
+   "project": "p-alert",
+   "milestone": "M1",
+   "title": "[M1.2] 通知をスマホにも表示する",
+   "status": "todo",
+   "owner": "ai",
+   "needs": [
+    "a1"
+   ]
+  },
+  "p-fast": {
+   "board": "hachi",
+   "createdAt": "2026-12-08T02:41:22.000Z",
+   "updatedAt": "2026-12-14T05:41:22.000Z",
+   "pri": 2,
+   "kind": "project",
+   "title": "プロジェクト: エージェントページを1秒以内に開く",
+   "status": "done",
+   "owner": "ai",
+   "doneAt": "2026-12-14T05:41:22.000Z",
+   "goal": "3 Dash",
+   "code": "SPD1"
+  },
+  "sw1": {
+   "board": "hachi",
+   "createdAt": "2026-12-15T04:41:22.000Z",
+   "updatedAt": "2026-12-15T04:41:22.000Z",
+   "pri": 2,
+   "project": "p-notes",
+   "milestone": "M1",
+   "title": "[M1.2] 開いてみたいメモのタイトルを選ぶ",
+   "status": "todo",
+   "owner": "me",
+   "notes": "見本のタイトルが10件あります。右にスワイプすると「気になる」、左で「スキップ」です。",
+   "swipe": {
+    "id": "demo1",
+    "title": "メモのタイトル",
+    "hint": "このメモを開いてみたいですか？",
+    "kind": "text",
+    "samples": [
+     {
+      "id": "s1",
+      "text": "火曜日にコストが増えた理由は？",
+      "group": "問いかけ"
+     },
+     {
+      "id": "s2",
+      "text": "呼び出しは半分、回答の質はそのまま",
+      "group": "結果"
+     },
+     {
+      "id": "s3",
+      "text": "料金に見合うエージェントはどれ？",
+      "group": "問いかけ"
+     },
+     {
+      "id": "s4",
+      "text": "無料プランの上限に12人が到達",
+      "group": "結果"
+     },
+     {
+      "id": "s5",
+      "text": "夜間の実行はまだ必要？",
+      "group": "問いかけ"
+     },
+     {
+      "id": "s6",
+      "text": "初回表示が0.9秒になりました",
+      "group": "結果"
+     },
+     {
+      "id": "s7",
+      "text": "上限には何を含めるべき？",
+      "group": "問いかけ"
+     },
+     {
+      "id": "s8",
+      "text": "バックアップ30日分をすべて確認",
+      "group": "結果"
+     },
+     {
+      "id": "s9",
+      "text": "月曜のまとめは誰が読んでいる？",
+      "group": "問いかけ"
+     },
+     {
+      "id": "s10",
+      "text": "3つのプランを1つの表で比較",
+      "group": "結果"
+     }
+    ]
+   }
   }
  },
  "notes": {
