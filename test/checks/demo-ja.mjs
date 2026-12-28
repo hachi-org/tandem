@@ -3,7 +3,7 @@
 const expect = (c, msg) => { if (!c) throw new Error(msg); };
 // answering re-renders after a moment; in the full parallel run a fixed 900 ms was sometimes too short
 const gone = (p, txt) => p.waitForFunction(t => !document.querySelector('#asks').innerText.includes(t), txt, { timeout: 5000 }).catch(() => {});
-const ALLOW = new Set(['Tandem', 'Hachi', 'Dash', 'PR', 'Claude', 'Gemini', 'Firestore', 'Node', 'UI', 'UX', 'English', 'M1', 'M2', 'M3']);
+const ALLOW = new Set(['Tandem', 'Hachi', 'Dash', 'PR', 'Claude', 'Gemini', 'Firestore', 'Node', 'UI', 'UX', 'English', 'M1', 'M2', 'M3', 'CST1', 'ALR1', 'NTE1', 'SPD1']);
 async function english(p) {
   const words = await p.evaluate(() => {
     const vis = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden';
@@ -58,16 +58,28 @@ export default {
     ['Projects in Japanese', async p => {
       await p.click('#view [data-vw=projects]'); await p.waitForTimeout(400);
       const t = await p.innerText('#projects');
-      expect(/エージェントごとの実コスト/.test(t) && /件完了/.test(t), 'projects: ' + t.slice(0, 200));
+      expect(/コストを見える化する[\s\S]*エージェントごとの実コスト[\s\S]*コストの通知/.test(t), 'projects: ' + t.slice(0, 200));
       await noEnglish(p, 'Projects');
+      await p.click('[data-pg="p-spend"]'); await p.waitForTimeout(300);
+      expect(/件完了/.test(await p.innerText('#projects')), 'project did not open'); await noEnglish(p, 'an open project');
+      await p.click('[data-res="p-spend"]'); await p.waitForTimeout(400);
+      expect(/いまできること/.test(await p.innerText('#rsDoc')), 'no Result page'); await noEnglish(p, 'the Result page');
+      await p.click('#rsX'); await p.waitForTimeout(200);
       await p.click('#view [data-vw=list]'); await p.waitForTimeout(300);
+    }],
+    ['The swipe deck in Japanese', async p => {
+      await p.click('.row[data-id="sw1"]'); await p.waitForTimeout(400);
+      await p.click('#sSwipe [data-swipe]'); await p.waitForTimeout(300);
+      expect(/1 \/ 10/.test(await p.innerText('#swN')) && /スキップ/.test(await p.innerText('#swActs')), 'deck'); await noEnglish(p, 'the swipe deck');
+      await p.click('#swX'); await p.waitForTimeout(200); await p.click('#sClose'); await p.waitForTimeout(300);
     }],
     ['Personal tab: everyday tasks and a question from the Assistant', async p => {
       await p.click('#seg [data-b="personal"]'); await p.waitForTimeout(400);
       expect(await p.isVisible('#seg [data-b="personal"].on'), 'Personal tab not on');
       expect(!(await p.isVisible('#view')), 'Projects switch shows on Personal');
+      await p.click('.gh[data-g="todo-queue"]'); await p.waitForTimeout(300);   // blocked and Someday cards fold under More
       const g = await p.innerText('#groups'), a = await p.innerText('#asks');
-      expect(/歯医者の予約を取る/.test(g) && /確定申告の領収書を集める/.test(g) && /停止中|ジムを退会する/.test(g), 'personal lanes: ' + g.slice(0, 200));
+      expect(/歯医者の予約を取る/.test(g) && /確定申告の領収書を集める/.test(g) && /ジムを退会する/.test(g), 'personal lanes: ' + g.slice(0, 200));
       expect(/京都の宿/.test(a), 'personal question missing: ' + a.slice(0, 160));
       expect(/領収書を23枚/.test(await p.innerText('#queue')), 'assistant note missing');
       await noEnglish(p, 'the Personal tab');

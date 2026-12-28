@@ -3,7 +3,7 @@
 # Usage: test/make-preview.sh [TASK_ID]   (the card preview feedback lands on; default: the Tandem Test project card)
 #  - preview/index.html: /tandem/preview/ against the test board data/uat-board.json (in the tasks repo), with fb.js's
 #    round feedback button; pins hand off to the signed-in app at /tandem/ and land on TASK_ID
-#  - demo/index.html: /tandem/demo/ with the made-up Hachi board demo/board.json built in; nothing is read or saved
+#  - demo/index.html: /tandem/demo/ with the made-up Hachi board demo/board.json and one Result page (demo/RESULT.md) built in; nothing is read or saved
 #  - demo-ja/index.html: /tandem/demo-ja/, the same demo all in Japanese (demo-ja/board.json, app text in Japanese)
 #  - demo/ and demo-ja/ are just you (Personal and Hachi tabs); demo/team/ and demo-ja/team/ add Aki, a teammate
 set -euo pipefail
@@ -27,10 +27,11 @@ def solo(board):
     return b
 for d, lang in (('demo', 'en'), ('demo-ja', 'ja')):
     board = json.load(open(f'{d}/board.json', encoding='utf-8'))
+    results = {'agent-costs': open(f'{d}/RESULT.md', encoding='utf-8').read()}
     built = board.get('builtAt') or datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     for out, team, root in ((f'{d}/index.html', False, '../'), (f'{d}/team/index.html', True, '../../')):
         os.makedirs(os.path.dirname(out), exist_ok=True)
-        demo = {'builtAt': built, 'lang': lang, 'team': team, 'root': root, 'board': board if team else solo(board)}
+        demo = {'builtAt': built, 'lang': lang, 'team': team, 'root': root, 'results': results, 'board': board if team else solo(board)}
         blob = json.dumps(demo, ensure_ascii=False).replace('</', '<\\/')
         open(out, 'w', encoding='utf-8').write(html[:i] + f'\n<script>window.TANDEM_DEMO={blob};</script>' + html[i:])
 PY

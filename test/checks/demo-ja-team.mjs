@@ -1,7 +1,7 @@
 // The Japanese team demo (demo-ja/team/index.html): the same made-up Hachi board, with every word on screen in Japanese.
 // Each step reads what is visible (text, placeholders, labels) and fails on any English word not in ALLOW.
 const expect = (c, msg) => { if (!c) throw new Error(msg); };
-const ALLOW = new Set(['Tandem', 'Hachi', 'Dash', 'PR', 'Claude', 'Gemini', 'Firestore', 'Node', 'UI', 'UX', 'English', 'M1', 'M2', 'M3']);
+const ALLOW = new Set(['Tandem', 'Hachi', 'Dash', 'PR', 'Claude', 'Gemini', 'Firestore', 'Node', 'UI', 'UX', 'English', 'CST1', 'ALR1', 'NTE1', 'SPD1', 'M1', 'M2', 'M3']);
 async function english(p) {
   const words = await p.evaluate(() => {
     const vis = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden';

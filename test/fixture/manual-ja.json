@@ -1,8 +1,20 @@
 {
- "meta": {},
+ "meta": {
+  "capacityBy": {
+   "lucasmasuno": {
+    "at": 1,
+    "claude": {
+     "left": 80
+    },
+    "gemini": {
+     "left": 90
+    }
+   }
+  }
+ },
  "tasks": {
   "p-rep": {
-   "title": "[週次レポート] 週次レポートを自動でまとめる",
+   "title": "プロジェクト: 週次レポートを自動でまとめる",
    "board": "personal",
    "status": "doing",
    "owner": "ai",
@@ -12,11 +24,13 @@
    "createdAt": "2026-12-08T09:00:00.000Z",
    "updatedAt": "2026-12-12T09:00:00.000Z",
    "slug": "weekly-report",
-   "phase": "look",
-   "resultAt": "2026-12-12T09:00:00.000Z"
+   "resultAt": "2026-12-12T09:00:00.000Z",
+   "goal": "1 仕事をらくにする",
+   "code": "REP1",
+   "short": "週次レポート"
   },
   "q-form": {
-   "title": "[週次レポート M1.1] まとめ方を決める",
+   "title": "[M1.1] まとめ方を決める",
    "board": "personal",
    "status": "waiting",
    "owner": "me",
@@ -47,7 +61,7 @@
    "updatedAt": "2026-12-12T09:00:00.000Z"
   },
   "q-to": {
-   "title": "[週次レポート M1.2] 送り先を決める",
+   "title": "[M1.2] 送り先を決める",
    "board": "personal",
    "status": "waiting",
    "owner": "me",
@@ -78,7 +92,7 @@
    "updatedAt": "2026-12-12T09:05:00.000Z"
   },
   "t-draft": {
-   "title": "[週次レポート M1.3] 下書きを作る",
+   "title": "[M1.3] 下書きを作る",
    "board": "personal",
    "status": "todo",
    "owner": "ai",
@@ -92,7 +106,7 @@
    "updatedAt": "2026-12-12T09:10:00.000Z"
   },
   "t-src": {
-   "title": "[週次レポート M1.0] 材料を集める",
+   "title": "[M1.0] 材料を集める",
    "board": "personal",
    "status": "done",
    "owner": "ai",
@@ -104,7 +118,7 @@
    "updatedAt": "2026-12-11T09:00:00.000Z"
   },
   "t-trip": {
-   "title": "旅行の候補地を3つ調べる",
+   "title": "[M1.1] 候補地を3つ調べる",
    "board": "personal",
    "status": "doing",
    "owner": "ai",
@@ -114,7 +128,9 @@
     "until": "2099-01-01T00:00:00.000Z"
    },
    "createdAt": "2026-12-12T08:00:00.000Z",
-   "updatedAt": "2026-12-13T08:00:00.000Z"
+   "updatedAt": "2026-12-13T08:00:00.000Z",
+   "project": "p-trip",
+   "milestone": "M1"
   },
   "t-dent": {
    "title": "歯医者の予約をする",
@@ -153,6 +169,116 @@
    "changeNote": "来月の予定表を作りました",
    "createdAt": "2026-12-05T09:00:00.000Z",
    "updatedAt": "2026-12-07T09:00:00.000Z"
+  },
+  "p-mail": {
+   "board": "personal",
+   "pri": 2,
+   "createdAt": "2026-12-08T09:00:00.000Z",
+   "updatedAt": "2026-12-12T09:00:00.000Z",
+   "kind": "project",
+   "title": "プロジェクト: レポートをメールで受け取る",
+   "status": "todo",
+   "owner": "ai",
+   "goal": "1 仕事をらくにする",
+   "parent": "p-rep",
+   "code": "MAL1",
+   "short": "メールで受け取る"
+  },
+  "t-mail": {
+   "board": "personal",
+   "pri": 2,
+   "createdAt": "2026-12-08T09:00:00.000Z",
+   "updatedAt": "2026-12-12T09:00:00.000Z",
+   "project": "p-mail",
+   "milestone": "M1",
+   "title": "[M1.1] 送る時間を試す",
+   "status": "todo",
+   "owner": "ai",
+   "after": [
+    "q-to"
+   ]
+  },
+  "p-trip": {
+   "board": "personal",
+   "pri": 2,
+   "createdAt": "2026-12-08T09:00:00.000Z",
+   "updatedAt": "2026-12-12T09:00:00.000Z",
+   "kind": "project",
+   "title": "プロジェクト: 春の家族旅行",
+   "status": "doing",
+   "owner": "ai",
+   "goal": "2 くらし",
+   "code": "TRP1",
+   "short": "春の家族旅行"
+  },
+  "sw": {
+   "board": "personal",
+   "pri": 2,
+   "createdAt": "2026-12-08T09:00:00.000Z",
+   "updatedAt": "2026-12-12T09:00:00.000Z",
+   "title": "旅先の候補を選ぶ",
+   "status": "todo",
+   "owner": "me",
+   "project": "p-trip",
+   "milestone": "M1",
+   "swipe": {
+    "id": "m1",
+    "title": "旅先の候補",
+    "hint": "行ってみたいですか？",
+    "kind": "text",
+    "samples": [
+     {
+      "id": "s0",
+      "text": "海の見える温泉宿",
+      "group": "海"
+     },
+     {
+      "id": "s1",
+      "text": "高原の牧場と星空",
+      "group": "山"
+     },
+     {
+      "id": "s2",
+      "text": "島めぐりの船旅",
+      "group": "海"
+     },
+     {
+      "id": "s3",
+      "text": "古い町並みの散歩",
+      "group": "町"
+     },
+     {
+      "id": "s4",
+      "text": "湖のほとりのキャンプ",
+      "group": "山"
+     },
+     {
+      "id": "s5",
+      "text": "水族館と港の夜景",
+      "group": "海"
+     },
+     {
+      "id": "s6",
+      "text": "桜の名所をめぐる",
+      "group": "町"
+     },
+     {
+      "id": "s7",
+      "text": "渓谷の列車の旅",
+      "group": "山"
+     },
+     {
+      "id": "s8",
+      "text": "朝市と海鮮丼",
+      "group": "海"
+     },
+     {
+      "id": "s9",
+      "text": "美術館のある街",
+      "group": "町"
+     }
+    ]
+   }
   }
  },
  "notes": {

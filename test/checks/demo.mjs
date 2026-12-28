@@ -1,13 +1,22 @@
 // The demo (demo/index.html): a made-up Hachi board in memory, opened from the Manual. Nothing reaches GitHub and the
 // real app's stored sign-in and settings stay as they were.
+import fs from 'node:fs';
 const expect = (c, msg) => { if (!c) throw new Error(msg); };
 const until = async (f, msg) => { for (let i = 0; i < 40; i++) { if (await f()) return; await new Promise(r => setTimeout(r, 100)); } throw new Error(msg); };
+const APP = new URL('../../', import.meta.url);
 const store = p => p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
 let before = '';
 export default {
   title: 'Demo (team version): made-up Hachi board, nothing saved',
   open: { board: 'hachi', file: 'demo/team/index.html' },
   steps: [
+    ['The demo pages are built from today\'s app', async () => {
+      const app = fs.readFileSync(new URL('index.html', APP), 'utf8');
+      for (const f of ['demo/', 'demo/team/', 'demo-ja/', 'demo-ja/team/']) {
+        const d = fs.readFileSync(new URL(f + 'index.html', APP), 'utf8');
+        expect(d.replace(/\n<script>window\.TANDEM_DEMO=.*<\/script>/, '') === app, f + ' is older than index.html: run test/make-preview.sh');
+      }
+    }],
     ['Opens on the Hachi Board with the demo bar', async (p, env) => {
       before = await store(p);
       expect(await p.isVisible('#demobar') && /Demo/.test(await p.innerText('#demobar')), 'demo bar missing');
@@ -28,10 +37,22 @@ export default {
       expect(/Working on it/.test(await p.innerText('#sNow')), 'no Working on it chip');
       await p.click('#sClose'); await p.waitForTimeout(300);
     }],
-    ['Projects shows the Spend project', async p => {
+    ['Projects by goal: a part under its project, a sample Result page', async p => {
       await p.click('#view [data-vw=projects]'); await p.waitForTimeout(400);
-      expect(/Dash shows what every agent really costs/.test(await p.innerText('#projects')), 'Spend project missing');
+      const t = await p.innerText('#projects');
+      expect(/Keep costs clear[\s\S]*CST1[\s\S]*ALR1[\s\S]*Notes that get used[\s\S]*Finished · 1/.test(t), 'goals: ' + t.slice(0, 200));
+      await p.click('[data-pg="p-spend"]'); await p.waitForTimeout(300);
+      expect(/Dash shows what every agent really costs/.test(await p.innerText('#projects')), 'project did not open');
+      await p.click('[data-res="p-spend"]'); await p.waitForTimeout(400);
+      expect(/What it does now/.test(await p.innerText('#rsDoc')), 'no Result page');
+      await p.click('#rsX'); await p.waitForTimeout(200);
       await p.click('#view [data-vw=list]'); await p.waitForTimeout(300);
+    }],
+    ['The swipe card opens its deck', async p => {
+      await p.click('.row[data-id="sw1"]'); await p.waitForTimeout(400);
+      await p.click('#sSwipe [data-swipe]'); await p.waitForTimeout(300);
+      expect(/1 \/ 10/.test(await p.innerText('#swN')), 'deck did not open');
+      await p.click('#swX'); await p.waitForTimeout(200); await p.click('#sClose'); await p.waitForTimeout(300);
     }],
     ['The real app settings and sign-in are untouched', async p => {
       expect((await store(p)) === before, 'localStorage changed');

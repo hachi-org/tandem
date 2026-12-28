@@ -410,6 +410,7 @@ const JA=DEMO&&DEMO.lang==='ja'?{
   'Your turn':'あなたの番','Working now':'いま作業中','Up next':'次にやること','Waiting on you':'回答待ち','To do':'やること','In progress':'進行中','Blocked':'停止中','Someday':'いつか','Done':'完了',
   'Me':'自分','Urgent':'急ぎ','Normal':'普通','Other':'その他','two-way':'あとから変更可','one-way':'あとから変更不可',
   'Do it now':'今やる','Later':'あとで','Drop':'やめる',
+  'Skip':'スキップ','Undo':'元に戻す','Interesting':'気になる','Swipe samples':'見本をスワイプ',
   'outline':'構想','build':'開発中','review':'確認中','ship':'リリース'}:null;
 const L=s=>JA&&JA[s]!=null?JA[s]:s,J=(en,ja)=>JA?ja:en,LOC=JA?'ja-JP':undefined;
 if(JA){document.documentElement.lang='ja';
@@ -434,6 +435,7 @@ if(DEMO){document.documentElement.classList.add('demo');
       if(m==='PUT'){data=b64d(JSON.parse(o.body).content);n++;return res({content:{sha:'demo-'+n}})}
       const et='"demo-'+n+'"',h=o.headers||{};if(h['if-none-match']===et)return res(null,304);
       return res({sha:'demo-'+n,content:b64e(data)},200,{etag:et})}
+    const rp=u.match(/\/projects\/([\w-]+)\/RESULT\.md/),md=rp&&(DEMO.results||{})[rp[1]];if(md)return new Response(md,{status:200});   // the sample project's Result page
     return res({message:'Not Found'},404)}}
 // View as Aki / Lucas: switch who is looking, in place
 // (Aki sees only Hachi: Personal is the owner's own board)
